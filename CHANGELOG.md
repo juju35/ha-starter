@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 - 2026-12-20
+
+### Fixes
+- Select all / Unselect all is one link in the header of the selection (Recommendations and What's new), instead of two large buttons: it unticks everything once all the projects on screen are ticked
+- Keep all / Leave all out of the dashboard preview is one link too, that switches the same way
+
 ## 1.3.0 - 2026-12-20
 
 ### Features
