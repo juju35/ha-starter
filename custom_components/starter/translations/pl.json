@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "Nie znaleziono {repository} w Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace odrzucił {repository}: {error}"
+    },
     "install_running": {
       "message": "Instalacja już trwa."
     }

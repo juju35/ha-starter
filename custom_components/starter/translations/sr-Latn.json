@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} nije pronađen u Marketplace-u."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace je odbio {repository}: {error}"
+    },
     "install_running": {
       "message": "Instalacija je već u toku."
     }

@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} netika atrasts Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace noraidīja {repository}: {error}"
+    },
     "install_running": {
       "message": "Instalēšana jau notiek."
     }

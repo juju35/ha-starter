@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} sa v Marketplace nenašiel."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace odmietol {repository}: {error}"
+    },
     "install_running": {
       "message": "Inštalácia už prebieha."
     }

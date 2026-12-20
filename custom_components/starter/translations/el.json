@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "Το {repository} δεν βρέθηκε στο Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "Το Marketplace απέρριψε το {repository}: {error}"
+    },
     "install_running": {
       "message": "Μια εγκατάσταση εκτελείται ήδη."
     }

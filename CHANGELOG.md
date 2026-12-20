@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-20
+
+### Fixes
+- Installing from Starter works with the Marketplace of Home Assistant 2026.11: every project failed, Starter called a Marketplace method that does not exist (#8)
+- A first install adds the project's update entity, as the Marketplace's own Install button does
+- A repository the Marketplace refuses says why, instead of « not found »
+
 ## 1.2.0 - 2026-12-20
 
 ### Features

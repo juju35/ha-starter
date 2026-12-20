@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} blev ikke fundet i Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace afviste {repository}: {error}"
+    },
     "install_running": {
       "message": "En installation kører allerede."
     }
