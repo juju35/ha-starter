@@ -16,19 +16,46 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-starter&category=integration)
 
-<img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-recommend.png" alt="Starter panel, recommendations" width="900">
+| Card | What it shows |
+|---|---|
+| `custom:starter-card` | The counts (recommended, installed, new) and the first projects to install, each with its reasons and an *Install* button |
+| `custom:starter-mini-card` | The illustrated header alone, with the number of projects to install; opens the full card in place |
+
+<p><img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-recommend.png" alt="Starter panel, recommendations" width="560"> <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card.png" alt="starter-card" width="300"></p>
 
 ## Features
 
-- **Analysis of the home**: areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
-- **Recommendations with their reasons**: each project shows what made it fit (devices and their count, integrations, rooms), whether it is installed, optional or not for this home; hide one with *Not for me*, it comes back from the *Hidden* filter
+### Analysis
+
+- Areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
+- What fits by theme, how many projects fit each area, and when the catalogue was last read
+
+### Recommendations
+
+- **The reasons of each project**: what made it fit (devices and their count, integrations, rooms), whether it is installed, optional or not for this home; hide one with *Not for me*, it comes back from the *Hidden* filter
 - **By category or by room**, filters (to install, installed, optional, hidden) and a **search across every project** of the catalogue, recommended or not, French words included
 - **One-click installation** of the selection through the Marketplace, with its progress; installing an integration asks for **one restart at the end**, cards and themes work right away
 - **Updates with new features**: an installed project whose new version brings features shows *Update*
-- **What's new** tab: new projects and the features of recent releases, since your last visit, 7 or 30 days, only those that fit your home if you like; a count on the sidebar entry and an optional weekly notification to the phones of your choice
-- **Starter dashboard**: one view per room, one per theme or both, built from the cards of what you selected; **preview it with each project's screenshots**, untick a card, then create it — your existing dashboards are never touched
+
+### What's new
+
+- New projects and the features of recent releases, since your last visit, 7 or 30 days, only those that fit your home if you like
+- A count on the sidebar entry and an optional weekly notification to the phones of your choice, never twice for the same news
+
+### Dashboard
+
+- One view per room, one per theme or both, built from the cards of what you selected
+- **Preview it with each project's screenshots**, untick a card, then create it — your existing dashboards are never touched
+
+### Cards
+
+- `custom:starter-card`: the counts and the first projects to install, with an *Install* button each (administrators)
+- `custom:starter-mini-card`: a compact header that opens the full card
+- An illustrated header: a village under the projects' constellation, the rocket lifting off while a project installs
+
+### Integration
+
 - **The catalogue lives on the showcase site**: projects, detection rules and news are read from it at start and every 12 hours, so a new project reaches you without a Starter update; the last catalogue is kept for a restart without network
-- `custom:starter-card`: the counts and the first projects to install, with an *Install* button each; `custom:starter-mini-card`: a compact header that opens the full card
 - **Projects to install**, **News** and **Updates with new features** sensors, `starter_installed` and `starter_news` events, `starter.scan` and `starter.refresh_catalog` actions
 - Administrators only: the panel, its commands and the actions
 - Diagnostics download with counts and project ids only: no name of a room, device or person
@@ -36,7 +63,9 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 ## Supported integrations
 
-- [Marketplace](https://www.home-assistant.io/integrations/marketplace/) (Home Assistant 2026.11): installs the projects you select. Without it, Starter still analyses and recommends, with a link to each project.
+| Integration | What Starter uses it for |
+|---|---|
+| <img src="https://brands.home-assistant.io/homeassistant/icon.png" alt="" width="16"> [Marketplace](https://www.home-assistant.io/integrations/marketplace/) (Home Assistant 2026.11) | Installs the projects you select. Without it, Starter still analyses and recommends, with a link to each project |
 
 Detection reads every integration of your home through the registries: there is nothing to configure for it.
 
@@ -122,6 +151,14 @@ type: custom:starter-mini-card
 ```
 
 The header alone, with the number of projects to install; the button at the top right opens the full card in place. It takes the same options as `custom:starter-card` (both: set in the same visual editor).
+
+### Entities
+
+| Entity | Description |
+|---|---|
+| `sensor.starter_projects_to_install` | Number of recommended projects not installed; the first ones (`projects`, with their reasons), `installed`, `hidden`, the `summary` of the analysis, `scanned_at` and the projects being installed (`installing`) as attributes |
+| `sensor.starter_news` | Number of news not seen yet; new `projects`, projects with new `features`, `since` (the last visit) and `badge` (the sidebar count is on) as attributes |
+| `sensor.starter_updates_with_new_features` | Number of installed projects whose newer version brings features; their `projects` as attribute |
 
 ### Actions
 
@@ -209,7 +246,7 @@ The sidebar entry with the count of news:
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card.png" alt="starter-card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-dark.png" alt="starter-card, dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card.png" alt="starter-mini-card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card-dark.png" alt="starter-mini-card, dark" width="400"> |
 
-### Animation
+### Animations
 
 The header of the cards and of the panel is a small village under the projects' constellation. While a project installs, the rocket lifts off its launch pad by the house; once everything is installed, it has flown to the projects. The animation stops when the system asks for reduced motion.
 
@@ -217,10 +254,77 @@ The header of the cards and of the panel is a small village under the projects' 
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing.gif" alt="installing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing-dark.gif" alt="installing, dark" width="400"> |
 
-## Support
+## How it works
 
-If Starter helps you, you can [buy me a coffee](https://buymeacoffee.com/julienstep9).
+1. At start, then a few seconds after the areas, devices or entities change, Starter reads the registries: rooms, devices (with their manufacturer and model), loaded integrations and visible entities
+2. At start and every 12 hours, it reads the catalogue (`starter/catalog.json`) and the news (`starter/news.json`) of the showcase site; the last ones read are kept for a restart without network
+3. Each project's rule is matched against the home: integrations, entity domains and device classes, entity ids, manufacturers, a minimum (counted in devices, an entity without a device counting for one) and a country. What it found becomes the reasons shown on the tile
+4. A project already installed (through the Marketplace, as a dashboard resource or as a custom integration) is marked installed; one that replaces an integration you have is optional; one you hid stays hidden
+5. *Install* asks the Marketplace to add and download each project, one after the other; one failing does not stop the others
+6. *Create the Starter dashboard* builds a new dashboard from the rules' card templates: per room for the cards of an area, entity or device, per theme for the others
+
+To debug:
+
+```yaml
+logger:
+  logs:
+    custom_components.starter: debug
+```
+
+## Development
+
+```bash
+npm install --no-save --no-package-lock acorn@8.19.0 && node scripts/build-frontend.mjs   # assembles the panel and the cards (not committed)
+pip install -r requirements_test.txt && pytest
+node --test test/*.test.mjs
+```
+
+The panel and the cards are ES modules in `src/starter-panel/` and `src/starter-card/` (translations one file per language in `src/starter-card/i18n/`), assembled into `custom_components/starter/frontend/` by `scripts/build-frontend.mjs`. The catalogue and the news are not in this repository: they are published by the [showcase site](https://juju35.github.io/homeassistant-projects/).
+
+The screenshots are rendered by `python scripts/screenshots.py` (Playwright, mock data, light and dark); the **Screenshots** workflow commits them to pull requests.
+
+### Releasing
+
+1. Bump the version in `custom_components/starter/manifest.json` and in `STARTER_CARD_VERSION` (`src/starter-card/card-picker.js`), and add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-starter/blob/main/CHANGELOG.md)
+2. Merge a `feat` or `fix` pull request: the **Release** workflow creates the tag and the release with the changelog as notes (other bumps: `gh workflow run release.yml`)
+
+## Translations
+
+The integration, its panel and its cards follow the language of Home Assistant:
+
+| Language | Code |
+|---|---|
+| Français | `fr` |
+| English | `en` |
+| Deutsch | `de` |
+| Español | `es` |
+| Српски | `sr` |
+| Srpski (latinica) | `sr-Latn` |
+| Italiano | `it` |
+| Nederlands | `nl` |
+| Português (Portugal) | `pt` |
+| Polski | `pl` |
+| Română | `ro` |
+| Dansk | `da` |
+| Svenska | `sv` |
+| Български | `bg` |
+| Русский | `ru` |
+| Українська | `uk` |
+| Magyar | `hu` |
+| Slovenčina | `sk` |
+| Čeština | `cs` |
+| Slovenščina | `sl` |
+| Latviešu | `lv` |
+| Ελληνικά | `el` |
+
+Contributions for additional languages are welcome!
 
 ## License
 
-MIT
+[MIT](https://github.com/juju35/ha-starter/blob/main/LICENSE)
+
+## Support
+
+If you find this project useful, you can support its development:
+
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
