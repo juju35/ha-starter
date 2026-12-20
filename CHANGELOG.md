@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-20
+
+### Maintenance
+- README laid out like the other ha-* projects: card table, features per tab and card, entities, how it works, development, translations
+
 ## 1.0.0 - 2026-12-20
 
 ### Features
