@@ -76,6 +76,7 @@ const STARTER_PANEL_CSS = `
   .tile .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
   .tile .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
+  .tile .why .chip { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
   .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
   .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
@@ -494,7 +495,7 @@ export class StarterPanel extends HTMLElement {
     const sel = this._sel?.has(p.slug);
     const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
     const why = [
-      ...(fit.reasons || []).map((r) => `<span class="chip flat">${S.esc(r)}</span>`),
+      ...(fit.reasons || []).map((r) => `<span class="chip flat" title="${S.esc(r)}">${S.esc(r)}</span>`),
       ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
     ];
     if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="sub" style="display:inline-flex;gap:4px;align-items:center">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);

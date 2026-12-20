@@ -38,6 +38,7 @@ export var STARTER_CARD_CSS = `
   .row .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
   .row .nm { font-size:14px; }
   .why { display:flex; flex-wrap:wrap; gap:4px; }
+  .why .chip { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .open { justify-content:center; width:100%; }
   .empty { font-size:13px; color:var(--secondary-text-color); text-align:center; padding:4px 0; }
   .err { font-size:13px; color:var(--error-color, #c53030); }
@@ -153,7 +154,7 @@ export class StarterCard extends HTMLElement {
     var max = Math.max(1, Math.min(10, Number(c.max_items) || STARTER_DEFAULTS.max_items));
     var job = this._busy(s);
     var rows = (a.projects || []).slice(0, max).map((p) => {
-      var why = (p.reasons || []).map((r) => `<span class="chip flat">${starterEsc(r)}</span>`).join('');
+      var why = (p.reasons || []).map((r) => `<span class="chip flat" title="${starterEsc(r)}">${starterEsc(r)}</span>`).join('');
       var busy = job.includes(p.slug);
       var btn = admin
         ? `<button class="btn" data-install="${starterEsc(p.slug)}" ${job.length ? 'disabled' : ''}>${starterSvg(busy ? 'progressDownload' : 'download', 16)}${starterEsc(busy ? t.installing : t.install)}</button>`

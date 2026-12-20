@@ -38,3 +38,12 @@ def test_country_rule_needs_the_country() -> None:
     fit = match(home, {"entity_ids": ["tempo"], "country": "FR"})
     assert not fit.fits
     assert fit.country_mismatch
+
+
+def test_device_label_drops_repeated_manufacturer() -> None:
+    """A model that already starts with the manufacturer is not doubled."""
+    from custom_components.starter.scanner import _device_label
+
+    assert _device_label("Météo-France", "Météo-France mobile API") == "Météo-France mobile API"
+    assert _device_label("TP-Link", "C200") == "TP-Link C200"
+    assert _device_label(None, "C200") == "C200"

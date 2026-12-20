@@ -231,7 +231,7 @@ export var STARTER_BASE_CSS = `
   .chip svg { width:14px; height:14px; }
   .chip.ok { --c:var(--success-color, #2f8a4c); } .chip.rec { --c:#2563eb; } .chip.warn { --c:var(--warning-color, #b7791f); }
   .chip.new { --c:#7c3aed; } .chip.flat { color:var(--primary-text-color); background:var(--card-background-color, #fff); border:1px solid var(--divider-color, #e1e4e8); }
-  .chip.mut { color:var(--secondary-text-color); background:var(--secondary-background-color, #f4f5f7); }
+  .chip.mut { color:var(--secondary-text-color); background:color-mix(in srgb, var(--secondary-text-color) 14%, transparent); }
   .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap;
           color:color-mix(in srgb, var(--s), var(--primary-text-color) 30%); background:color-mix(in srgb, var(--card-background-color, #fff) 75%, transparent); }
   .pill i { width:8px; height:8px; border-radius:50%; background:var(--s); flex:none; }
