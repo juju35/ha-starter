@@ -30,9 +30,9 @@ const STARTER_PANEL_CSS = `
   .page { background:transparent; min-height:100vh; }
   .banner { position:relative; height:90px; overflow:hidden; }
   .banner .scene { position:absolute; inset:0; width:100%; height:100%; }
-  /* Wide panels: the drawing stands left of the status and refresh buttons, at its own size. */
   .banner .scene.art { -webkit-mask-image:linear-gradient(90deg, transparent 15%, #000 60%); mask-image:linear-gradient(90deg, transparent 15%, #000 60%); }
-  @media (min-width: 900px) { .banner .scene.art { left:auto; right:250px; width:400px; -webkit-mask-image:none; mask-image:none; } }
+  /* Wide panels: the drawing at its own size, between the title and the status and refresh buttons. */
+  @media (min-width: 900px) { .banner .scene.art { left:auto; right:290px; width:460px; -webkit-mask-image:none; mask-image:none; } }
   .banner .row { position:relative; height:84px; padding:0 24px; display:flex; align-items:center; gap:12px; }
   .banner .logo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sa);
                   background:color-mix(in srgb, var(--card-background-color, #fff) 70%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--sa) 25%, transparent); }

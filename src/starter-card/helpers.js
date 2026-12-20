@@ -133,25 +133,77 @@ export function starterSensors(hass) {
   return out;
 }
 
-// The 90 px scene of the headers (cards and panel): a sky tinted by the accent, the sun (stars at night), hills, a
-// house that the rocket takes off from, sparkles, and the ground bar. `state`: idle | busy (install running: the
-// rocket climbs) | done (everything installed: no smoke, the sparkles glow). Two layers: the sky, hills and ground
-// stretch to any width, the drawing keeps its proportions on the right, so a wide panel never crops the house.
+// The 90 px scene of the headers (cards and panel), in two layers. Behind, stretched to any width: the sky tinted by the
+// accent, stars at night, two rows of hills and the ground bar. In front, at its own proportions on the right: a small
+// village, the launch pad by the house with the rocket on it, the projects as a small constellation the rocket's path
+// heads to, and the sun (the moon at night). `state`: idle | busy (an installation runs: the rocket lifts off and
+// comes back, the smoke puffs) | done (everything is installed: the rocket has flown to the projects, the pad is empty).
+var STARTER_SCENE_PROJECTS = [
+  [790, 24, 'floorLamp', '#f59f00'],
+  [850, 14, 'radiator', '#ef6c00'],
+  [905, 30, 'cctv', '#ed5f68'],
+  [960, 16, 'robotVacuum', '#ea0029'],
+];
+var STARTER_ROCKET = '<path d="M12 2.5C15.5 4 17 8.5 16 13L18 16V18L15 17H9L6 18V16L8 13C7 8.5 8.5 4 12 2.5Z"></path><circle cx="12" cy="8.5" r="1.6" fill="#fff"></circle>';
+
+function starterSpark(x, y, r, o) {
+  return `<path opacity="${o}" d="M${x} ${y - r}l${r * 0.28} ${r * 0.72} ${r * 0.72} ${r * 0.28} -${r * 0.72} ${r * 0.28} -${r * 0.28} ${r * 0.72} -${r * 0.28} -${r * 0.72} -${r * 0.72} -${r * 0.28} ${r * 0.72} -${r * 0.28}z"></path>`;
+}
+
+function starterHouse(x, base, w, h, fill, win) {
+  var r = w / 2;
+  return `<path style="fill:${fill}" d="M${x} ${base}V${base - h}L${x + r} ${base - h - r * 0.8}L${x + w} ${base - h}V${base}Z"></path><rect x="${x + w * 0.38}" y="${base - h * 0.55}" width="${w * 0.24}" height="${h * 0.55}" rx="1" fill="${win}"></rect>`;
+}
+
 export function starterScene(night, state) {
   var a = STARTER_ACCENT;
-  var sky = night ? '#121a26' : '#fff';
-  var tint = night ? 18 : 12;
-  var busy = state === 'busy';
-  return `<svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-    <rect width="400" height="90" style="fill:color-mix(in srgb, ${a} ${tint}%, ${sky})"></rect>
-    <path d="M0 78 Q60 56 130 70 T260 64 T400 72 V90 H0Z" style="fill:color-mix(in srgb, ${a} 22%, ${sky})"></path>
-    <rect y="84" width="400" height="6" style="fill:color-mix(in srgb, ${a} 62%, ${sky})"></rect>
-  </svg><svg class="scene art${busy ? ' busy' : ''}" viewBox="0 0 400 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-    ${night ? '<g fill="#fff" opacity=".8"><circle cx="40" cy="18" r="1"/><circle cx="120" cy="30" r="1.2"/><circle cx="210" cy="14" r="1"/><circle cx="300" cy="24" r="1.1"/><circle cx="360" cy="10" r=".9"/></g><circle cx="372" cy="22" r="9" fill="#e6ecf5"/>' : '<circle cx="372" cy="24" r="11" fill="#f5b83d"/>'}
-    <g style="fill:color-mix(in srgb, ${a} 42%, transparent)"><path d="M268 84 V58 L294 38 L320 58 V84Z"></path><rect x="286" y="66" width="14" height="18" fill="${night ? '#f5d76e' : '#fff'}" opacity="${night ? '.9' : '.7'}"></rect><path d="M330 84 V66 L346 54 L362 66 V84Z"></path></g>
-    <g class="rocket"><g transform="translate(222 22) rotate(45 9 9)"><path fill="${a}" d="M12 2.5C15.5 4 17 8.5 16 13L18 16V18L15 17H9L6 18V16L8 13C7 8.5 8.5 4 12 2.5Z"></path><circle cx="12" cy="8.5" r="1.6" fill="#fff"></circle></g>${state === 'done' ? '' : `<path class="smoke" d="M226 44 q-10 10 -22 12 q-8 6 -18 6" fill="none" stroke="color-mix(in srgb, ${a} 35%, transparent)" stroke-width="3" stroke-linecap="round"></path>`}</g>
-    <g fill="${a}" class="sparks"${state === 'done' ? ' opacity="1"' : ' opacity=".75"'}><path d="M180 26 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z"></path><path d="M250 54 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"></path><path d="M160 52 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4z"></path></g>
+  var base = night ? '#121a26' : '#fff';
+  var tone = (p) => `color-mix(in srgb, ${a} ${p}%, ${base})`;
+  var near = tone(night ? 62 : 52);
+  var win = night ? '#f5d76e' : '#fff';
+  var done = state === 'done';
+  // Stars keep round at any width: their own layer, cropped rather than stretched
+  var stars = night
+    ? `<svg class="scene" viewBox="0 0 1280 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" opacity=".7">${[[260, 20, 0.8], [420, 14, 1], [520, 30, 0.8], [610, 12, 1.1], [700, 26, 0.9], [830, 10, 1], [940, 22, 0.8], [1010, 14, 1.2], [1120, 30, 0.9], [1200, 12, 1], [120, 28, 0.9], [340, 8, 0.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"></circle>`).join('')}</g></svg>`
+    : '';
+  var back = `<svg class="scene" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="starter-sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${tone(night ? 6 : 2)}"></stop><stop offset="1" style="stop-color:${tone(night ? 16 : 10)}"></stop></linearGradient></defs>
+    <rect width="400" height="90" fill="url(#starter-sky)"></rect>
+    <path style="fill:${tone(night ? 30 : 20)}" d="M0 70C36 54 68 66 108 58S176 46 220 60 288 50 332 56 380 48 400 54V90H0Z"></path>
+    <path style="fill:${tone(night ? 45 : 34)}" d="M0 78C44 66 80 76 124 70S200 62 244 72 312 64 356 70 388 66 400 68V90H0Z"></path>
+    <rect y="84" width="400" height="6" style="fill:${tone(62)}"></rect>
   </svg>`;
+  var pane = night ? '#1c2633' : '#fff';
+  var projects = STARTER_SCENE_PROJECTS.map(([x, y, icon, c]) => {
+    var k = 9.6 / 24;
+    return `<circle cx="${x}" cy="${y}" r="10.5" fill="${c}" opacity="${done ? 0.24 : 0.14}"></circle><circle cx="${x}" cy="${y}" r="8" fill="${pane}" style="stroke:color-mix(in srgb, ${c} 50%, ${base})"></circle><path transform="translate(${x - 12 * k} ${y - 12 * k}) scale(${k})" fill="${c}" d="${STARTER_PATHS[icon]}"></path>`;
+  }).join('');
+  var line = STARTER_SCENE_PROJECTS.map(([x, y]) => `${x},${y}`).join(' ');
+  var sky = night
+    ? `<g class="sun"><circle cx="1170" cy="22" r="9" fill="#e6ecf5"></circle><circle cx="1175" cy="18" r="8" style="fill:${tone(6)}"></circle></g>`
+    : '<g class="sun"><circle cx="1170" cy="24" r="18" fill="#f5b83d" opacity=".18"></circle><circle cx="1170" cy="24" r="11" fill="#f5b83d"></circle></g>';
+  var gx = 1060;
+  var tower = `<g fill="none" style="stroke:${tone(55)}" stroke-width="1.6"><path d="M${gx + 14} 76V36M${gx + 24} 76V36M${gx + 14} 36H${gx + 24}M${gx + 14} 48H${gx + 6}"></path>${[40, 49, 58, 67].map((y) => `<path d="M${gx + 14} ${y}L${gx + 24} ${y + 8}"></path>`).join('')}</g>`;
+  // Done: the rocket has reached the projects, tilted towards them
+  var rocket = done
+    ? `<g fill="${a}" transform="translate(986 6) rotate(-60 12 12) scale(.9)">${STARTER_ROCKET}</g>`
+    : `<g class="rocket" fill="${a}" transform="translate(${gx - 14} 34) scale(1.15)">${STARTER_ROCKET}</g>
+      <g class="puff" fill="${night ? tone(35) : '#fff'}" opacity="${night ? 0.8 : 0.95}"><ellipse cx="${gx - 1}" cy="76" rx="14" ry="4.5"></ellipse><ellipse cx="${gx - 14}" cy="75" rx="8" ry="4"></ellipse></g>`;
+  var art = `<svg class="scene art${state === 'busy' ? ' busy' : ''}" viewBox="740 0 460 90" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <style>.busy .rocket{animation:starter-lift 2.4s ease-in-out infinite;transform-box:fill-box}.busy .puff{animation:starter-puff 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+      @keyframes starter-lift{0%,100%{translate:0 0}50%{translate:0 -18px}}@keyframes starter-puff{0%,100%{scale:1;opacity:.95}50%{scale:1.35;opacity:.5}}
+      @media (prefers-reduced-motion: reduce){.busy .rocket,.busy .puff{animation:none}}</style>
+    ${sky}
+    <polyline points="${line}" fill="none" style="stroke:${tone(35)}" stroke-width="1" stroke-dasharray="2 3"></polyline>${projects}
+    ${starterHouse(1000, 76, 18, 11, near, win)}${starterHouse(1022, 76, 13, 8, near, win)}
+    <rect x="1040" y="62" width="2.2" height="14" style="fill:${near}"></rect><circle cx="1041" cy="60" r="6" style="fill:${near}"></circle>
+    ${starterHouse(1100, 76, 26, 16, near, win)}${tower}
+    <path d="M${gx - 6} 32C${gx - 30} 6 1000 2 968 12" fill="none" style="stroke:${tone(45)}" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"></path>
+    ${rocket}
+    <g fill="${a}" class="sparks" opacity="${done ? 1 : 0.75}">${starterSpark(1140, 40, 5, 0.9)}${starterSpark(770, 50, 4, 0.7)}</g>
+  </svg>`;
+  // The stars stay above the hills (y ≤ 30), so their layer can come after the sky's
+  return back + stars + art;
 }
 
 // Charter styles shared by the cards and the panel: tinted pastilles, calm tiles, outlined buttons (never filled),
@@ -185,11 +237,10 @@ export var STARTER_BASE_CSS = `
   .pill i { width:8px; height:8px; border-radius:50%; background:var(--s); flex:none; }
   .illus { position:relative; height:90px; overflow:hidden; }
   .illus .scene { position:absolute; inset:0; width:100%; height:100%; }
-  /* The drawing fades out under the title, so the text stays readable on a narrow card. */
-  .illus .scene.art { -webkit-mask-image:linear-gradient(90deg, transparent 15%, #000 60%); mask-image:linear-gradient(90deg, transparent 15%, #000 60%); }
-  .illus .scene.busy .rocket { animation:starter-climb 2.4s ease-in-out infinite; }
-  @keyframes starter-climb { 0%,100% { transform:translate(0,0); } 50% { transform:translate(6px,-6px); } }
-  @media (prefers-reduced-motion: reduce) { .illus .scene.busy .rocket { animation:none; } }
+  /* On a card the drawing takes the right 60 %, at 60 % of its size, and fades out under the title. */
+  /* The sun would sit under the status pill: cards go without it */
+  .illus .scene.art .sun { display:none; }
+  .illus .scene.art { left:auto; width:60%; -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 45%); mask-image:linear-gradient(90deg, transparent 0, #000 45%); }
   .illus-row { position:relative; height:84px; padding:0 16px; display:flex; align-items:center; gap:12px; }
   .illus-row .titles { flex:1; min-width:0; }
   .nm { font-size:15px; font-weight:500; line-height:1.25; }

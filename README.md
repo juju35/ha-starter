@@ -109,7 +109,7 @@ type: custom:starter-card
 |---|---|---|
 | `title` | Starter | Card title |
 | `max_items` | `3` | Projects shown (1 to 10) |
-| `illustration` | `true` | Illustrated header: the house the rocket takes off from; the rocket climbs while a project installs, the sparkles glow when everything is installed |
+| `illustration` | `true` | Illustrated header: hills, a village and the rocket on its launch pad under the projects' constellation; the rocket lifts off while a project installs and has flown to the projects once everything is installed |
 | `illustration_theme` | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
 | `language` | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -211,7 +211,7 @@ The sidebar entry with the count of news:
 
 ### Animation
 
-While a project installs, the rocket climbs above the house. It stops when the system asks for reduced motion.
+The header of the cards and of the panel is a small village under the projects' constellation. While a project installs, the rocket lifts off its launch pad by the house; once everything is installed, it has flown to the projects. The animation stops when the system asks for reduced motion.
 
 | Light | Dark |
 |---|---|
