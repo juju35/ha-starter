@@ -130,3 +130,42 @@ test('a state without the catalogue keeps the one received first', () => {
   assert.equal(p._data.catalog, first.catalog);
   assert.ok(p._data.job.running);
 });
+
+// A click on a button that carries these data attributes, as the shadow root would deliver it
+function click(p, dataset) {
+  const el = { dataset };
+  p._root = { contains: () => true };
+  p._render = () => {};
+  p._click({ target: { closest: () => el } });
+}
+
+test('bulk selection: a group box with three states, select all and unselect all', () => {
+  const p = panel();
+  const t = p._t();
+  p._sel = new Set(['ha-light-card']);
+  const html = p._recommend(t);
+  assert.match(html, /data-many="ha-light-card"[^>]*aria-checked="true"/, 'a full group unticks');
+  assert.match(html, /data-many="ha-light-card,ha-vacuum-card,ha-camera,ha-tapo" data-on="1"/, 'select all ticks what is shown and can be ticked');
+  assert.match(html, /data-many="ha-camera,ha-tapo"[^>]*aria-checked="false"/, 'an empty group ticks');
+  assert.doesNotMatch(html, /data-many="[^"]*ha-room-card/, 'an installed project is never bulk-ticked');
+  click(p, { many: 'ha-vacuum-card,ha-camera', on: '1' });
+  assert.ok(p._sel.has('ha-vacuum-card') && p._sel.has('ha-camera'));
+  click(p, { many: 'ha-vacuum-card', on: '0' });
+  assert.ok(!p._sel.has('ha-vacuum-card'));
+  p._sel = new Set(['ha-camera']);
+  assert.match(p._recommend(t), /data-many="ha-camera,ha-tapo"[^>]*aria-checked="mixed"/, 'a group partly ticked');
+  click(p, { clear: '' });
+  assert.equal(p._sel.size, 0);
+  const news = p._newsTab(t);
+  assert.match(news, /aria-label="Select all of New projects"/);
+  assert.match(news, /Unselect all/);
+});
+
+test('dashboard: keep all and leave all out of a view', () => {
+  const p = panel();
+  click(p, { dropAll: '' });
+  assert.deepEqual([...p._drop].sort(), ['0:0', '0:1']);
+  assert.match(p._dashboard(p._t()), /0 of 2 cards kept/);
+  click(p, { keepAll: '' });
+  assert.equal(p._drop.size, 0);
+});

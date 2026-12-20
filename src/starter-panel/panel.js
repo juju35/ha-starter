@@ -78,6 +78,13 @@ const STARTER_PANEL_CSS = `
   .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
   .tile .why .chip.trunc { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .selbar { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .selbar .btn { flex:1 1 140px; min-height:32px; font-size:13px; padding:4px 10px; }
+  .h2 .grp { margin-right:-6px; }
+  .lnk { all:unset; cursor:pointer; font-size:13px; font-weight:500; padding:4px 8px; border-radius:8px; color:color-mix(in srgb, var(--sa), var(--primary-text-color) 30%); }
+  .lnk:hover { background:color-mix(in srgb, var(--sa) 8%, transparent); }
+  .lnk:focus-visible { outline:2px solid var(--sa); outline-offset:2px; }
+  .lnk[disabled] { opacity:.45; cursor:default; }
   .tile .acts a.rb { color:var(--secondary-text-color); text-decoration:none; }
   .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
   .tile.has-thumb { flex-wrap:wrap; }
@@ -551,6 +558,30 @@ export class StarterPanel extends HTMLElement {
     return p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
   }
 
+  // What a bulk selection can tick: neither installed nor hidden
+  _selectable(list) {
+    const st = this._data.status || {};
+    return list.filter((p) => st[p.slug] !== 'installed' && st[p.slug] !== 'hidden').map((p) => p.slug);
+  }
+
+  // A group's box with three states, beside its tiles' boxes: ticks the whole group, or unticks it once full
+  _groupBox(t, label, slugs) {
+    if (!slugs.length) return '';
+    const S = window.Starter;
+    const on = slugs.filter((s) => this._sel?.has(s)).length;
+    const full = on === slugs.length;
+    const icon = full ? 'checkboxMarked' : on ? 'minusBox' : 'checkboxBlankOutline';
+    const aria = S.format(full ? t.group_unselect : t.group_select, { group: label });
+    return `<button class="rb flat grp" data-many="${S.esc(slugs.join(','))}" data-on="${full ? '0' : '1'}" role="checkbox" aria-checked="${full ? 'true' : on ? 'mixed' : 'false'}" aria-label="${S.esc(aria)}" title="${S.esc(aria)}">${S.svg(icon, 24)}</button>`;
+  }
+
+  // Select all (what the screen shows and can be ticked) and unselect all (the whole selection)
+  _selectBar(t, pool) {
+    const S = window.Starter;
+    return `<div class="selbar"><button class="btn" data-many="${S.esc(pool.join(','))}" data-on="1" ${pool.length ? '' : 'disabled'}>${S.svg('checkboxMarked')}${S.esc(t.select_all)}</button>
+      <button class="btn" data-clear ${this._selected().length ? '' : 'disabled'}>${S.svg('checkboxBlankOutline')}${S.esc(t.unselect_all)}</button></div>`;
+  }
+
   _recommend(t) {
     const S = window.Starter;
     const d = this._data;
@@ -588,14 +619,14 @@ export class StarterPanel extends HTMLElement {
               : sel
                 ? `<span class="sub">${S.esc(this._plural('n_selected', sel))}</span>`
                 : '';
-            return `<section class="box"><h2 class="h2">${S.projectIcon(g.icon, S.accent, 32)}${S.esc(g.label)}<span class="chip mut">${g.list.length}</span><span class="grow"></span>${tail}</h2>
+            return `<section class="box"><h2 class="h2">${S.projectIcon(g.icon, S.accent, 32)}${S.esc(g.label)}<span class="chip mut">${g.list.length}</span><span class="grow"></span>${tail}${this._groupBox(t, g.label, this._selectable(g.list))}</h2>
               <div class="grid">${g.list.map((p) => this._tile(t, p, wide)).join('')}</div></section>`;
           })
           .join('')
       : `<section class="box empty">${S.esc(searching ? S.format(t.no_match, { q: this._q }) : t.nothing_to_show)}</section>`;
     return `<div class="cols"><div class="col-main">${top}${sections}
         <p class="sub" style="margin:0;display:flex;gap:6px;align-items:center">${S.svg('bookOpenVariant', 16)}${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>
-      </div><div class="col-side">${this._selection(t)}${this._job(t)}
+      </div><div class="col-side">${this._selection(t, this._selectable(list))}${this._job(t)}
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:view-dashboard-outline', S.accent, 32)}${S.esc(t.then_dashboard)}</h2>
           <p class="sub" style="margin:0 0 12px">${S.esc(t.then_dashboard_text)}</p>
           <button class="btn wide" data-tab-go="dashboard">${S.esc(t.preview_dashboard)}${S.svg('arrowRight')}</button></section>
@@ -624,7 +655,7 @@ export class StarterPanel extends HTMLElement {
     return [...(this._sel || [])].filter((s) => this._project(s) && st[s] !== 'installed');
   }
 
-  _selection(t) {
+  _selection(t, pool) {
     const S = window.Starter;
     const d = this._data;
     const sel = this._selected();
@@ -644,7 +675,7 @@ export class StarterPanel extends HTMLElement {
       : `<div class="note info">${S.svg('alertCircleOutline')}<span>${S.esc(t.no_marketplace)}</span></div>
          <div class="list">${projects.map((p) => `<a class="btn" href="${S.esc(S.marketplaceUrl(p))}" target="_blank" rel="noopener">${S.esc(p.title)}${S.svg('openInNew')}</a>`).join('')}</div>`;
     const err = this._error ? `<div class="note err" role="alert">${S.svg('alertCircleOutline')}<span>${S.esc(this._error)}</span></div>` : '';
-    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>${counts}${restart}${action}${err}</section>`;
+    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>${counts}${this._selectBar(t, pool)}${restart}${action}${err}</section>`;
   }
 
   _job(t) {
@@ -725,6 +756,7 @@ export class StarterPanel extends HTMLElement {
           <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
       })
       .join('');
+    const newPool = this._selectable(news.projects.map((slug) => this._project(slug)).filter(Boolean));
     const updates = news.releases.filter((r) => r.update).map((r) => r.slug);
     const relTiles = news.releases
       .map((r) => {
@@ -743,7 +775,7 @@ export class StarterPanel extends HTMLElement {
     const sel = this._selected();
     return `<div class="cols"><div class="col-main">
         <section class="box"><div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span></div></section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:new-box', '#7c3aed', 32)}${S.esc(t.new_projects)}<span class="chip mut">${news.projects.length}</span></h2>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:new-box', '#7c3aed', 32)}${S.esc(t.new_projects)}<span class="chip mut">${news.projects.length}</span><span class="grow"></span>${this._groupBox(t, t.new_projects, newPool)}</h2>
           ${newTiles ? `<div class="grid">${newTiles}</div>` : `<div class="empty">${S.esc(t.no_new_projects)}</div>`}</section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:star-four-points', S.accent, 32)}${S.esc(t.new_features)}<span class="chip mut">${news.releases.length}</span><span class="grow"></span>
           ${updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : ''}</h2>
@@ -756,7 +788,7 @@ export class StarterPanel extends HTMLElement {
           <span>${S.esc(t.opt_notify)}</span><span class="chip ${(opts.notify || []).length ? 'ok' : 'mut'}">${(opts.notify || []).length || S.esc(t.off)}</span></div>
           <button class="btn wide" style="margin-top:12px" data-tab-go="settings">${S.svg('cog')}${S.esc(t.tab_settings)}</button></section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>
-          <p class="sub" style="margin:0 0 12px">${S.esc(this._plural('n_selected', sel.length))}</p>
+          <p class="sub" style="margin:0">${S.esc(this._plural('n_selected', sel.length))}</p>${this._selectBar(t, newPool)}<div style="height:12px"></div>
           ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>
         ${this._job(t)}
       </div></div>`;
@@ -821,7 +853,9 @@ export class StarterPanel extends HTMLElement {
       .join('');
     const kept = view.cards.filter((_c, i) => !this._drop.has(`${this._dview}:${i}`)).length;
     return `${created}${top}<section class="box"><div class="bar" style="margin-bottom:16px"><div class="pills">${chips}</div><span class="grow"></span>
-        <span class="sub">${S.esc(S.format(t.kept_of, { view: view.title, kept, total: view.cards.length }))}</span></div>
+        <span class="sub">${S.esc(S.format(t.kept_of, { view: view.title, kept, total: view.cards.length }))}</span>
+        <button class="lnk" data-keep-all ${kept === view.cards.length ? 'disabled' : ''}>${S.esc(t.keep_all)}</button>
+        <button class="lnk" data-drop-all ${kept ? '' : 'disabled'}>${S.esc(t.leave_out_all)}</button></div>
         <div class="shots">${shots}</div>
         <p class="sub" style="margin:16px 0 0">${S.esc(t.dash_shots_note)}</p></section>`;
   }
@@ -1008,6 +1042,29 @@ export class StarterPanel extends HTMLElement {
     }
     if (d.dview !== undefined) {
       this._dview = Number(d.dview);
+      return this._render();
+    }
+    if (d.many !== undefined) {
+      if (!this._sel) this._sel = new Set();
+      for (const slug of d.many.split(',').filter(Boolean)) {
+        if (d.on === '1') this._sel.add(slug);
+        else this._sel.delete(slug);
+      }
+      this._plan = null;
+      return this._render();
+    }
+    if ('clear' in d) {
+      this._sel = new Set();
+      this._plan = null;
+      return this._render();
+    }
+    if ('keepAll' in d || 'dropAll' in d) {
+      const n = this._plan?.views?.[this._dview]?.cards?.length || 0;
+      for (let i = 0; i < n; i += 1) {
+        const key = `${this._dview}:${i}`;
+        if ('keepAll' in d) this._drop.delete(key);
+        else this._drop.add(key);
+      }
       return this._render();
     }
     if (d.drop) {
