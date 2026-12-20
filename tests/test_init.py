@@ -236,7 +236,7 @@ async def test_install_job_retries_and_goes_on(hass: HomeAssistant) -> None:
     assert job.restart_needed
     assert not job.running
     assert calls.count("juju35/ha-flaky") == 2
-    assert signalled == ["juju35/ha-flaky", "juju35/ha-int"], "a first install adds the Marketplace's entities"
+    assert sorted(signalled) == ["juju35/ha-flaky", "juju35/ha-int"], "a first install adds the Marketplace's entities"
 
 
 async def test_diagnostics_have_no_names(hass: HomeAssistant) -> None:

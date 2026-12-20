@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 - 2026-12-20
+
+### Features
+- Select all and Unselect all in the selection of Recommendations and What's new: select all ticks the projects on screen that fit the home (filter and search included), never the installed or hidden ones
+- A box with three states on each group of Recommendations (by category and by room) and on the new projects: ticks the whole group, or unticks it once full
+- Keep all and Leave all out on each view of the dashboard preview
+
 ## 1.2.1 - 2026-12-20
 
 ### Fixes
