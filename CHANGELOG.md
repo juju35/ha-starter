@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 - 2026-12-20
+
+### Features
+- Each recommendation tile shows the project's screenshot, so the card can be seen before it is chosen
+
+### Fixes
+- Long device names no longer overflow the recommendation tiles: they are cut with an ellipsis, the full name on hover
+- Area chips are visible again on the tiles (their background matched the tile's)
+- A device whose model already names its manufacturer is no longer labelled twice (« Météo-France mobile API »)
+
 ## 1.0.1 - 2026-12-20
 
 ### Maintenance
