@@ -1,0 +1,309 @@
+"""Starter set up with a mocked catalogue: scan, fits, sensors, websocket commands, installs and the dashboard."""
+
+from __future__ import annotations
+
+from typing import Any, ClassVar
+from unittest.mock import MagicMock
+
+import pytest
+from homeassistant.components import frontend
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.starter.const import DOMAIN, PANEL_URL_PATH
+from custom_components.starter.diagnostics import async_get_config_entry_diagnostics
+from custom_components.starter.marketplace import InstallJob, async_install
+
+
+async def _home(hass: HomeAssistant) -> None:
+    """A living room with two lights and a door, a vacuum, a Tapo camera."""
+    area = ar.async_get(hass).async_create("Living room")
+    source = MockConfigEntry(domain="demo_source", title="Demo")
+    source.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    cam = devices.async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={("demo_source", "cam")}, manufacturer="TP-Link", model="C200"
+    )
+    lamp = devices.async_get_or_create(
+        config_entry_id=source.entry_id, identifiers={("demo_source", "lamp")}, manufacturer="Signify", model="Hue Go"
+    )
+    devices.async_update_device(lamp.id, area_id=area.id)
+    entities = er.async_get(hass)
+    for eid, dev in (("light.lamp", lamp.id), ("camera.cam", cam.id)):
+        domain, obj = eid.split(".")
+        entry = entities.async_get_or_create(domain, "demo_source", obj, device_id=dev, suggested_object_id=obj)
+        assert entry.entity_id == eid
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})
+    hass.states.async_set("light.ceiling", "off", {"friendly_name": "Ceiling"})
+    hass.states.async_set("binary_sensor.front_door", "off", {"device_class": "door"})
+    hass.states.async_set("vacuum.robot", "docked", {"friendly_name": "Robot"})
+    hass.states.async_set("camera.cam", "idle")
+    hass.states.async_set("sensor.edf_tempo_couleur", "bleu")
+
+
+async def _setup(hass: HomeAssistant, **options: Any) -> MockConfigEntry:
+    await _home(hass)
+    entry = MockConfigEntry(domain=DOMAIN, title="Starter", data={}, options=options)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await entry.runtime_data.async_refresh_catalog()
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_config_flow_one_entry(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert again["type"] is FlowResultType.ABORT
+
+
+async def test_fits_and_statuses(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    assert m.online["ok"] is True
+    assert len(m.catalog["projects"]) == 6
+    assert m.fits["ha-light-card"].fits
+    assert m.fits["ha-light-card"].areas  # the lamp is in the living room
+    assert m.fits["ha-vacuum-card"].fits
+    assert m.fits["ha-room-card"].fits  # two lights and a door
+    assert not m.fits["ha-pool-card"].fits
+    assert "TP-Link C200" in m.fits["ha-tapo"].reasons
+    assert m.status("ha-tapo") == "optional"  # it replaces an integration
+    assert m.status("ha-pool-card") == "other"
+    # Not Tempo: its sensor is there, but it is for France and the country of Home Assistant is not set
+    assert set(m.recommended()) == {"ha-light-card", "ha-vacuum-card", "ha-room-card"}
+    assert m.fits["ha-tempo-card"].country_mismatch
+
+
+async def test_country(hass: HomeAssistant) -> None:
+    hass.config.country = "DE"
+    entry = await _setup(hass)
+    fit = entry.runtime_data.fits["ha-tempo-card"]
+    assert not fit.fits
+    assert fit.country_mismatch
+    hass.config.country = "FR"
+    await entry.runtime_data.async_scan()
+    assert entry.runtime_data.fits["ha-tempo-card"].fits
+
+
+async def test_sensors_and_panel(hass: HomeAssistant) -> None:
+    hass.config.country = "DE"
+    await _setup(hass)
+    assert PANEL_URL_PATH in hass.data.get(frontend.DATA_PANELS, {})
+    states = {s.entity_id: s for s in hass.states.async_all("sensor") if s.entity_id.startswith("sensor.starter")}
+    rec = next(s for s in states.values() if "summary" in s.attributes)
+    assert rec.state == "3"
+    assert {p["slug"] for p in rec.attributes["projects"]} == {"ha-light-card", "ha-vacuum-card", "ha-room-card"}
+    news = next(s for s in states.values() if "since" in s.attributes)
+    # New projects of the site that fit the home (the pool card does not), not installed
+    assert news.state == "1"
+    assert news.attributes["badge"] is True
+
+
+async def test_hide_and_news_seen_are_stored(hass: HomeAssistant, hass_ws_client) -> None:
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "starter/hide", "slug": "ha-vacuum-card", "hidden": True})
+    assert (await client.receive_json())["success"]
+    assert entry.runtime_data.status("ha-vacuum-card") == "hidden"
+    await client.send_json_auto_id({"type": "starter/news/seen"})
+    assert (await client.receive_json())["success"]
+    assert entry.runtime_data.news()["projects"] == []
+    # What survives a restart: unload, set up again, the stored state is read back
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_get_entry(entry.entry_id)
+    assert entry.runtime_data.status("ha-vacuum-card") == "hidden"
+    assert entry.runtime_data.catalog["projects"], "the last catalogue read is kept"
+
+
+async def test_offline_keeps_last_catalogue(hass: HomeAssistant, online) -> None:
+    entry = await _setup(hass)
+    online.clear_requests()
+    from custom_components.starter.const import CATALOG_URL
+
+    online.get(CATALOG_URL, status=500)
+    await entry.runtime_data.async_refresh_catalog()
+    assert entry.runtime_data.online["ok"] is False
+    assert len(entry.runtime_data.catalog["projects"]) == 6
+
+
+async def test_state_and_plan(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "starter/state"})
+    state = (await client.receive_json())["result"]
+    assert state["status"]["ha-light-card"] == "recommended"
+    assert state["summary"]["areas"] == 1
+    assert state["marketplace"] is False
+    await client.send_json_auto_id(
+        {"type": "starter/dashboard/plan", "slugs": ["ha-light-card", "ha-room-card", "ha-vacuum-card"], "mode": "both"}
+    )
+    plan = (await client.receive_json())["result"]
+    titles = [v["title"] for v in plan["views"]]
+    assert titles[0] == "Living room"
+    room = plan["views"][0]["cards"]
+    assert {"type": "custom:light-card", "entity": "light.lamp", "_starter": "ha-light-card"} in room
+    assert any(c["type"] == "custom:room-card" and c.get("area") for c in room)
+    # The ceiling light has no area: in the Home control theme view
+    home = next(v for v in plan["views"] if v["kind"] == "theme" and v["title"] == "Home control")
+    assert {"type": "custom:light-card", "entity": "light.ceiling", "_starter": "ha-light-card"} in home["cards"]
+
+
+async def test_install_without_marketplace_is_refused(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "starter/install", "slugs": ["ha-light-card"]})
+    res = await client.receive_json()
+    assert not res["success"]
+    assert res["error"]["code"] == "marketplace_not_loaded"
+
+
+async def test_commands_are_for_administrators(
+    hass: HomeAssistant, hass_ws_client, hass_read_only_access_token
+) -> None:
+    await _setup(hass)
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "starter/state"})
+    res = await client.receive_json()
+    assert not res["success"]
+    assert res["error"]["code"] == "unauthorized"
+
+
+async def test_install_job_retries_and_goes_on() -> None:
+    calls: list[str] = []
+
+    class Repo:
+        def __init__(self, name: str) -> None:
+            self.name = name
+            self.tries = 0
+
+        async def async_download_repository(self) -> None:
+            calls.append(self.name)
+            self.tries += 1
+            if self.name.endswith("bad") or (self.name.endswith("flaky") and self.tries == 1):
+                raise RuntimeError("GitHub 500")
+
+    repos: dict[str, Repo] = {}
+
+    class Manager:
+        class repositories:  # noqa: N801 - mirrors the Marketplace's attribute
+            list_installed: ClassVar[list[Any]] = []
+
+            @staticmethod
+            def get_by_full_name(name: str) -> Repo | None:
+                return repos.get(name)
+
+        @staticmethod
+        async def async_register_repository(repository_full_name: str, category: str) -> None:
+            repos[repository_full_name] = Repo(repository_full_name)
+
+    entry = MagicMock(runtime_data=Manager())
+    hass = MagicMock()
+    hass.config_entries.async_loaded_entries.return_value = [entry]
+
+    async def no_wait(_s: float) -> None:
+        return None
+
+    job = InstallJob(slugs=["ha-flaky", "ha-bad", "ha-int"])
+    await async_install(hass, job, {"ha-int": "integration"}, lambda: None, sleep=no_wait)
+    assert job.done == ["ha-flaky", "ha-int"]
+    assert "ha-bad" in job.failed
+    assert job.restart_needed
+    assert not job.running
+    assert calls.count("juju35/ha-flaky") == 2
+
+
+async def test_diagnostics_have_no_names(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["fits"]["ha-light-card"] == 2
+    assert "Lamp" not in str(diag)
+
+
+async def test_unload_removes_the_panel(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert PANEL_URL_PATH not in hass.data.get(frontend.DATA_PANELS, {})
+
+
+@pytest.mark.parametrize("mode", ["rooms", "themes"])
+async def test_plan_modes(hass: HomeAssistant, mode: str) -> None:
+    entry = await _setup(hass)
+    plan = entry.runtime_data.dashboard_plan(["ha-light-card", "ha-room-card"], mode)
+    kinds = {v["kind"] for v in plan["views"]}
+    if mode == "rooms":
+        # Cards without an area still have a home: a theme view
+        assert "room" in kinds
+    else:
+        assert kinds == {"theme"}
+
+
+async def test_saving_options_keeps_an_installation_going(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    m.job = InstallJob(slugs=["ha-light-card"])
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "badge": False})
+    await hass.async_block_till_done()
+    assert entry.runtime_data is m, "no reload"
+    assert m.job.running
+    assert m.installing() == ["ha-light-card"]
+    badge = next(s for s in hass.states.async_all("sensor") if "since" in s.attributes)
+    assert badge.attributes["badge"] is False
+
+
+async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
+    from custom_components.starter.catalog import clean_news
+
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    m.news_seen()
+    assert m.news()["count"] == 0
+    # Later the same day, the site lists a new project dated before the visit (its repository is older)
+    m.news_items = clean_news({"items": [*m.news_items, {"slug": "ha-room-card", "kind": "new", "date": "2026-01-01"}]})
+    m.installed.pop("ha-room-card", None)
+    assert "ha-room-card" in m.news()["projects"]
+    m.news_seen()
+    assert m.news()["projects"] == []
+
+
+async def test_news_notified_once(hass: HomeAssistant) -> None:
+    calls: list[Any] = []
+
+    async def record(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "phone", record)
+    entry = await _setup(hass, notify=["notify.phone"])
+    await hass.async_block_till_done()
+    m = entry.runtime_data
+    assert len(calls) == 1
+    # A week later, nothing new: nothing sent again, even if What's new was never opened
+    m._stored["notified"] = "2020-01-01T00:00:00+00:00"
+    await m._async_notify_news()
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+
+
+async def test_subscription_sends_the_catalogue_once(hass: HomeAssistant, hass_ws_client) -> None:
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "starter/subscribe"})
+    assert (await client.receive_json())["success"]
+    first = (await client.receive_json())["event"]
+    assert first["catalog"]["projects"]
+    entry.runtime_data.changed()
+    second = (await client.receive_json())["event"]
+    assert "catalog" not in second
+    assert second["catalog_rev"] == first["catalog_rev"]

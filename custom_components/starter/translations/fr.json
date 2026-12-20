@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter regarde votre maison, recommande les cartes et intégrations ha-* qui lui conviennent, les installe avec le Marketplace et crée un dashboard de départ. Son panneau s'ouvre dans la barre latérale."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages de Starter",
+        "data": {
+          "badge": "Compteur sur l'entrée de la barre latérale",
+          "news_fit_only": "Nouveautés : seulement les projets qui conviennent à ma maison",
+          "notify": "Téléphones prévenus des nouveautés (une fois par semaine au plus)",
+          "hide_header": "Masquer la barre du haut"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Jamais",
+        "everyone": "Pour tout le monde"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projets à installer"
+      },
+      "news": {
+        "name": "Nouveautés"
+      },
+      "updates": {
+        "name": "Mises à jour avec nouveautés"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analyser la maison",
+      "description": "Relit les pièces, appareils et entités et met à jour les recommandations."
+    },
+    "refresh_catalog": {
+      "name": "Actualiser le catalogue",
+      "description": "Relit maintenant le catalogue et les nouveautés du site vitrine."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Le catalogue n'a pas pu être lu : {error}"
+    },
+    "not_loaded": {
+      "message": "Starter n'est pas configuré."
+    },
+    "marketplace_not_loaded": {
+      "message": "Le Marketplace n'est pas configuré : les projets peuvent être ajoutés depuis leur lien."
+    },
+    "marketplace_disabled": {
+      "message": "Le Marketplace est désactivé ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Cette version du Marketplace n'est pas prise en charge ({path}). Merci de le signaler : {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} est introuvable dans le Marketplace."
+    },
+    "install_running": {
+      "message": "Une installation est déjà en cours."
+    }
+  }
+}

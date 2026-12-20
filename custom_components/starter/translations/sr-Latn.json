@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter pregleda vaš dom, preporučuje ha-* kartice i integracije koje mu odgovaraju, instalira ih preko Marketplace-a i pravi početnu kontrolnu tablu. Njegov panel se otvara u bočnoj traci."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter je već podešen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Podešavanja Starter-a",
+        "data": {
+          "badge": "Brojač na stavci bočne trake",
+          "news_fit_only": "Novosti: samo projekti koji odgovaraju mom domu",
+          "notify": "Telefoni obavešteni o novostima (najviše jednom nedeljno)",
+          "hide_header": "Sakrij gornju traku"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nikad",
+        "everyone": "Za sve"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekti za instalaciju"
+      },
+      "news": {
+        "name": "Novosti"
+      },
+      "updates": {
+        "name": "Ažuriranja sa novim funkcijama"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analiziraj dom",
+      "description": "Ponovo čita prostore, uređaje i entitete i ažurira preporuke."
+    },
+    "refresh_catalog": {
+      "name": "Osveži katalog",
+      "description": "Sada čita katalog i novosti sa sajta projekata."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Katalog nije mogao da se pročita: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter nije podešen."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace nije podešen: projekti se mogu dodati preko svoje veze."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace je isključen ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Ova verzija Marketplace-a nije podržana ({path}). Prijavite: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} nije pronađen u Marketplace-u."
+    },
+    "install_running": {
+      "message": "Instalacija je već u toku."
+    }
+  }
+}

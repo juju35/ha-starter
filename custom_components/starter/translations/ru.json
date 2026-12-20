@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter изучает ваш дом, рекомендует подходящие карточки и интеграции ha-*, устанавливает их через Marketplace и создаёт стартовую панель. Его панель открывается в боковом меню."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter уже настроен."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки Starter",
+        "data": {
+          "badge": "Счётчик на пункте бокового меню",
+          "news_fit_only": "Новости: только проекты, подходящие моему дому",
+          "notify": "Телефоны, получающие уведомления о новостях (не чаще раза в неделю)",
+          "hide_header": "Скрыть верхнюю панель"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Никогда",
+        "everyone": "Для всех"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Проекты к установке"
+      },
+      "news": {
+        "name": "Новости"
+      },
+      "updates": {
+        "name": "Обновления с новыми функциями"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Проанализировать дом",
+      "description": "Заново считывает пространства, устройства и объекты и обновляет рекомендации."
+    },
+    "refresh_catalog": {
+      "name": "Обновить каталог",
+      "description": "Сейчас считывает каталог и новости с сайта проектов."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Не удалось прочитать каталог: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter не настроен."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace не настроен: проекты можно добавить по их ссылке."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace отключён ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Эта версия Marketplace не поддерживается ({path}). Сообщите об этом: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} не найден в Marketplace."
+    },
+    "install_running": {
+      "message": "Установка уже выполняется."
+    }
+  }
+}

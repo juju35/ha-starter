@@ -1,0 +1,1044 @@
+// ── Starter's sidebar panel ──
+// One page per tab, under a full-width illustrated top bar that folds on scroll (fold.js). The state comes from the
+// starter/subscribe websocket command (scan, catalogue, fits, installs, news) and is drawn again at each change; a
+// form being filled in and a focused field are never redrawn under the user.
+import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
+import { starterPanelFold } from "./fold.js";
+
+// Contrast (ha-* charter « Scène vivante »): cards that stand out from the page, rows from the cards, in a light theme
+// (deeper soft shadow) as in a dark one (cards raised with a thin edge).
+const STARTER_CONTRAST_CSS = `:host { --ha-card-box-shadow:0 1px 3px rgba(31,35,40,.10), 0 12px 30px rgba(8,145,178,.14); --secondary-background-color:color-mix(in srgb, var(--primary-text-color, #1f2328) 6%, var(--card-background-color, #fff)); }
+:host(.contrast-dark) { --card-background-color:color-mix(in srgb, #fff 12%, var(--primary-background-color, #111)); --secondary-background-color:color-mix(in srgb, #fff 19%, var(--primary-background-color, #111)); --ha-card-box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.45); }
+.box { box-shadow:var(--ha-card-box-shadow); }`;
+
+function starterContrast(el, hass) {
+  el.classList?.toggle("contrast-dark", Boolean(hass?.themes?.darkMode));
+  const root = el.shadowRoot;
+  if (!root || el._contrastSheet) return;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(STARTER_CONTRAST_CSS);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+    el._contrastSheet = sheet;
+  } catch (_err) {
+    // No constructable stylesheet (tests): the panel keeps its own styles
+  }
+}
+
+const STARTER_PANEL_CSS = `
+  :host { display:block; min-height:100%; color:var(--primary-text-color); font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
+  .page { background:transparent; min-height:100vh; }
+  .banner { position:relative; height:90px; overflow:hidden; }
+  .banner .scene { position:absolute; inset:0; width:100%; height:100%; }
+  .banner .scene.art { -webkit-mask-image:linear-gradient(90deg, transparent 15%, #000 60%); mask-image:linear-gradient(90deg, transparent 15%, #000 60%); }
+  /* Wide panels: the drawing at its own size, between the title and the status and refresh buttons. */
+  @media (min-width: 900px) { .banner .scene.art { left:auto; right:290px; width:460px; -webkit-mask-image:none; mask-image:none; } }
+  .banner .row { position:relative; height:84px; padding:0 24px; display:flex; align-items:center; gap:12px; }
+  .banner .logo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sa);
+                  background:color-mix(in srgb, var(--card-background-color, #fff) 70%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--sa) 25%, transparent); }
+  .banner .logo svg { width:24px; height:24px; }
+  .banner .names { flex:1; min-width:0; }
+  .banner .name { font-size:20px; font-weight:500; line-height:1.2; }
+  .banner .sub { font-size:13px; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .banner .status { flex:none; }
+  .banner .hbtns { display:flex; gap:8px; }
+  .tabbar { position:sticky; top:0; z-index:4; display:flex; gap:24px; padding:0 24px; overflow-x:auto; scrollbar-width:none;
+            background:var(--card-background-color, #fff); border-bottom:1px solid var(--divider-color, #e1e4e8); }
+  .tabbar::-webkit-scrollbar { display:none; }
+  .tab { all:unset; cursor:pointer; position:relative; padding:12px 4px; font-size:14px; font-weight:500; white-space:nowrap; color:var(--secondary-text-color); border-bottom:2px solid transparent; }
+  .tab[aria-selected="true"] { color:var(--primary-text-color); border-bottom-color:var(--sa); }
+  .tab:focus-visible { outline:2px solid var(--sa); outline-offset:-2px; }
+  .tab .badge { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; margin-left:6px; border-radius:9px;
+                font-size:11px; font-weight:700; color:#fff; background:var(--sa); vertical-align:1px; }
+  main { padding:20px 24px 96px; max-width:1400px; margin:0 auto; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; }
+  .cols { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .col-main { flex:999 1 560px; min-width:0; display:flex; flex-direction:column; gap:16px; }
+  .col-side { flex:1 1 320px; display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .box { background:var(--card-background-color, #fff); border-radius:var(--ha-card-border-radius, 14px); padding:16px; border:1px solid var(--divider-color, #e1e4e8); }
+  .h2 { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:500; margin:0 0 12px; }
+  .h2 .grow { flex:1; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
+  .list { display:flex; flex-direction:column; gap:8px; }
+  .bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .bar .grow { flex:1; }
+  .seg { display:inline-flex; border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); border-radius:18px; overflow:hidden; }
+  .seg button { all:unset; cursor:pointer; padding:7px 16px; font-size:13px; font-weight:500; color:var(--secondary-text-color); }
+  .seg button[aria-pressed="true"] { color:var(--primary-text-color); background:color-mix(in srgb, var(--sa) 14%, transparent); }
+  .seg button:focus-visible { outline:2px solid var(--sa); outline-offset:-2px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; }
+  .fp { all:unset; cursor:pointer; padding:5px 12px; border-radius:14px; font-size:13px; font-weight:500; background:var(--secondary-background-color); }
+  .fp[aria-pressed="true"] { color:color-mix(in srgb, var(--sa), var(--primary-text-color) 30%); background:color-mix(in srgb, var(--sa) 15%, transparent); }
+  .fp:focus-visible { outline:2px solid var(--sa); outline-offset:2px; }
+  .search { display:flex; align-items:center; gap:8px; border:1px solid color-mix(in srgb, var(--primary-text-color) 18%, transparent); border-radius:20px; padding:0 12px; height:40px; min-width:240px; flex:1 1 260px; }
+  .search:focus-within { border-color:var(--sa); }
+  .search input { all:unset; flex:1; font-size:14px; min-width:0; }
+  .search svg { width:18px; height:18px; color:var(--secondary-text-color); flex:none; }
+  .tile .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .tile .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
+  .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
+  .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
+  .tile.hiddenp { opacity:.6; }
+  .ok-line { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); }
+  .ok-line svg { width:18px; height:18px; color:var(--success-color, #2f8a4c); }
+  .counts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; text-align:center; }
+  .counts.four { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .counts .tile { flex-direction:column; align-items:center; gap:2px; }
+  .counts b { font-size:24px; font-weight:500; }
+  .counts span { font-size:13px; color:var(--secondary-text-color); }
+  .note { display:flex; gap:8px; align-items:flex-start; padding:10px; border-radius:10px; font-size:13px; margin:12px 0; }
+  .note svg { width:18px; height:18px; flex:none; }
+  .note.warn { background:color-mix(in srgb, var(--warning-color, #b7791f) 12%, transparent); color:color-mix(in srgb, var(--warning-color, #b7791f), var(--primary-text-color) 45%); }
+  .note.info { background:color-mix(in srgb, var(--sa) 10%, transparent); }
+  .note.err { background:color-mix(in srgb, var(--error-color, #c53030) 10%, transparent); color:var(--error-color, #c53030); }
+  .wide { display:flex; width:100%; }
+  .prog { height:6px; border-radius:3px; background:var(--divider-color, #e1e4e8); overflow:hidden; margin:4px 0 6px; }
+  .prog > i { display:block; height:100%; background:var(--sa); }
+  .prow { padding:8px 0; border-bottom:1px solid var(--divider-color, #e1e4e8); display:flex; align-items:center; gap:10px; font-size:13px; }
+  .prow:last-child { border-bottom:none; }
+  .prow .nm { flex:1; font-size:13px; }
+  .kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:13px; }
+  .feat { margin:6px 0 0; padding-left:18px; font-size:13px; }
+  .feat li { margin:2px 0; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; align-items:start; }
+  figure { margin:0; display:flex; flex-direction:column; gap:6px; }
+  figure .shot { position:relative; border-radius:14px; }
+  figure .shot.on { outline:2px solid var(--sa); outline-offset:2px; }
+  figure .shot.off { opacity:.45; }
+  figure img { width:100%; display:block; border-radius:14px; background:var(--secondary-background-color); min-height:80px; }
+  figure .ph { height:120px; border-radius:14px; display:grid; place-items:center; background:var(--secondary-background-color); }
+  figure .rb { position:absolute; top:10px; right:10px; background:color-mix(in srgb, var(--card-background-color, #fff) 85%, transparent); backdrop-filter:blur(6px); }
+  figcaption { display:flex; gap:8px; align-items:center; font-size:13px; flex-wrap:wrap; }
+  figcaption code { color:var(--secondary-text-color); font-size:12px; }
+  .settings label.sw { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--divider-color, #e1e4e8); font-size:14px; }
+  .settings label.sw:last-of-type { border-bottom:none; }
+  .settings input[type=checkbox] { width:18px; height:18px; accent-color:var(--sa); }
+  .settings select { font:inherit; padding:6px 8px; border-radius:8px; border:1px solid var(--divider-color, #e1e4e8); background:var(--card-background-color); color:var(--primary-text-color); }
+  .empty { font-size:14px; color:var(--secondary-text-color); padding:8px 0; }
+  .floatbar { position:fixed; left:12px; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 12px;
+              background:var(--card-background-color, #fff); border:1px solid var(--divider-color, #e1e4e8); border-radius:14px; box-shadow:0 8px 24px -12px rgba(0,0,0,.35); }
+  .floatbar .grow { flex:1; min-width:0; }
+  .done-box { text-align:center; }
+  @media (max-width: 600px) {
+    .banner .row { padding:0 12px; }
+    main { padding:12px 12px 96px; }
+    .tabbar { padding:0 12px; gap:16px; }
+    .grid { grid-template-columns:1fr; }
+    .counts.four { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  }
+`;
+
+// Accents and folds of names for the search: « énergie » finds « energie », « Énergie » and « energy »'s keywords.
+function starterFold(text) {
+  return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+export class StarterPanel extends HTMLElement {
+  constructor() {
+    super();
+    this._tab = this._tabFromUrl();
+    this._data = null;
+    this._sel = null; // Set of slugs, filled with the recommended ones at the first state
+    this._view = 'category';
+    this._filter = 'all';
+    this._scope = 'recommended';
+    this._q = '';
+    this._mode = 'both';
+    this._dview = 0;
+    this._drop = new Set();
+    this._period = 'visit';
+    this._news = null;
+    this._settings = null;
+    this._error = '';
+  }
+
+  set panel(panel) {
+    this._panel = panel;
+    this._loadShared();
+  }
+
+  set narrow(narrow) {
+    this._narrow = narrow;
+    if (this._root) this._render();
+  }
+
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    starterContrast(this, hass);
+    if (!window.Starter) {
+      this._loadShared();
+      return;
+    }
+    if (first || !this._unsub) this._subscribe();
+    if (this._lang !== window.Starter.lang(hass)) this._render();
+  }
+
+  connectedCallback() {
+    this._onPop = this._onPop || (() => {
+      this._tab = this._tabFromUrl();
+      this._render();
+    });
+    window.addEventListener('popstate', this._onPop);
+    if (this._hass && window.Starter) {
+      this._subscribe();
+      this._render();
+    }
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener('popstate', this._onPop);
+    this._fold?.detach();
+    this._fold = null;
+    if (this._unsub) {
+      Promise.resolve(this._unsub).then((u) => typeof u === 'function' && u()).catch(() => {});
+      this._unsub = null;
+    }
+  }
+
+  _loadShared() {
+    if (window.Starter || this._loading) return;
+    const url = this._panel?.config?.card_url || '/starter_frontend/starter-card.js';
+    this._loading = import(url)
+      .catch(() => null)
+      .then(() => {
+        this._loading = null;
+        if (this._hass && window.Starter) {
+          this._subscribe();
+          this._render();
+        }
+      });
+  }
+
+  _subscribe() {
+    if (this._unsub || !this._hass?.connection) return;
+    this._unsub = this._hass.connection
+      .subscribeMessage((state) => this._onState(state), { type: 'starter/subscribe' })
+      .catch((err) => {
+        this._unsub = null;
+        this._error = String(err?.message || err || '');
+        this._render();
+      });
+  }
+
+  _onState(state) {
+    // The catalogue comes with the first message, then only when it changed: the others keep the one received
+    this._data = state.catalog ? state : { ...state, catalog: this._data?.catalog || { categories: [], projects: [] } };
+    if (!this._sel) this._sel = new Set(this._recommendedSlugs());
+    // Projects installed meanwhile leave the selection
+    for (const slug of [...this._sel]) if (state.installed?.[slug]) this._sel.delete(slug);
+    if (this._tab === 'news' && !this._news) this._loadNews();
+    if (this._tab === 'dashboard' && !this._plan) this._loadPlan();
+    this._render();
+  }
+
+  _recommendedSlugs() {
+    const st = this._data?.status || {};
+    return Object.keys(st).filter((s) => st[s] === 'recommended');
+  }
+
+  // ── Address: ?tab=… ──
+  _tabFromUrl() {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return STARTER_PANEL_TABS.includes(tab) ? tab : 'recommend';
+  }
+
+  _go(tab) {
+    if (tab === this._tab) return;
+    this._tab = tab;
+    // Searches, filters and the dashboard preview start again on a tab change
+    this._q = '';
+    this._filter = 'all';
+    this._settings = null;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      params.set('tab', tab);
+      window.history.pushState(null, '', `${window.location.pathname}?${params}`);
+    } catch (_e) {
+      /* no history: the tab still changes */
+    }
+    if (tab === 'news') this._loadNews();
+    if (tab === 'dashboard') this._loadPlan();
+    if (tab === 'settings') this._loadSettings();
+    this._render();
+  }
+
+  // ── Data helpers ──
+  _projects() {
+    return this._data?.catalog?.projects || [];
+  }
+
+  _project(slug) {
+    return this._projects().find((p) => p.slug === slug);
+  }
+
+  _t() {
+    return window.Starter.t(this._hass);
+  }
+
+  _plural(key, n) {
+    const S = window.Starter;
+    return S.plural(this._t(), key, n, S.locale(this._hass));
+  }
+
+  // ── Rendering ──
+  _ensureShell() {
+    if (this._root) return;
+    this._root = this.attachShadow({ mode: 'open' });
+    this._root.addEventListener('click', (ev) => this._click(ev));
+    this._root.addEventListener('input', (ev) => this._input(ev));
+    this._root.addEventListener('change', (ev) => this._change(ev));
+    this._root.addEventListener('submit', (ev) => ev.preventDefault());
+    const S = window.Starter;
+    // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
+    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}</style>
+      <div class="page" style="--sa:${S.accent}"><header class="banner"></header><nav class="tabbar" role="tablist"></nav><main></main><div class="float"></div></div>`;
+    this._parts = {
+      banner: this._root.querySelector('.banner'),
+      tabbar: this._root.querySelector('.tabbar'),
+      main: this._root.querySelector('main'),
+      float: this._root.querySelector('.float'),
+    };
+    starterContrast(this, this._hass);
+  }
+
+  _render() {
+    if (!this._hass || !window.Starter) return;
+    this._ensureShell();
+    const S = window.Starter;
+    this._lang = S.lang(this._hass);
+    if (!S.langReady(this._hass) && !this._langRetry) {
+      this._langRetry = setTimeout(() => {
+        this._langRetry = null;
+        this._render();
+      }, 400);
+    }
+    // A form being changed is not redrawn under the user; a focused field gets its focus and caret back
+    if (this._tab === 'settings' && this._dirty) return;
+    const active = this._root.activeElement;
+    const focus = active?.dataset?.focus;
+    const caret = focus && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+
+    const t = this._t();
+    const hide = this._data?.options?.hide_header === 'everyone';
+    this._parts.banner.hidden = hide;
+    this._parts.banner.innerHTML = hide ? '' : this._banner(t);
+    this._parts.tabbar.innerHTML = this._tabbar(t);
+    this._parts.main.innerHTML = this._data ? this._content(t) : this._loading_(t);
+    this._parts.float.innerHTML = this._floatbar(t);
+    if (focus) {
+      const el = this._root.querySelector(`[data-focus="${focus}"]`);
+      if (el) {
+        el.focus();
+        if (caret !== null && typeof el.setSelectionRange === 'function') el.setSelectionRange(caret, caret);
+      }
+    }
+    if (hide) {
+      this._fold?.detach();
+      this._fold = null;
+    } else if (this._fold) this._fold.sync();
+    else this._attachFold();
+  }
+
+  _attachFold() {
+    this._fold = starterPanelFold(this, {
+      top: '.banner',
+      tabs: '.tabbar',
+      tab: '.tab',
+      key: (b) => b.dataset.tab,
+      icons: STARTER_TAB_ICONS,
+      badge: '.badge',
+      name: '.banner .name',
+      sub: '.banner .sub',
+      icon: '.banner .logo',
+      status: '.banner .status',
+      acts: '.banner .hbtns > *',
+      accent: window.Starter.accent,
+      menu: () => ({ hass: this._hass, narrow: this._narrow, show: true }),
+    });
+  }
+
+  _loading_(t) {
+    const S = window.Starter;
+    return this._error
+      ? `<div class="box note err" role="alert">${S.svg('alertCircleOutline')}${S.esc(this._error)}</div>`
+      : `<div class="box empty">${S.esc(t.loading)}</div>`;
+  }
+
+  _banner(t) {
+    const S = window.Starter;
+    const d = this._data;
+    const job = d?.job;
+    const rec = this._recommendedSlugs().length;
+    let sub = t.panel_sub_loading;
+    if (d) sub = rec ? this._plural('panel_sub_recommended', rec) : t.card_all_set;
+    if (job?.running) sub = S.format(t.installing_n, { done: job.done.length + Object.keys(job.failed).length, total: job.slugs.length });
+    const ago = d?.scanned_at ? S.ago(this._hass, d.scanned_at) : '';
+    const pill = !d
+      ? ''
+      : d.online?.ok === false && !this._projects().length
+        ? `<span class="pill status" style="--s:var(--error-color, #c53030)" role="status"><i></i>${S.esc(t.pill_offline)}</span>`
+        : `<span class="pill status" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i>${S.esc(S.format(t.pill_scanned, { when: ago || '…' }))}</span>`;
+    const night = Boolean(this._hass?.themes?.darkMode);
+    return `${S.scene(night, job?.running ? 'busy' : rec ? 'idle' : 'done')}
+      <div class="row"><span class="logo" aria-hidden="true">${S.icon}</span>
+        <div class="names"><div class="name">${S.esc(t.title)}</div><div class="sub">${S.esc(sub)}</div></div>
+        ${pill}
+        <div class="hbtns"><button class="rb" data-act="scan" aria-label="${S.esc(t.scan_again)}" title="${S.esc(t.scan_again)}">${S.svg('refresh')}</button></div>
+      </div>`;
+  }
+
+  _tabbar(t) {
+    const S = window.Starter;
+    const count = this._data?.news?.count || 0;
+    return STARTER_PANEL_TABS.map((tab) => {
+      const badge = tab === 'news' && count && this._tab !== 'news' ? `<span class="badge">${count}</span>` : '';
+      return `<button class="tab" role="tab" data-tab="${tab}" aria-selected="${this._tab === tab}">${S.esc(t[STARTER_TAB_KEYS[tab]])}${badge}</button>`;
+    }).join('');
+  }
+
+  _content(t) {
+    switch (this._tab) {
+      case 'analysis':
+        return this._analysis(t);
+      case 'news':
+        return this._newsTab(t);
+      case 'dashboard':
+        return this._dashboard(t);
+      case 'settings':
+        return this._settingsTab(t);
+      default:
+        return this._recommend(t);
+    }
+  }
+
+  // ── Analysis ──
+  _analysis(t) {
+    const S = window.Starter;
+    const d = this._data;
+    const sum = d.summary || {};
+    const fits = d.fits || {};
+    const cats = d.catalog?.categories || [];
+    const byCat = cats
+      .map((c) => ({ c, list: this._projects().filter((p) => p.category === c.id && fits[p.slug]?.fits) }))
+      .filter((x) => x.list.length);
+    const counts = `<div class="counts four">${[
+      ['areas', sum.areas],
+      ['devices', sum.devices],
+      ['entities', sum.entities],
+      ['integrations', sum.integrations],
+    ].map(([k, n]) => `<div class="tile"><b>${Number(n) || 0}</b><span>${S.esc(t[`sum_${k}`])}</span></div>`).join('')}</div>`;
+    const rows = byCat
+      .map(({ c, list }) => `<div class="tile" style="align-items:center">${S.projectIcon(c.icon, S.accent, 36)}<div class="grow"><span class="nm">${S.esc(c.label)}</span>
+        <span class="tagline">${S.esc(list.map((p) => p.title).join(', '))}</span></div><span class="chip rec">${list.length}</span></div>`)
+      .join('');
+    const areas = (d.areas || [])
+      .map((a) => {
+        const n = this._projects().filter((p) => fits[p.slug]?.fits && (fits[p.slug].areas || []).includes(a.id)).length;
+        return `<div class="tile" style="align-items:center">${S.projectIcon(a.icon || 'mdi:door', '#5f646c', 32)}<span class="grow nm">${S.esc(a.name)}</span><span class="chip mut">${S.esc(this._plural('projects', n))}</span></div>`;
+      })
+      .join('');
+    const online = d.online || {};
+    const cat = online.ok
+      ? S.format(t.catalog_read, { n: this._projects().length, when: S.ago(this._hass, online.at) })
+      : online.ok === false
+        ? S.format(t.catalog_failed_short, { error: online.error || '?' })
+        : t.catalog_waiting;
+    return `<div class="cols"><div class="col-main">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:magnify-scan', S.accent, 32)}${S.esc(t.found_title)}<span class="grow"></span>
+          <button class="btn" data-act="scan">${S.svg('refresh')}${S.esc(t.scan_again)}</button></h2>${counts}
+          <p class="sub" style="margin:12px 0 0">${S.esc(S.format(t.scanned, { when: S.ago(this._hass, d.scanned_at) || '…' }))}</p></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:star-four-points-outline', S.accent, 32)}${S.esc(t.fits_title)}</h2>
+          <div class="list">${rows || `<div class="empty">${S.esc(t.fits_none)}</div>`}</div></section>
+      </div><div class="col-side">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:floor-plan', S.accent, 32)}${S.esc(t.areas_title)}</h2>
+          <div class="list">${areas || `<div class="empty">${S.esc(t.areas_none)}</div>`}</div></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:book-open-variant', S.accent, 32)}${S.esc(t.catalog_title)}</h2>
+          <p class="sub" style="margin:0 0 12px">${S.esc(cat)}</p>
+          <button class="btn" data-act="refresh">${S.svg('refresh')}${S.esc(t.catalog_refresh)}</button></section>
+      </div></div>`;
+  }
+
+  // ── Recommendations ──
+  _matches(p) {
+    const q = starterFold(this._q).trim();
+    if (!q) return true;
+    const hay = starterFold(`${p.title} ${p.slug} ${p.tagline} ${p.keywords} ${(p.card_types || []).join(' ')}`);
+    return q.split(/\s+/).every((w) => hay.includes(w));
+  }
+
+  _visible() {
+    const st = this._data.status || {};
+    const searching = Boolean(this._q.trim());
+    const all = this._scope === 'all' || searching;
+    return this._projects().filter((p) => {
+      const s = st[p.slug];
+      if (!this._matches(p)) return false;
+      if (this._filter === 'todo' && s !== 'recommended') return false;
+      if (this._filter === 'installed' && s !== 'installed') return false;
+      if (this._filter === 'optional' && s !== 'optional') return false;
+      if (this._filter === 'hidden') return s === 'hidden';
+      if (s === 'hidden') return false;
+      if (all) return true;
+      return s === 'recommended' || s === 'optional' || (s === 'installed' && this._data.fits?.[p.slug]?.fits);
+    });
+  }
+
+  _tile(t, p, wide) {
+    const S = window.Starter;
+    const d = this._data;
+    const s = d.status?.[p.slug];
+    const fit = d.fits?.[p.slug] || {};
+    const isNew = (d.news?.projects || []).includes(p.slug);
+    const sel = this._sel?.has(p.slug);
+    const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
+    const why = [
+      ...(fit.reasons || []).map((r) => `<span class="chip flat">${S.esc(r)}</span>`),
+      ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
+    ];
+    if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="sub" style="display:inline-flex;gap:4px;align-items:center">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);
+    if (s === 'other') why.push(`<span class="chip mut">${S.esc(t.st_other)}</span>`);
+    if (s === 'optional') why.push(`<span class="chip warn">${S.esc(t.st_optional)}</span>`);
+    if (fit.country_mismatch) why.push(`<span class="chip mut">${S.esc(t.country_only)}</span>`);
+    const inst = d.installed?.[p.slug];
+    let right;
+    if (s === 'installed') {
+      right = inst?.update
+        ? `<button class="btn" data-update="${S.esc(p.slug)}">${S.svg('update')}${S.esc(t.update)}</button>`
+        : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.st_installed)}</span>`;
+    } else {
+      right = `<button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>`;
+    }
+    const hideBtn = s === 'installed'
+      ? ''
+      : `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}" title="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
+    const details = `<a class="sub" href="${S.esc(S.siteUrl(p))}" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center">${S.esc(t.details)}${S.svg('openInNew', 14)}</a>`;
+    const cls = ['tile', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
+    return `<div class="${cls}" style="--c:${S.esc(p.accent)}">${S.projectIcon(p.icon, p.accent, 40)}
+      <div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${isNew ? `<span class="chip new">${S.esc(t.new)}</span>` : ''}</div>
+        <span class="kind">${S.esc(S.kind(t, p))}</span>
+        ${wide || s === 'other' || !(fit.reasons || []).length ? `<span class="tagline">${S.esc(p.tagline)}</span>` : ''}
+        <div class="why">${why.join('')}</div>${s === 'other' || wide ? details : ''}</div>
+      <div class="acts">${right}${hideBtn}</div></div>`;
+  }
+
+  _recommend(t) {
+    const S = window.Starter;
+    const d = this._data;
+    if (!this._projects().length) {
+      return `<div class="box note ${d.online?.ok === false ? 'err' : 'info'}">${S.svg('bookOpenVariant')}${S.esc(d.online?.ok === false ? S.format(t.catalog_failed_short, { error: d.online.error || '?' }) : t.catalog_waiting)}</div>`;
+    }
+    const st = d.status || {};
+    const n = (k) => Object.values(st).filter((v) => v === k).length;
+    const searching = Boolean(this._q.trim());
+    const pills = [
+      ['all', t.f_all, null],
+      ['todo', t.f_todo, n('recommended')],
+      ['installed', t.f_installed, n('installed')],
+      ['optional', t.f_optional, n('optional')],
+      ['hidden', t.f_hidden, n('hidden')],
+    ]
+      .map(([k, label, c]) => `<button class="fp" data-filter="${k}" aria-pressed="${this._filter === k}">${S.esc(label)}${c === null ? '' : ` ${c}`}</button>`)
+      .join('');
+    const seg = (name, value, items) =>
+      `<div class="seg" role="group">${items.map(([v, label]) => `<button data-${name}="${v}" aria-pressed="${value === v}">${S.esc(label)}</button>`).join('')}</div>`;
+    const top = `<section class="box"><div class="bar">
+        ${seg('view', this._view, [['category', t.by_category], ['room', t.by_room]])}
+        <label class="search">${S.svg('magnify')}<input data-focus="q" type="search" value="${S.esc(this._q)}" placeholder="${S.esc(S.format(t.search_all, { n: this._projects().length }))}" aria-label="${S.esc(t.search)}"></label>
+        ${seg('scope', searching ? 'all' : this._scope, [['recommended', t.scope_rec], ['all', this._plural('scope_all', this._projects().length)]])}
+      </div><div class="pills" style="margin-top:12px">${pills}</div></section>`;
+    const list = this._visible();
+    const wide = this._scope === 'all' || searching;
+    const groups = this._view === 'room' ? this._byRoom(list) : this._byCategory(list);
+    const sections = groups.length
+      ? groups
+          .map((g) => {
+            const sel = g.list.filter((p) => this._sel?.has(p.slug) && st[p.slug] !== 'installed').length;
+            const tail = g.list.every((p) => st[p.slug] === 'installed')
+              ? `<span class="sub" style="color:var(--success-color)">${S.esc(t.all_set)}</span>`
+              : sel
+                ? `<span class="sub">${S.esc(this._plural('n_selected', sel))}</span>`
+                : '';
+            return `<section class="box"><h2 class="h2">${S.projectIcon(g.icon, S.accent, 32)}${S.esc(g.label)}<span class="chip mut">${g.list.length}</span><span class="grow"></span>${tail}</h2>
+              <div class="grid">${g.list.map((p) => this._tile(t, p, wide)).join('')}</div></section>`;
+          })
+          .join('')
+      : `<section class="box empty">${S.esc(searching ? S.format(t.no_match, { q: this._q }) : t.nothing_to_show)}</section>`;
+    return `<div class="cols"><div class="col-main">${top}${sections}
+        <p class="sub" style="margin:0;display:flex;gap:6px;align-items:center">${S.svg('bookOpenVariant', 16)}${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>
+      </div><div class="col-side">${this._selection(t)}${this._job(t)}
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:view-dashboard-outline', S.accent, 32)}${S.esc(t.then_dashboard)}</h2>
+          <p class="sub" style="margin:0 0 12px">${S.esc(t.then_dashboard_text)}</p>
+          <button class="btn wide" data-tab-go="dashboard">${S.esc(t.preview_dashboard)}${S.svg('arrowRight')}</button></section>
+      </div></div>`;
+  }
+
+  _byCategory(list) {
+    const cats = this._data.catalog?.categories || [];
+    const out = cats.map((c) => ({ label: c.label, icon: c.icon, list: list.filter((p) => p.category === c.id) }));
+    const known = new Set(cats.map((c) => c.id));
+    const rest = list.filter((p) => !known.has(p.category));
+    if (rest.length) out.push({ label: this._t().other_projects, icon: 'mdi:shape', list: rest });
+    return out.filter((g) => g.list.length);
+  }
+
+  _byRoom(list) {
+    const fits = this._data.fits || {};
+    const out = (this._data.areas || []).map((a) => ({ label: a.name, icon: a.icon || 'mdi:door', list: list.filter((p) => (fits[p.slug]?.areas || []).includes(a.id)) }));
+    const home = list.filter((p) => !(fits[p.slug]?.areas || []).length);
+    if (home.length) out.push({ label: this._t().whole_home, icon: 'mdi:home-outline', list: home });
+    return out.filter((g) => g.list.length);
+  }
+
+  _selected() {
+    const st = this._data?.status || {};
+    return [...(this._sel || [])].filter((s) => this._project(s) && st[s] !== 'installed');
+  }
+
+  _selection(t) {
+    const S = window.Starter;
+    const d = this._data;
+    const sel = this._selected();
+    const projects = sel.map((s) => this._project(s));
+    const integrations = projects.filter((p) => p.kind === 'integration').length;
+    const running = Boolean(d.job?.running);
+    const market = d.marketplace;
+    const counts = `<div class="counts">
+      <div class="tile"><b>${sel.length}</b><span>${S.esc(t.c_selected)}</span></div>
+      <div class="tile"><b>${projects.length - integrations}</b><span>${S.esc(t.c_cards)}</span></div>
+      <div class="tile"><b>${integrations}</b><span>${S.esc(t.c_integrations)}</span></div></div>`;
+    const restart = integrations
+      ? `<div class="note warn">${S.svg('restart')}<span>${S.esc(this._plural('restart_note', integrations))}</span></div>`
+      : `<p class="sub" style="margin:12px 0">${S.esc(t.install_note)}</p>`;
+    const action = market
+      ? `<button class="btn acc wide" data-act="install" ${!sel.length || running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>`
+      : `<div class="note info">${S.svg('alertCircleOutline')}<span>${S.esc(t.no_marketplace)}</span></div>
+         <div class="list">${projects.map((p) => `<a class="btn" href="${S.esc(S.marketplaceUrl(p))}" target="_blank" rel="noopener">${S.esc(p.title)}${S.svg('openInNew')}</a>`).join('')}</div>`;
+    const err = this._error ? `<div class="note err" role="alert">${S.svg('alertCircleOutline')}<span>${S.esc(this._error)}</span></div>` : '';
+    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>${counts}${restart}${action}${err}</section>`;
+  }
+
+  _job(t) {
+    const S = window.Starter;
+    const job = this._data?.job;
+    if (!job) return '';
+    const total = job.slugs.length || 1;
+    const over = job.done.length + Object.keys(job.failed).length;
+    const pct = Math.round((over / total) * 100);
+    const rows = job.slugs
+      .map((slug) => {
+        const p = this._project(slug) || { title: slug, icon: 'mdi:puzzle', accent: S.accent };
+        let right;
+        if (job.done.includes(slug)) right = `<span class="ok-line">${S.svg('checkCircle', 16)}${S.esc(t.done)}</span>`;
+        else if (job.failed[slug]) right = `<span class="chip warn" title="${S.esc(job.failed[slug])}">${S.esc(t.failed)}</span>`;
+        else if (job.current === slug) right = `<span class="sub" style="color:var(--sa)">${S.esc(t.installing)}</span>`;
+        else right = `<span class="sub">${S.esc(t.waiting)}</span>`;
+        return `<div class="prow">${S.projectIcon(p.icon, p.accent, 28)}<span class="nm">${S.esc(p.title)}</span>${right}</div>`;
+      })
+      .join('');
+    const restart = !job.running && job.restart_needed
+      ? `<div class="note warn">${S.svg('restart')}<span>${S.esc(this._confirmRestart ? t.restart_confirm : t.restart_now_text)}</span></div>
+         <button class="btn acc wide" data-act="restart">${S.svg('restart')}${S.esc(this._confirmRestart ? t.restart_confirm_btn : t.restart_now)}</button>`
+      : '';
+    const title = job.running ? S.format(t.installing_n, { done: over, total: job.slugs.length }) : t.install_over;
+    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:progress-download', S.accent, 32)}${S.esc(title)}<span class="grow"></span><span class="chip rec">${pct} %</span></h2>
+      <div class="prog"><i style="width:${pct}%"></i></div>${rows}${restart}</section>`;
+  }
+
+  _floatbar(t) {
+    if (!this._narrow || this._tab !== 'recommend' || !this._data?.marketplace) return '';
+    const S = window.Starter;
+    const sel = this._selected();
+    if (!sel.length) return '';
+    const integrations = sel.filter((s) => this._project(s)?.kind === 'integration').length;
+    return `<div class="floatbar"><span class="grow"><span class="nm" style="display:block">${S.esc(this._plural('n_selected', sel.length))}</span>
+      <span class="sub">${S.esc(integrations ? t.restart_short_end : t.install_note_short)}</span></span>
+      <button class="btn acc" data-act="install" ${this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(t.install)}</button></div>`;
+  }
+
+  // ── What's new ──
+  _loadNews() {
+    const days = this._period === 'visit' ? undefined : Number(this._period);
+    const ask = days ? { type: 'starter/news', days } : { type: 'starter/news' };
+    this._hass
+      .callWS(ask)
+      .then((news) => {
+        this._news = news;
+        // Seen once shown: the sidebar badge goes, the tab keeps what it showed
+        if (this._period === 'visit') this._hass.callWS({ type: 'starter/news/seen' }).catch(() => {});
+        this._render();
+      })
+      .catch((err) => {
+        this._error = String(err?.message || err || '');
+        this._render();
+      });
+  }
+
+  _newsTab(t) {
+    const S = window.Starter;
+    const news = this._news;
+    const per = [['visit', t.since_visit], ['7', t.days_7], ['30', t.days_30]]
+      .map(([k, label]) => `<button class="fp" data-period="${k}" aria-pressed="${this._period === k}">${S.esc(label)}</button>`)
+      .join('');
+    if (!news) return `<section class="box"><div class="pills">${per}</div></section><div class="box empty">${S.esc(t.loading)}</div>`;
+    const fits = this._data.fits || {};
+    const newTiles = news.projects
+      .map((slug) => this._project(slug))
+      .filter(Boolean)
+      .map((p) => {
+        const sel = this._sel?.has(p.slug);
+        const fit = fits[p.slug];
+        const fitChip = fit?.fits
+          ? `<span class="chip ok">${S.svg('check', 14)}${S.esc(S.format(t.fits_reason, { why: (fit.reasons || []).slice(0, 2).join(', ') }))}</span>`
+          : `<span class="chip mut">${S.esc(t.st_other)}</span>`;
+        return `<div class="tile ${sel ? 'sel' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
+          <span class="tagline">${S.esc(p.tagline)}</span><div class="why">${fitChip}</div></div>
+          <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button></div></div>`;
+      })
+      .join('');
+    const updates = news.releases.filter((r) => r.update).map((r) => r.slug);
+    const relTiles = news.releases
+      .map((r) => {
+        const p = this._project(r.slug);
+        if (!p) return '';
+        const feats = (r.features || []).map((f) => `<li>${S.esc(f)}</li>`).join('');
+        const act = r.update
+          ? `<button class="btn acc" data-update="${S.esc(r.slug)}">${S.svg('update')}${S.esc(S.format(t.update_to, { version: r.version }))}</button>`
+          : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.up_to_date)}</span>`;
+        return `<div class="tile">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${r.version ? `<span class="chip rec">${S.esc(r.version)}</span>` : ''}<span class="sub">${S.esc(S.date(this._hass, r.date))}</span></div>
+          ${feats ? `<ul class="feat">${feats}</ul>` : ''}<a class="sub" href="${S.esc(S.siteUrl(p))}#changelog" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center;margin-top:6px">${S.esc(t.changelog)}${S.svg('openInNew', 14)}</a></div><div>${act}</div></div>`;
+      })
+      .join('');
+    const since = news.since ? S.date(this._hass, news.since.slice(0, 10)) : '';
+    const opts = this._data.options || {};
+    const sel = this._selected();
+    return `<div class="cols"><div class="col-main">
+        <section class="box"><div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span></div></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:new-box', '#7c3aed', 32)}${S.esc(t.new_projects)}<span class="chip mut">${news.projects.length}</span></h2>
+          ${newTiles ? `<div class="grid">${newTiles}</div>` : `<div class="empty">${S.esc(t.no_new_projects)}</div>`}</section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:star-four-points', S.accent, 32)}${S.esc(t.new_features)}<span class="chip mut">${news.releases.length}</span><span class="grow"></span>
+          ${updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : ''}</h2>
+          ${relTiles ? `<div class="list">${relTiles}</div>` : `<div class="empty">${S.esc(t.no_new_features)}</div>`}
+          <p class="sub" style="margin:12px 0 0">${S.esc(t.fixes_left_out)}</p></section>
+      </div><div class="col-side">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:bell-outline', S.accent, 32)}${S.esc(t.be_told)}</h2>
+          <div class="kv"><span>${S.esc(t.opt_badge)}</span><span class="chip ${opts.badge ? 'ok' : 'mut'}">${S.esc(opts.badge ? t.on : t.off)}</span>
+          <span>${S.esc(t.opt_fit_only)}</span><span class="chip ${opts.news_fit_only ? 'ok' : 'mut'}">${S.esc(opts.news_fit_only ? t.on : t.off)}</span>
+          <span>${S.esc(t.opt_notify)}</span><span class="chip ${(opts.notify || []).length ? 'ok' : 'mut'}">${(opts.notify || []).length || S.esc(t.off)}</span></div>
+          <button class="btn wide" style="margin-top:12px" data-tab-go="settings">${S.svg('cog')}${S.esc(t.tab_settings)}</button></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>
+          <p class="sub" style="margin:0 0 12px">${S.esc(this._plural('n_selected', sel.length))}</p>
+          ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>
+        ${this._job(t)}
+      </div></div>`;
+  }
+
+  // ── Dashboard ──
+  _planSlugs() {
+    const d = this._data;
+    if (!d) return [];
+    return [...new Set([...Object.keys(d.installed || {}), ...this._selected()])];
+  }
+
+  _loadPlan() {
+    if (!this._data) return;
+    const slugs = this._planSlugs();
+    this._hass
+      .callWS({ type: 'starter/dashboard/plan', slugs, mode: this._mode })
+      .then((plan) => {
+        this._plan = plan;
+        this._drop = new Set();
+        this._dview = Math.min(this._dview, Math.max(0, plan.views.length - 1));
+        this._render();
+      })
+      .catch((err) => {
+        this._error = String(err?.message || err || '');
+        this._render();
+      });
+  }
+
+  _dashboard(t) {
+    const S = window.Starter;
+    const seg = `<div class="seg" role="group">${[['rooms', t.mode_rooms], ['themes', t.mode_themes], ['both', t.mode_both]]
+      .map(([v, label]) => `<button data-mode="${v}" aria-pressed="${this._mode === v}">${S.esc(label)}</button>`)
+      .join('')}</div>`;
+    const plan = this._plan;
+    const created = this._created
+      ? `<section class="box note info done-box">${S.svg('checkCircle')}<span>${S.esc(S.format(t.dash_created, { title: this._created.title }))} <a href="/${S.esc(this._created.url_path)}">${S.esc(t.dash_open)}</a></span></section>`
+      : '';
+    const top = `<section class="box"><div class="bar">${seg}<span class="grow"></span>
+        <span class="sub" style="display:inline-flex;gap:6px;align-items:center">${S.svg('lock', 16)}${S.esc(t.dash_safe)}</span>
+        <button class="btn acc" data-act="create" ${!plan?.views?.length || this._creating ? 'disabled' : ''}>${S.svg('viewDashboardOutline')}${S.esc(t.dash_create)}</button></div></section>`;
+    if (!plan) return `${created}${top}<div class="box empty">${S.esc(t.loading)}</div>`;
+    if (!plan.views.length) return `${created}${top}<div class="box empty">${S.esc(t.dash_empty)}</div>`;
+    const view = plan.views[this._dview] || plan.views[0];
+    const chips = plan.views
+      .map((v, i) => `<button class="fp" data-dview="${i}" aria-pressed="${i === this._dview}">${S.esc(v.title)}</button>`)
+      .join('');
+    const installed = this._data.installed || {};
+    const shots = view.cards
+      .map((card, i) => {
+        const key = `${this._dview}:${i}`;
+        const p = this._project(card._starter) || {};
+        const on = !this._drop.has(key);
+        const img = p.image
+          ? `<img src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title || card.type }))}" loading="lazy">`
+          : `<div class="ph">${S.projectIcon(p.icon, p.accent, 48)}</div>`;
+        const pending = installed[card._starter] ? '' : `<span class="chip warn">${S.esc(t.not_installed_yet)}</span>`;
+        return `<figure><div class="shot ${on ? 'on' : 'off'}">${img}
+          <button class="rb" data-drop="${key}" role="checkbox" aria-checked="${on}" aria-label="${S.esc(S.format(on ? t.leave_out : t.keep, { name: p.title || card.type }))}">${S.svg(on ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button></div>
+          <figcaption><span class="nm" style="font-size:13px">${S.esc(p.title || card.type)}</span><code>${S.esc(card.type)}</code>${pending}${on ? '' : `<span class="chip mut">${S.esc(t.left_out)}</span>`}</figcaption></figure>`;
+      })
+      .join('');
+    const kept = view.cards.filter((_c, i) => !this._drop.has(`${this._dview}:${i}`)).length;
+    return `${created}${top}<section class="box"><div class="bar" style="margin-bottom:16px"><div class="pills">${chips}</div><span class="grow"></span>
+        <span class="sub">${S.esc(S.format(t.kept_of, { view: view.title, kept, total: view.cards.length }))}</span></div>
+        <div class="shots">${shots}</div>
+        <p class="sub" style="margin:16px 0 0">${S.esc(t.dash_shots_note)}</p></section>`;
+  }
+
+  async _createDashboard() {
+    const t = this._t();
+    const plan = this._plan;
+    if (!plan) return;
+    this._creating = true;
+    this._error = '';
+    this._render();
+    try {
+      const list = await this._hass.callWS({ type: 'lovelace/dashboards/list' });
+      const used = new Set((list || []).map((d) => d.url_path));
+      let url = 'starter-dashboard';
+      for (let n = 2; used.has(url); n += 1) url = `starter-dashboard-${n}`;
+      const title = used.has('starter-dashboard') ? `${t.dash_title} ${url.split('-').pop()}` : t.dash_title;
+      const created = await this._hass.callWS({
+        type: 'lovelace/dashboards/create',
+        url_path: url,
+        title,
+        icon: 'mdi:rocket-launch-outline',
+        show_in_sidebar: true,
+        require_admin: false,
+        mode: 'storage',
+      });
+      const views = plan.views
+        .map((v, vi) => ({
+          title: v.title,
+          path: v.path,
+          icon: v.icon,
+          cards: v.cards
+            .filter((_c, ci) => !this._drop.has(`${vi}:${ci}`))
+            .map((c) => {
+              const { _starter: _drop, ...card } = c;
+              return card;
+            }),
+        }))
+        .filter((v) => v.cards.length);
+      try {
+        await this._hass.callWS({ type: 'lovelace/config/save', url_path: url, config: { title, views } });
+      } catch (err) {
+        // No empty dashboard left behind: the one just created goes again
+        if (created?.id) await this._hass.callWS({ type: 'lovelace/dashboards/delete', dashboard_id: created.id }).catch(() => {});
+        throw err;
+      }
+      this._created = { url_path: url, title };
+    } catch (err) {
+      this._error = await window.Starter.errorText(this._hass, err);
+    }
+    this._creating = false;
+    this._render();
+  }
+
+  // ── Settings ──
+  _loadSettings() {
+    this._hass
+      .callWS({ type: 'starter/settings' })
+      .then((s) => {
+        this._settings = s;
+        this._dirty = false;
+        this._render();
+      })
+      .catch(() => {});
+  }
+
+  _settingsTab(t) {
+    const S = window.Starter;
+    const s = this._settings;
+    if (!s) {
+      if (!this._settingsLoading) {
+        this._settingsLoading = true;
+        Promise.resolve().then(() => {
+          this._settingsLoading = false;
+          this._loadSettings();
+        });
+      }
+      return `<div class="box empty">${S.esc(t.loading)}</div>`;
+    }
+    const o = s.options;
+    const phones = (s.notify_services || [])
+      .map((n) => `<label class="sw"><span>${S.esc(n.replace(/^notify\.mobile_app_/, '').replace(/_/g, ' '))}</span><input type="checkbox" name="notify" value="${S.esc(n)}" ${o.notify.includes(n) ? 'checked' : ''}></label>`)
+      .join('');
+    const online = this._data?.online || {};
+    return `<form class="cols settings" data-form="settings"><div class="col-main">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:bell-outline', S.accent, 32)}${S.esc(t.set_news)}</h2>
+          <label class="sw"><span>${S.esc(t.opt_badge)}</span><input type="checkbox" name="badge" ${o.badge ? 'checked' : ''}></label>
+          <label class="sw"><span>${S.esc(t.opt_fit_only)}</span><input type="checkbox" name="news_fit_only" ${o.news_fit_only ? 'checked' : ''}></label></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:cellphone', S.accent, 32)}${S.esc(t.opt_notify)}</h2>
+          ${phones || `<div class="empty">${S.esc(t.no_phones)}</div>`}</section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:page-layout-header', S.accent, 32)}${S.esc(t.set_display)}</h2>
+          <label class="sw"><span>${S.esc(t.opt_hide_header)}</span><select name="hide_header">
+            <option value="never" ${o.hide_header === 'never' ? 'selected' : ''}>${S.esc(t.hide_never)}</option>
+            <option value="everyone" ${o.hide_header === 'everyone' ? 'selected' : ''}>${S.esc(t.hide_everyone)}</option></select></label></section>
+        <div class="bar"><span class="grow"></span><button class="btn acc" type="button" data-act="save" ${this._dirty ? '' : 'disabled'}>${S.svg('check')}${S.esc(t.save)}</button></div>
+      </div><div class="col-side">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:book-open-variant', S.accent, 32)}${S.esc(t.catalog_title)}</h2>
+          <p class="sub" style="margin:0 0 12px">${S.esc(online.ok ? S.format(t.catalog_read, { n: this._projects().length, when: S.ago(this._hass, online.at) }) : online.ok === false ? S.format(t.catalog_failed_short, { error: online.error || '?' }) : t.catalog_waiting)}</p>
+          <button class="btn" type="button" data-act="refresh">${S.svg('refresh')}${S.esc(t.catalog_refresh)}</button></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:information-outline', S.accent, 32)}${S.esc(t.about)}</h2>
+          <div class="kv"><span>${S.esc(t.version)}</span><span>${S.esc(S.version)}</span></div>
+          <a class="btn wide" style="margin-top:12px" href="https://github.com/juju35/ha-starter" target="_blank" rel="noopener">GitHub${S.svg('openInNew')}</a></section>
+      </div></form>`;
+  }
+
+  _saveSettings() {
+    const form = this._root.querySelector('[data-form="settings"]');
+    if (!form) return;
+    const options = {
+      badge: form.querySelector('[name=badge]').checked,
+      news_fit_only: form.querySelector('[name=news_fit_only]').checked,
+      notify: [...form.querySelectorAll('[name=notify]:checked')].map((i) => i.value),
+      hide_header: form.querySelector('[name=hide_header]').value,
+    };
+    this._hass
+      .callWS({ type: 'starter/settings/update', options })
+      .then((res) => {
+        this._settings = { ...this._settings, options: res.options };
+        this._dirty = false;
+        this._render();
+      })
+      .catch(async (err) => {
+        this._dirty = false;
+        this._error = await window.Starter.errorText(this._hass, err);
+        this._render();
+      });
+  }
+
+  // ── Events ──
+  _click(ev) {
+    const el = ev.target.closest?.('button, a');
+    if (!el || !this._root.contains(el)) return;
+    const d = el.dataset;
+    if (d.tab) return this._go(d.tab);
+    if (d.tabGo) return this._go(d.tabGo);
+    if (d.act === 'scan') return this._ws({ type: 'starter/scan' });
+    if (d.act === 'refresh') return this._ws({ type: 'starter/catalog/refresh' });
+    if (d.act === 'install') return this._install(this._selected());
+    if (d.act === 'restart') return this._restart();
+    if (d.act === 'create') return this._createDashboard();
+    if (d.act === 'save') {
+      ev.preventDefault();
+      return this._saveSettings();
+    }
+    if (d.update) return this._install([d.update]);
+    if ('updateAll' in d) return this._install((this._news?.releases || []).filter((r) => r.update).map((r) => r.slug));
+    if (d.sel) {
+      if (!this._sel) this._sel = new Set();
+      if (this._sel.has(d.sel)) this._sel.delete(d.sel);
+      else this._sel.add(d.sel);
+      this._plan = null;
+      return this._render();
+    }
+    if (d.hide) {
+      const hidden = this._data.status?.[d.hide] !== 'hidden';
+      if (hidden) this._sel?.delete(d.hide);
+      return this._ws({ type: 'starter/hide', slug: d.hide, hidden });
+    }
+    if (d.filter) {
+      this._filter = d.filter;
+      return this._render();
+    }
+    if (d.view) {
+      this._view = d.view;
+      return this._render();
+    }
+    if (d.scope) {
+      this._scope = d.scope;
+      if (d.scope === 'recommended') this._q = '';
+      return this._render();
+    }
+    if (d.period) {
+      this._period = d.period;
+      this._news = null;
+      this._loadNews();
+      return this._render();
+    }
+    if (d.mode) {
+      this._mode = d.mode;
+      this._plan = null;
+      this._dview = 0;
+      this._loadPlan();
+      return this._render();
+    }
+    if (d.dview !== undefined) {
+      this._dview = Number(d.dview);
+      return this._render();
+    }
+    if (d.drop) {
+      if (this._drop.has(d.drop)) this._drop.delete(d.drop);
+      else this._drop.add(d.drop);
+      return this._render();
+    }
+    return undefined;
+  }
+
+  _input(ev) {
+    const el = ev.target;
+    if (el.dataset?.focus === 'q') {
+      this._q = el.value;
+      this._render();
+    }
+  }
+
+  _change(ev) {
+    if (ev.target.closest?.('[data-form="settings"]')) {
+      this._dirty = true;
+      const save = this._root.querySelector('[data-act="save"]');
+      if (save) save.disabled = false;
+    }
+  }
+
+  _ws(msg) {
+    this._error = '';
+    return this._hass.callWS(msg).catch(async (err) => {
+      this._error = await window.Starter.errorText(this._hass, err);
+      this._render();
+    });
+  }
+
+  _install(slugs) {
+    if (!slugs.length) return;
+    this._error = '';
+    this._hass
+      .callWS({ type: 'starter/install', slugs })
+      .then(() => {
+        for (const s of slugs) this._sel?.delete(s);
+        this._plan = null;
+      })
+      .catch(async (err) => {
+        this._error = await window.Starter.errorText(this._hass, err);
+        this._render();
+      });
+  }
+
+  // Two clicks: the first one asks (in the card, no dialog), the second one restarts
+  _restart() {
+    if (!this._confirmRestart) {
+      this._confirmRestart = true;
+      this._render();
+      return;
+    }
+    this._confirmRestart = false;
+    this._ws({ type: 'starter/restart' });
+  }
+}
+
+if (!customElements.get('starter-panel')) customElements.define('starter-panel', StarterPanel);

@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter przegląda Twój dom, poleca pasujące karty i integracje ha-*, instaluje je przez Marketplace i tworzy pulpit startowy. Jego panel otwiera się na pasku bocznym."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia Startera",
+        "data": {
+          "badge": "Licznik przy pozycji paska bocznego",
+          "news_fit_only": "Nowości: tylko projekty pasujące do mojego domu",
+          "notify": "Telefony powiadamiane o nowościach (najwyżej raz w tygodniu)",
+          "hide_header": "Ukryj górny pasek"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nigdy",
+        "everyone": "Dla wszystkich"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekty do zainstalowania"
+      },
+      "news": {
+        "name": "Nowości"
+      },
+      "updates": {
+        "name": "Aktualizacje z nowościami"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Przeanalizuj dom",
+      "description": "Ponownie odczytuje obszary, urządzenia i encje oraz aktualizuje rekomendacje."
+    },
+    "refresh_catalog": {
+      "name": "Odśwież katalog",
+      "description": "Odczytuje teraz katalog i nowości ze strony projektów."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Nie udało się odczytać katalogu: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter nie jest skonfigurowany."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace nie jest skonfigurowany: projekty można dodać z ich linku."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace jest wyłączony ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Ta wersja Marketplace nie jest obsługiwana ({path}). Zgłoś to: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "Nie znaleziono {repository} w Marketplace."
+    },
+    "install_running": {
+      "message": "Instalacja już trwa."
+    }
+  }
+}

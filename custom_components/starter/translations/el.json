@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Το Starter εξετάζει το σπίτι σας, προτείνει τις κάρτες και ενσωματώσεις ha-* που ταιριάζουν, τις εγκαθιστά με το Marketplace και δημιουργεί έναν αρχικό πίνακα. Ο πίνακάς του ανοίγει στην πλαϊνή μπάρα."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Το Starter έχει ήδη ρυθμιστεί."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ρυθμίσεις Starter",
+        "data": {
+          "badge": "Μετρητής στο στοιχείο της πλαϊνής μπάρας",
+          "news_fit_only": "Νέα: μόνο έργα που ταιριάζουν στο σπίτι μου",
+          "notify": "Τηλέφωνα που ειδοποιούνται για τα νέα (το πολύ εβδομαδιαία)",
+          "hide_header": "Απόκρυψη της επάνω μπάρας"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Ποτέ",
+        "everyone": "Για όλους"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Έργα προς εγκατάσταση"
+      },
+      "news": {
+        "name": "Νέα"
+      },
+      "updates": {
+        "name": "Ενημερώσεις με νέες λειτουργίες"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Ανάλυση του σπιτιού",
+      "description": "Διαβάζει ξανά τους χώρους, τις συσκευές και τις οντότητες και ενημερώνει τις προτάσεις."
+    },
+    "refresh_catalog": {
+      "name": "Ανανέωση του καταλόγου",
+      "description": "Διαβάζει τώρα τον κατάλογο και τα νέα του ιστότοπου των έργων."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Δεν ήταν δυνατή η ανάγνωση του καταλόγου: {error}"
+    },
+    "not_loaded": {
+      "message": "Το Starter δεν έχει ρυθμιστεί."
+    },
+    "marketplace_not_loaded": {
+      "message": "Το Marketplace δεν έχει ρυθμιστεί: τα έργα μπορούν να προστεθούν από τον σύνδεσμό τους."
+    },
+    "marketplace_disabled": {
+      "message": "Το Marketplace είναι απενεργοποιημένο ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Αυτή η έκδοση του Marketplace δεν υποστηρίζεται ({path}). Αναφέρετέ το: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "Το {repository} δεν βρέθηκε στο Marketplace."
+    },
+    "install_running": {
+      "message": "Μια εγκατάσταση εκτελείται ήδη."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter bekijkt je huis, raadt de passende ha-*-kaarten en -integraties aan, installeert ze met de Marketplace en maakt een startdashboard. Het paneel opent in de zijbalk."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter-instellingen",
+        "data": {
+          "badge": "Teller op het zijbalkitem",
+          "news_fit_only": "Nieuws: alleen projecten die bij mijn huis passen",
+          "notify": "Telefoons die over nieuws horen (hooguit wekelijks)",
+          "hide_header": "Bovenbalk verbergen"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nooit",
+        "everyone": "Voor iedereen"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Te installeren projecten"
+      },
+      "news": {
+        "name": "Nieuws"
+      },
+      "updates": {
+        "name": "Updates met nieuwe functies"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Huis scannen",
+      "description": "Leest ruimtes, apparaten en entiteiten opnieuw en werkt de aanbevelingen bij."
+    },
+    "refresh_catalog": {
+      "name": "Catalogus vernieuwen",
+      "description": "Leest nu de catalogus en het nieuws van de projectsite."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "De catalogus kon niet worden gelezen: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter is niet ingesteld."
+    },
+    "marketplace_not_loaded": {
+      "message": "De Marketplace is niet ingesteld: projecten kunnen via hun link worden toegevoegd."
+    },
+    "marketplace_disabled": {
+      "message": "De Marketplace is uitgeschakeld ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Deze Marketplace-versie wordt niet ondersteund ({path}). Meld het: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} is niet gevonden in de Marketplace."
+    },
+    "install_running": {
+      "message": "Er loopt al een installatie."
+    }
+  }
+}

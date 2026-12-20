@@ -1,0 +1,118 @@
+// The panel: every tab draws from a Starter state, in every language, with no undefined or NaN; the search and the
+// filters; the selection and the install progress; the dashboard preview from the screenshots.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { hassOf, load, state } from './harness.mjs';
+
+const ctx = load();
+const { StarterPanel } = ctx.p;
+
+function panel(lang = 'en') {
+  const p = new StarterPanel();
+  p._hass = hassOf(lang);
+  p._data = state();
+  p._sel = new Set(['ha-light-card', 'ha-vacuum-card', 'ha-camera']);
+  p._news = { since: '2026-12-01T00:00:00Z', projects: ['ha-vacuum-card'], releases: [{ slug: 'ha-room-card', kind: 'release', date: '2026-12-15', version: '3.4.0', major: false, features: ['Floors in the overview'], update: true }], features: ['ha-room-card'], count: 2 };
+  p._plan = { views: [{ title: 'Living room', path: 'living-room', icon: 'mdi:sofa', kind: 'room', cards: [{ type: 'custom:light-card', entity: 'light.floor', _starter: 'ha-light-card' }, { type: 'custom:vacuum-card', _starter: 'ha-vacuum-card' }] }] };
+  p._settings = { options: { badge: true, news_fit_only: true, notify: [], hide_header: 'never' }, notify_services: ['notify.mobile_app_phone'] };
+  return p;
+}
+
+test('every tab draws in every language', () => {
+  for (const lang of Object.keys(ctx.c.StarterI18n)) {
+    for (const tab of ['analysis', 'recommend', 'news', 'dashboard', 'settings']) {
+      const p = panel(lang);
+      p._tab = tab;
+      const t = p._t();
+      const html = p._banner(t) + p._tabbar(t) + p._content(t);
+      assert.doesNotMatch(html, /undefined|NaN|\{n\}|\{name\}|\{when\}/, `${lang} ${tab}`);
+    }
+  }
+});
+
+test('recommendations: grouped by category, the selection and the install progress', () => {
+  const p = panel();
+  const t = p._t();
+  const html = p._recommend(t);
+  assert.match(html, /Home control/);
+  assert.match(html, /Security/);
+  assert.match(html, /Philips Hue ×3/);
+  assert.match(html, /Install the 3 selected/);
+  assert.match(html, /The integration needs one restart/);
+  assert.match(html, /Installing · 1 of 2/);
+  assert.doesNotMatch(html, /Pool Card/, 'a project that does not fit is not recommended');
+  assert.match(html, /data-update="ha-room-card"/, 'an installed project with an update');
+});
+
+test('search covers every project, accents and keywords included', () => {
+  const p = panel();
+  p._q = 'piscine';
+  assert.match(p._recommend(p._t()), /Pool Card/);
+  p._q = 'lumiere';
+  const html = p._recommend(p._t());
+  assert.match(html, /Light Card/);
+  assert.doesNotMatch(html, /Vacuum Card/);
+  p._q = 'zzzz';
+  assert.match(p._recommend(p._t()), /No project matches/);
+});
+
+test('filters and the room view', () => {
+  const p = panel();
+  p._filter = 'optional';
+  // The main column only: the side column lists the projects being installed
+  let html = p._recommend(p._t()).split('col-side')[0];
+  assert.match(html, /Tapo Cameras/);
+  assert.doesNotMatch(html, /Light Card/);
+  p._filter = 'all';
+  p._view = 'room';
+  html = p._recommend(p._t());
+  assert.match(html, /Living room/);
+  assert.match(html, /Whole home/);
+});
+
+test('without the Marketplace: links to add each project', () => {
+  const p = panel();
+  p._data.marketplace = false;
+  const html = p._recommend(p._t());
+  assert.match(html, /marketplace_repository\/\?owner=juju35&amp;repository=ha-light-card/);
+  assert.doesNotMatch(html, /data-act="install"/);
+});
+
+test('what is new: new projects and the features of installed ones', () => {
+  const p = panel();
+  const html = p._newsTab(p._t());
+  assert.match(html, /Vacuum Card/);
+  assert.match(html, /Floors in the overview/);
+  assert.match(html, /Update to 3.4.0/);
+});
+
+test('dashboard: the cards from their screenshots, a card left out', () => {
+  const p = panel();
+  p._drop.add('0:1');
+  const html = p._dashboard(p._t());
+  assert.match(html, /lc-floor\.png/);
+  assert.match(html, /Left out/);
+  assert.match(html, /1 of 2 cards kept/);
+  assert.match(html, /Not installed yet/);
+});
+
+test('the restart asks first', () => {
+  const p = panel();
+  p._data.job = { slugs: ['ha-camera'], done: ['ha-camera'], failed: {}, current: null, running: false, restart_needed: true };
+  let html = p._job(p._t());
+  assert.match(html, /Restart Home Assistant/);
+  p._confirmRestart = true;
+  html = p._job(p._t());
+  assert.match(html, /Restart now/);
+});
+
+test('a state without the catalogue keeps the one received first', () => {
+  const p = panel();
+  p._render = () => {};
+  const first = state();
+  p._onState(first);
+  const { catalog: _c, ...update } = state();
+  p._onState({ ...update, job: { slugs: ['ha-light-card'], done: [], failed: {}, current: 'ha-light-card', running: true } });
+  assert.equal(p._data.catalog, first.catalog);
+  assert.ok(p._data.job.running);
+});

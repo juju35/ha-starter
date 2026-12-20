@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter ser på dit hjem, anbefaler de ha-*-kort og -integrationer, der passer, installerer dem med Marketplace og laver et startdashboard. Panelet åbner i sidebjælken."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter er allerede sat op."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter-indstillinger",
+        "data": {
+          "badge": "Tæller på punktet i sidebjælken",
+          "news_fit_only": "Nyheder: kun projekter, der passer til mit hjem",
+          "notify": "Telefoner, der får besked om nyheder (højst ugentligt)",
+          "hide_header": "Skjul den øverste bjælke"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Aldrig",
+        "everyone": "For alle"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekter at installere"
+      },
+      "news": {
+        "name": "Nyheder"
+      },
+      "updates": {
+        "name": "Opdateringer med nye funktioner"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Scan hjemmet",
+      "description": "Læser områder, enheder og entiteter igen og opdaterer anbefalingerne."
+    },
+    "refresh_catalog": {
+      "name": "Opdater kataloget",
+      "description": "Læser kataloget og nyhederne fra projektsiden nu."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Kataloget kunne ikke læses: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter er ikke sat op."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace er ikke sat op: projekter kan tilføjes fra deres link i stedet."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace er deaktiveret ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Denne Marketplace-version understøttes ikke ({path}). Rapportér det: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} blev ikke fundet i Marketplace."
+    },
+    "install_running": {
+      "message": "En installation kører allerede."
+    }
+  }
+}

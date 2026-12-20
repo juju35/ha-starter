@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter sieht sich Ihr Zuhause an, empfiehlt die passenden ha-*-Karten und -Integrationen, installiert sie über den Marketplace und erstellt ein Start-Dashboard. Sein Panel öffnet sich in der Seitenleiste."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter-Einstellungen",
+        "data": {
+          "badge": "Zähler am Eintrag der Seitenleiste",
+          "news_fit_only": "Neuigkeiten: nur Projekte, die zu meinem Zuhause passen",
+          "notify": "Über Neuigkeiten benachrichtigte Telefone (höchstens wöchentlich)",
+          "hide_header": "Obere Leiste ausblenden"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nie",
+        "everyone": "Für alle"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Zu installierende Projekte"
+      },
+      "news": {
+        "name": "Neuigkeiten"
+      },
+      "updates": {
+        "name": "Updates mit neuen Funktionen"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Zuhause analysieren",
+      "description": "Liest Bereiche, Geräte und Entitäten erneut und aktualisiert die Empfehlungen."
+    },
+    "refresh_catalog": {
+      "name": "Katalog aktualisieren",
+      "description": "Liest Katalog und Neuigkeiten der Projektseite jetzt."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Der Katalog konnte nicht gelesen werden: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter ist nicht eingerichtet."
+    },
+    "marketplace_not_loaded": {
+      "message": "Der Marketplace ist nicht eingerichtet: Projekte können stattdessen über ihren Link hinzugefügt werden."
+    },
+    "marketplace_disabled": {
+      "message": "Der Marketplace ist deaktiviert ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Diese Marketplace-Version wird nicht unterstützt ({path}). Bitte melden: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} wurde im Marketplace nicht gefunden."
+    },
+    "install_running": {
+      "message": "Eine Installation läuft bereits."
+    }
+  }
+}

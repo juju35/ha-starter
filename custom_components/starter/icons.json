@@ -1,0 +1,13 @@
+{
+  "entity": {
+    "sensor": {
+      "recommended": { "default": "mdi:rocket-launch-outline" },
+      "news": { "default": "mdi:new-box" },
+      "updates": { "default": "mdi:update" }
+    }
+  },
+  "services": {
+    "scan": { "service": "mdi:magnify-scan" },
+    "refresh_catalog": { "service": "mdi:book-refresh-outline" }
+  }
+}

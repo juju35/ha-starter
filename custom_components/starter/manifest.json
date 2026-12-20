@@ -1,0 +1,27 @@
+{
+  "domain": "starter",
+  "name": "Starter",
+  "after_dependencies": [
+    "lovelace",
+    "marketplace"
+  ],
+  "categories": ["computers_network.cloud_developer_tools"],
+  "codeowners": [
+    "@juju35"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "lovelace",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/juju35/ha-starter",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/juju35/ha-starter/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter tittar på ditt hem, rekommenderar de ha-*-kort och -integrationer som passar, installerar dem med Marketplace och skapar en startinstrumentpanel. Panelen öppnas i sidofältet."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter är redan konfigurerat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter-inställningar",
+        "data": {
+          "badge": "Räknare på objektet i sidofältet",
+          "news_fit_only": "Nyheter: bara projekt som passar mitt hem",
+          "notify": "Telefoner som får veta om nyheter (högst varje vecka)",
+          "hide_header": "Dölj det övre fältet"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Aldrig",
+        "everyone": "För alla"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekt att installera"
+      },
+      "news": {
+        "name": "Nyheter"
+      },
+      "updates": {
+        "name": "Uppdateringar med nya funktioner"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Skanna hemmet",
+      "description": "Läser områden, enheter och entiteter igen och uppdaterar rekommendationerna."
+    },
+    "refresh_catalog": {
+      "name": "Uppdatera katalogen",
+      "description": "Läser katalogen och nyheterna från projektsidan nu."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Katalogen kunde inte läsas: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter är inte konfigurerat."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace är inte konfigurerat: projekt kan läggas till från sina länkar i stället."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace är inaktiverat ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Den här Marketplace-versionen stöds inte ({path}). Rapportera det: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} hittades inte i Marketplace."
+    },
+    "install_running": {
+      "message": "En installation pågår redan."
+    }
+  }
+}

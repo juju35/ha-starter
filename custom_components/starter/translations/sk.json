@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter preskúma váš domov, odporučí vhodné karty a integrácie ha-*, nainštaluje ich cez Marketplace a vytvorí úvodný panel. Jeho panel sa otvára v bočnom paneli."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter je už nastavený."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavenia Startera",
+        "data": {
+          "badge": "Počítadlo na položke bočného panela",
+          "news_fit_only": "Novinky: len projekty vhodné pre môj domov",
+          "notify": "Telefóny upozornené na novinky (najviac raz týždenne)",
+          "hide_header": "Skryť horný panel"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nikdy",
+        "everyone": "Pre všetkých"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekty na inštaláciu"
+      },
+      "news": {
+        "name": "Novinky"
+      },
+      "updates": {
+        "name": "Aktualizácie s novými funkciami"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analyzovať domov",
+      "description": "Znovu načíta oblasti, zariadenia a entity a aktualizuje odporúčania."
+    },
+    "refresh_catalog": {
+      "name": "Obnoviť katalóg",
+      "description": "Teraz načíta katalóg a novinky zo stránky projektov."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Katalóg sa nepodarilo načítať: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter nie je nastavený."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace nie je nastavený: projekty možno pridať z ich odkazu."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace je vypnutý ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Táto verzia Marketplace nie je podporovaná ({path}). Nahláste to: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} sa v Marketplace nenašiel."
+    },
+    "install_running": {
+      "message": "Inštalácia už prebieha."
+    }
+  }
+}

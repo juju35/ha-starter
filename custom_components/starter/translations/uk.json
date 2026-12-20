@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter вивчає ваш дім, рекомендує відповідні картки та інтеграції ha-*, встановлює їх через Marketplace і створює стартову панель. Його панель відкривається в бічному меню."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter уже налаштовано."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Налаштування Starter",
+        "data": {
+          "badge": "Лічильник на пункті бічного меню",
+          "news_fit_only": "Новини: лише проєкти, що підходять моєму дому",
+          "notify": "Телефони, що отримують сповіщення про новини (не частіше ніж щотижня)",
+          "hide_header": "Приховати верхню панель"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Ніколи",
+        "everyone": "Для всіх"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Проєкти до встановлення"
+      },
+      "news": {
+        "name": "Новини"
+      },
+      "updates": {
+        "name": "Оновлення з новими функціями"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Проаналізувати дім",
+      "description": "Знову зчитує простори, пристрої та сутності й оновлює рекомендації."
+    },
+    "refresh_catalog": {
+      "name": "Оновити каталог",
+      "description": "Зараз зчитує каталог і новини з сайту проєктів."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Не вдалося прочитати каталог: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter не налаштовано."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace не налаштовано: проєкти можна додати за їхнім посиланням."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace вимкнено ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Ця версія Marketplace не підтримується ({path}). Повідомте про це: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} не знайдено в Marketplace."
+    },
+    "install_running": {
+      "message": "Встановлення вже триває."
+    }
+  }
+}

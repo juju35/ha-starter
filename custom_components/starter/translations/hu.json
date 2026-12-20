@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "A Starter megnézi az otthonát, ajánlja a hozzá illő ha-* kártyákat és integrációkat, telepíti őket a Marketplace-szel, és létrehoz egy kezdő irányítópultot. A panelje az oldalsávban nyílik meg."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "A Starter már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter beállításai",
+        "data": {
+          "badge": "Számláló az oldalsáv elemén",
+          "news_fit_only": "Újdonságok: csak az otthonomhoz illő projektek",
+          "notify": "Az újdonságokról értesített telefonok (legfeljebb hetente)",
+          "hide_header": "Felső sáv elrejtése"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Soha",
+        "everyone": "Mindenkinek"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Telepítendő projektek"
+      },
+      "news": {
+        "name": "Újdonságok"
+      },
+      "updates": {
+        "name": "Frissítések új funkciókkal"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Otthon elemzése",
+      "description": "Újra beolvassa a területeket, eszközöket és entitásokat, és frissíti az ajánlásokat."
+    },
+    "refresh_catalog": {
+      "name": "Katalógus frissítése",
+      "description": "Most beolvassa a projektoldal katalógusát és újdonságait."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "A katalógust nem sikerült beolvasni: {error}"
+    },
+    "not_loaded": {
+      "message": "A Starter nincs beállítva."
+    },
+    "marketplace_not_loaded": {
+      "message": "A Marketplace nincs beállítva: a projektek a hivatkozásukról adhatók hozzá."
+    },
+    "marketplace_disabled": {
+      "message": "A Marketplace ki van kapcsolva ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Ez a Marketplace-verzió nem támogatott ({path}). Kérjük, jelezze: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "A(z) {repository} nem található a Marketplace-ben."
+    },
+    "install_running": {
+      "message": "Már folyamatban van egy telepítés."
+    }
+  }
+}

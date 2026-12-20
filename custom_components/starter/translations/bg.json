@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter разглежда дома ви, препоръчва подходящите ha-* карти и интеграции, инсталира ги с Marketplace и създава начално табло. Панелът му се отваря в страничната лента."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter вече е настроен."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки на Starter",
+        "data": {
+          "badge": "Брояч на елемента в страничната лента",
+          "news_fit_only": "Новини: само проекти, подходящи за дома ми",
+          "notify": "Телефони, известявани за новините (най-много веднъж седмично)",
+          "hide_header": "Скриване на горната лента"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Никога",
+        "everyone": "За всички"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Проекти за инсталиране"
+      },
+      "news": {
+        "name": "Новини"
+      },
+      "updates": {
+        "name": "Актуализации с нови функции"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Анализ на дома",
+      "description": "Прочита отново зоните, устройствата и обектите и обновява препоръките."
+    },
+    "refresh_catalog": {
+      "name": "Обновяване на каталога",
+      "description": "Прочита сега каталога и новините от сайта на проектите."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Каталогът не можа да бъде прочетен: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter не е настроен."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace не е настроен: проектите могат да се добавят чрез връзката си."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace е изключен ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Тази версия на Marketplace не се поддържа ({path}). Моля, съобщете: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} не е намерен в Marketplace."
+    },
+    "install_running": {
+      "message": "Вече тече инсталация."
+    }
+  }
+}
