@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.0.2 - 2026-12-20
+## 1.1.0 - 2026-12-20
+
+### Features
+- Each recommendation tile shows the project's screenshot, so the card can be seen before it is chosen
 
 ### Fixes
 - Long device names no longer overflow the recommendation tiles: they are cut with an ellipsis, the full name on hover

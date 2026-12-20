@@ -79,6 +79,8 @@ const STARTER_PANEL_CSS = `
   .tile .why .chip { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
   .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
+  .tile.has-thumb { flex-wrap:wrap; }
+  .tile .thumb { display:block; flex:1 0 100%; width:100%; max-height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
   .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
   .tile.hiddenp { opacity:.6; }
   .ok-line { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); }
@@ -515,13 +517,15 @@ export class StarterPanel extends HTMLElement {
       ? ''
       : `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}" title="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
     const details = `<a class="sub" href="${S.esc(S.siteUrl(p))}" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center">${S.esc(t.details)}${S.svg('openInNew', 14)}</a>`;
-    const cls = ['tile', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
+    // The project's screenshot, under the tile's text, so the card can be seen before it is chosen
+    const thumb = p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
+    const cls = ['tile', p.image ? 'has-thumb' : '', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
     return `<div class="${cls}" style="--c:${S.esc(p.accent)}">${S.projectIcon(p.icon, p.accent, 40)}
       <div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${isNew ? `<span class="chip new">${S.esc(t.new)}</span>` : ''}</div>
         <span class="kind">${S.esc(S.kind(t, p))}</span>
         ${wide || s === 'other' || !(fit.reasons || []).length ? `<span class="tagline">${S.esc(p.tagline)}</span>` : ''}
         <div class="why">${why.join('')}</div>${s === 'other' || wide ? details : ''}</div>
-      <div class="acts">${right}${hideBtn}</div></div>`;
+      <div class="acts">${right}${hideBtn}</div>${thumb}</div>`;
   }
 
   _recommend(t) {
