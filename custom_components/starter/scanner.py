@@ -215,7 +215,7 @@ def _units(hits: list[dict[str, Any]]) -> set[str]:
 
 
 def _device_label(manufacturer: str | None, model: str | None) -> str:
-    """« Manufacturer Model », without the manufacturer when the model already names it (« Météo-France mobile API »)."""
+    """« Manufacturer Model », or the model alone when it already names the manufacturer."""
     if manufacturer and model and model.casefold().startswith(manufacturer.casefold()):
         return model
     return " ".join(x for x in (manufacturer, model) if x)
@@ -226,10 +226,7 @@ def reasons(home: Home, hits: list[dict[str, Any]]) -> list[str]:
     units: dict[str, set[str]] = {}
     for hit in hits:
         device = home.devices.get(hit.get("device_id") or "")
-        if device is not None:
-            label = _device_label(device.manufacturer, device.model) or device.name
-        else:
-            label = hit["name"]
+        label = hit["name"] if device is None else _device_label(device.manufacturer, device.model) or device.name
         # A camera with six entities is one camera: « ×n » counts devices
         units.setdefault(label, set()).add(hit.get("device_id") or hit["id"])
     labels = {label: len(ids) for label, ids in units.items()}
