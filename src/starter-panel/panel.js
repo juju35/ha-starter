@@ -76,12 +76,12 @@ const STARTER_PANEL_CSS = `
   .tile .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
   .tile .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
-  .tile .why .chip { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .tile .why .chip.trunc { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
   .tile .acts a.rb { color:var(--secondary-text-color); text-decoration:none; }
   .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
   .tile.has-thumb { flex-wrap:wrap; }
-  .tile .thumb { display:block; flex:1 0 100%; width:100%; max-height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
+  .tile .thumb { display:block; flex:1 0 100%; width:100%; height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
   .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
   .tile.hiddenp { opacity:.6; }
   .ok-line { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); }
@@ -294,6 +294,18 @@ export class StarterPanel extends HTMLElement {
     this._root.addEventListener('input', (ev) => this._input(ev));
     this._root.addEventListener('change', (ev) => this._change(ev));
     this._root.addEventListener('submit', (ev) => ev.preventDefault());
+    // A screenshot that no longer exists (renamed in its repository) is dropped rather than shown broken
+    this._root.addEventListener(
+      'error',
+      (ev) => {
+        const img = ev.target;
+        if (img?.classList?.contains('thumb')) {
+          img.closest('.tile')?.classList.remove('has-thumb');
+          img.remove();
+        }
+      },
+      true,
+    );
     const S = window.Starter;
     // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
     this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}</style>
@@ -498,7 +510,7 @@ export class StarterPanel extends HTMLElement {
     const sel = this._sel?.has(p.slug);
     const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
     const why = [
-      ...(fit.reasons || []).map((r) => `<span class="chip flat" title="${S.esc(r)}">${S.esc(r)}</span>`),
+      ...(fit.reasons || []).map((r) => `<span class="chip flat trunc" title="${S.esc(r)}">${S.esc(r)}</span>`),
       ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
     ];
     if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="sub" style="display:inline-flex;gap:4px;align-items:center">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);

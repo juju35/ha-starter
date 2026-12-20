@@ -44,6 +44,20 @@ test('recommendations: grouped by category, the selection and the install progre
   assert.match(html, /data-update="ha-room-card"/, 'an installed project with an update');
 });
 
+test('tiles: an info button to the project page, the screenshot when there is one', () => {
+  const p = panel();
+  const t = p._t();
+  const rec = p._recommend(t);
+  assert.match(rec, /<a class="rb flat" href="https:\/\/juju35\.github\.io\/homeassistant-projects\/projects\/ha-light-card\/" target="_blank" rel="noopener"/);
+  assert.match(rec, /<img class="thumb" src="https:\/\/raw\.githubusercontent\.com\/juju35\/ha-light-card\/[^"]+" alt="Preview of Light Card" loading="lazy"/);
+  assert.match(rec, /chip flat trunc" title="Roborock S8"/, 'a device name is cut, the full name on hover');
+  assert.equal((rec.match(/class="thumb"/g) || []).length, 1, 'no screenshot for a project without one');
+  const news = p._newsTab(t);
+  assert.match(news, /projects\/ha-vacuum-card\//, 'a new project has its info button');
+  assert.match(news, /projects\/ha-room-card\/"/, 'a new feature has its info button');
+  assert.doesNotMatch(news, /chip ok[^"]*trunc/, 'the fit chip with its icon is not cut');
+});
+
 test('search covers every project, accents and keywords included', () => {
   const p = panel();
   p._q = 'piscine';

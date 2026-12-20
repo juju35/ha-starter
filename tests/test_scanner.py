@@ -47,3 +47,5 @@ def test_device_label_drops_repeated_manufacturer() -> None:
     assert _device_label("Météo-France", "Météo-France mobile API") == "Météo-France mobile API"
     assert _device_label("TP-Link", "C200") == "TP-Link C200"
     assert _device_label(None, "C200") == "C200"
+    assert _device_label("TP", "TPC200") == "TP TPC200", "a prefix that is not a whole word is kept"
+    assert _device_label("Aqara", "aqara") == "aqara"
