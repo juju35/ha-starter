@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter pregleda vaš dom, priporoči ustrezne kartice in integracije ha-*, jih namesti z Marketplace in ustvari začetno nadzorno ploščo. Njegova plošča se odpre v stranski vrstici."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter je že nastavljen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavitve Starterja",
+        "data": {
+          "badge": "Števec na elementu stranske vrstice",
+          "news_fit_only": "Novosti: samo projekti, ki ustrezajo mojemu domu",
+          "notify": "Telefoni, obveščeni o novostih (največ tedensko)",
+          "hide_header": "Skrij zgornjo vrstico"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nikoli",
+        "everyone": "Za vse"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projekti za namestitev"
+      },
+      "news": {
+        "name": "Novosti"
+      },
+      "updates": {
+        "name": "Posodobitve z novimi funkcijami"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Preglej dom",
+      "description": "Ponovno prebere območja, naprave in entitete ter posodobi priporočila."
+    },
+    "refresh_catalog": {
+      "name": "Osveži katalog",
+      "description": "Zdaj prebere katalog in novosti s spletnega mesta projektov."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Kataloga ni bilo mogoče prebrati: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter ni nastavljen."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace ni nastavljen: projekte lahko dodate prek njihove povezave."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace je onemogočen ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Ta različica Marketplace ni podprta ({path}). Prijavite: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} ni bil najden v Marketplace."
+    },
+    "install_running": {
+      "message": "Namestitev že poteka."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Starter",
+  "content_in_root": false,
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "starter.zip",
+  "homeassistant": "2024.12.0"
+}

@@ -1,0 +1,226 @@
+# ha-starter
+
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![HACS Validation](https://github.com/juju35/ha-starter/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-starter/actions/workflows/hacs.yml)
+[![Validate](https://github.com/juju35/ha-starter/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-starter/actions/workflows/validate.yml)
+[![Lint](https://github.com/juju35/ha-starter/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-starter/actions/workflows/lint.yml)
+[![Release](https://img.shields.io/github/v/release/juju35/ha-starter)](https://github.com/juju35/ha-starter/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-starter/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-starter/main/custom_components/starter/brand/icon.png" alt="Starter" width="120"></p>
+
+Home Assistant integration that **looks at your home and tells you which ha-\* cards and integrations fit it**: it reads your rooms, devices and integrations, explains every recommendation (*TP-Link C200 ×2*, *Living room*), installs your selection through the Marketplace and builds a starter dashboard from the cards you picked. A sidebar panel and two cards are included.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-starter&category=integration)
+
+<img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-recommend.png" alt="Starter panel, recommendations" width="900">
+
+## Features
+
+- **Analysis of the home**: areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
+- **Recommendations with their reasons**: each project shows what made it fit (devices and their count, integrations, rooms), whether it is installed, optional or not for this home; hide one with *Not for me*, it comes back from the *Hidden* filter
+- **By category or by room**, filters (to install, installed, optional, hidden) and a **search across every project** of the catalogue, recommended or not, French words included
+- **One-click installation** of the selection through the Marketplace, with its progress; installing an integration asks for **one restart at the end**, cards work right away
+- **Updates with new features**: an installed project whose new version brings features shows *Update*
+- **What's new** tab: new projects and the features of recent releases, since your last visit, 7 or 30 days, only those that fit your home if you like; a count on the sidebar entry and an optional weekly notification to the phones of your choice
+- **Starter dashboard**: one view per room, one per theme or both, built from the cards of what you selected; **preview it with each project's screenshots**, untick a card, then create it — your existing dashboards are never touched
+- **The catalogue lives on the showcase site**: projects, detection rules and news are read from it at start and every 12 hours, so a new project reaches you without a Starter update; the last catalogue is kept for a restart without network
+- `custom:starter-card`: the counts and the first projects to install, with an *Install* button each; `custom:starter-mini-card`: a compact header that opens the full card
+- **Projects to install**, **News** and **Updates with new features** sensors, `starter_installed` and `starter_news` events, `starter.scan` and `starter.refresh_catalog` actions
+- Administrators only: the panel, its commands and the actions
+- Diagnostics download with counts and project ids only: no name of a room, device or person
+- English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
+
+## Supported integrations
+
+- [Marketplace](https://www.home-assistant.io/integrations/marketplace/) (Home Assistant 2026.11): installs the projects you select. Without it, Starter still analyses and recommends, with a link to each project.
+
+Detection reads every integration of your home through the registries: there is nothing to configure for it.
+
+## Prerequisites
+
+- Home Assistant 2024.12 or later (2026.11 or later for the one-click installation)
+- An administrator account
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Via the Marketplace (recommended)
+
+Click the button below to add the repository directly:
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-starter&category=integration)
+
+Then click **Install** and restart Home Assistant.
+
+Or manually:
+
+1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
+2. Add `https://github.com/juju35/ha-starter` — Type: **Integration**
+3. Open **Starter** and click **Install**
+4. Restart Home Assistant
+
+The card is **part of the integration**: at startup it is added to the dashboard resources (`/starter_frontend/starter-card.js`, module). The cards Starter installs for you go to `/local/community/`, like any card of the Marketplace. After an install or an update, restart Home Assistant and refresh the browser (clear the companion app cache if needed).
+
+### Manual
+
+Copy `custom_components/starter/` to `/config/custom_components/starter/`, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+
+### Integration
+
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=starter)
+
+**Settings → Devices & services → Add integration → Starter**: there is nothing to fill in. The **Starter** entry appears in the sidebar and the first analysis runs right away.
+
+| Option | Default | Description |
+|---|---|---|
+| Count on the sidebar item | On | The number of news on the Starter entry of the sidebar |
+| Only projects that fit my home | On | What's new and its count keep the projects that fit your home |
+| Phones told about the news | none | Notify actions that get the news, once a week at most |
+| Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
+
+The same options are in the panel's **Settings** tab.
+
+### Panel
+
+| Tab | Content |
+|---|---|
+| Analysis | What Starter found (areas, devices, entities, integrations), what fits by theme, how many projects fit each area, and when the catalogue was read |
+| Recommendations | The projects by category or by room, their reasons, the filters and the search; the selection column with its counts, the restart note and *Install*, then the installation's progress |
+| What's new | New projects and new features of the projects you have, since your last visit, 7 or 30 days |
+| Dashboard | The views of the Starter dashboard (per room, per theme or both) with each card drawn from its project's screenshots; untick a card, then *Create the Starter dashboard* |
+| Settings | The options above, for administrators |
+
+On a phone, the selection becomes a bar at the bottom of the screen, with its count and the *Install* button.
+
+### Card
+
+```yaml
+type: custom:starter-card
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `title` | Starter | Card title |
+| `max_items` | `3` | Projects shown (1 to 10) |
+| `illustration` | `true` | Illustrated header: the house the rocket takes off from; the rocket climbs while a project installs, the sparkles glow when everything is installed |
+| `illustration_theme` | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
+| `language` | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
+
+Every option is set in the visual editor. *Install* is shown to administrators only.
+
+### Mini card
+
+```yaml
+type: custom:starter-mini-card
+```
+
+The header alone, with the number of projects to install; the button at the top right opens the full card in place. It takes the same options as `custom:starter-card` (both: set in the same visual editor).
+
+### Actions
+
+`starter.scan` analyses the home again now; `starter.refresh_catalog` reads the catalogue and the news from the site now. Both are reserved to administrators.
+
+### Events
+
+| Event | When | Data |
+|---|---|---|
+| `starter_installed` | An installation ends | `projects`, `restart_needed` |
+| `starter_news` | New projects appear in the catalogue | `projects` |
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: starter_installed
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.restart_needed }}"
+actions:
+  - action: persistent_notification.create
+    data:
+      message: "Starter installed {{ trigger.event.data.projects | join(', ') }}: restart Home Assistant to finish."
+```
+
+### Diagnostics
+
+**Settings → Devices & services → Starter → ⋮ → Download diagnostics** gives the options, the counts of the analysis and the ids of the projects that fit. No name of a room, device or person is included.
+
+## Screenshots
+
+### Panel
+
+Recommendations by room:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-room.png" alt="recommendations by room" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-room-dark.png" alt="recommendations by room, dark" width="480"> |
+
+Search across every project, recommended or not:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-search.png" alt="search" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-search-dark.png" alt="search, dark" width="480"> |
+
+The selection while it installs (dark):
+
+<img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-recommend-dark.png" alt="recommendations, dark" width="900">
+
+What's new:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news.png" alt="what's new" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news-dark.png" alt="what's new, dark" width="480"> |
+
+The Starter dashboard, previewed before it is created:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-dashboard.png" alt="dashboard preview" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-dashboard-dark.png" alt="dashboard preview, dark" width="480"> |
+
+Analysis and Settings:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-analysis.png" alt="analysis" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-analysis-dark.png" alt="analysis, dark" width="480"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-settings.png" alt="settings" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-settings-dark.png" alt="settings, dark" width="480"> |
+
+On a phone:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-phone.png" alt="phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-phone-dark.png" alt="phone, dark" width="260"> |
+
+The sidebar entry with the count of news:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/sidebar.png" alt="sidebar" width="256"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/sidebar-dark.png" alt="sidebar, dark" width="256"> |
+
+### Cards
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card.png" alt="starter-card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-dark.png" alt="starter-card, dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card.png" alt="starter-mini-card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card-dark.png" alt="starter-mini-card, dark" width="400"> |
+
+### Animation
+
+While a project installs, the rocket climbs above the house. It stops when the system asks for reduced motion.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing.gif" alt="installing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing-dark.gif" alt="installing, dark" width="400"> |
+
+## Support
+
+If Starter helps you, you can [buy me a coffee](https://buymeacoffee.com/julienstep9).
+
+## License
+
+MIT

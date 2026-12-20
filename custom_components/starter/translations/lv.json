@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter apskata jūsu māju, iesaka piemērotās ha-* kartītes un integrācijas, instalē tās ar Marketplace un izveido sākuma informācijas paneli. Tā panelis atveras sānjoslā."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter jau ir iestatīts."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter iestatījumi",
+        "data": {
+          "badge": "Skaitītājs pie sānjoslas vienuma",
+          "news_fit_only": "Jaunumi: tikai manai mājai piemēroti projekti",
+          "notify": "Tālruņi, kuriem paziņo par jaunumiem (ne biežāk kā reizi nedēļā)",
+          "hide_header": "Paslēpt augšējo joslu"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nekad",
+        "everyone": "Visiem"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Instalējamie projekti"
+      },
+      "news": {
+        "name": "Jaunumi"
+      },
+      "updates": {
+        "name": "Atjauninājumi ar jaunām funkcijām"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analizēt māju",
+      "description": "Atkārtoti nolasa zonas, ierīces un entītijas un atjaunina ieteikumus."
+    },
+    "refresh_catalog": {
+      "name": "Atsvaidzināt katalogu",
+      "description": "Tagad nolasa projektu vietnes katalogu un jaunumus."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Katalogu neizdevās nolasīt: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter nav iestatīts."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace nav iestatīts: projektus var pievienot no to saites."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace ir atspējots ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Šī Marketplace versija netiek atbalstīta ({path}). Lūdzu, ziņojiet: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} netika atrasts Marketplace."
+    },
+    "install_running": {
+      "message": "Instalēšana jau notiek."
+    }
+  }
+}

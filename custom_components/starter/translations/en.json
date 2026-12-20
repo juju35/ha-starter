@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter looks at your home, recommends the ha-* cards and integrations that fit it, installs them with the Marketplace and builds a starter dashboard. Its panel opens in the sidebar."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Starter settings",
+        "data": {
+          "badge": "Count on the sidebar item",
+          "news_fit_only": "News: only projects that fit my home",
+          "notify": "Phones told about the news (weekly at most)",
+          "hide_header": "Hide the top bar"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Never",
+        "everyone": "For everyone"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projects to install"
+      },
+      "news": {
+        "name": "News"
+      },
+      "updates": {
+        "name": "Updates with new features"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Scan the home",
+      "description": "Looks at the areas, devices and entities again and updates the recommendations."
+    },
+    "refresh_catalog": {
+      "name": "Refresh the catalogue",
+      "description": "Reads the catalogue and the news of the showcase site now."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "The catalogue could not be read: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter is not set up."
+    },
+    "marketplace_not_loaded": {
+      "message": "The Marketplace is not set up: projects can be added from their links instead."
+    },
+    "marketplace_disabled": {
+      "message": "The Marketplace is disabled ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "This Marketplace version is not supported ({path}). Please report it: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} was not found in the Marketplace."
+    },
+    "install_running": {
+      "message": "An installation is already running."
+    }
+  }
+}

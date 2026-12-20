@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "O Starter analisa a sua casa, recomenda os cartões e integrações ha-* adequados, instala-os com o Marketplace e cria um painel inicial. O seu painel abre-se na barra lateral."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "O Starter já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Definições do Starter",
+        "data": {
+          "badge": "Contador no item da barra lateral",
+          "news_fit_only": "Novidades: só projetos adequados à minha casa",
+          "notify": "Telemóveis avisados das novidades (no máximo semanalmente)",
+          "hide_header": "Ocultar a barra superior"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nunca",
+        "everyone": "Para todos"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Projetos a instalar"
+      },
+      "news": {
+        "name": "Novidades"
+      },
+      "updates": {
+        "name": "Atualizações com novidades"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analisar a casa",
+      "description": "Volta a ler as áreas, dispositivos e entidades e atualiza as recomendações."
+    },
+    "refresh_catalog": {
+      "name": "Atualizar o catálogo",
+      "description": "Lê agora o catálogo e as novidades do site dos projetos."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Não foi possível ler o catálogo: {error}"
+    },
+    "not_loaded": {
+      "message": "O Starter não está configurado."
+    },
+    "marketplace_not_loaded": {
+      "message": "O Marketplace não está configurado: os projetos podem ser adicionados pela sua ligação."
+    },
+    "marketplace_disabled": {
+      "message": "O Marketplace está desativado ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Esta versão do Marketplace não é suportada ({path}). Por favor, reporte: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} não foi encontrado no Marketplace."
+    },
+    "install_running": {
+      "message": "Já está em curso uma instalação."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0 - 2026-12-20
+
+### Features
+- First release: analysis of the home (areas, devices, integrations, entities) and recommendations of the ha-* projects that fit it, each with its reasons
+- Starter panel: Analysis, Recommendations (by category or by room, filters, search across every project, selection and one-click installation through the Marketplace), What's new, Dashboard and Settings tabs
+- Starter dashboard: one view per room, one per theme or both, previewed with each project's screenshots before it is created
+- Catalogue and news read from the showcase site at start and every 12 hours, kept for a restart without network
+- `custom:starter-card` and `custom:starter-mini-card`, Projects to install, News and Updates with new features sensors, a count of news on the sidebar entry, weekly notifications of the news
+- `starter.scan` and `starter.refresh_catalog` actions, `starter_installed` and `starter_news` events
+- English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek

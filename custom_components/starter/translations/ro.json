@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter analizează locuința, recomandă cardurile și integrările ha-* potrivite, le instalează cu Marketplace și creează un tablou de bord de pornire. Panoul său se deschide în bara laterală."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter este deja configurat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Setări Starter",
+        "data": {
+          "badge": "Contor pe elementul din bara laterală",
+          "news_fit_only": "Noutăți: doar proiectele potrivite locuinței mele",
+          "notify": "Telefoane anunțate despre noutăți (cel mult săptămânal)",
+          "hide_header": "Ascunde bara de sus"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Niciodată",
+        "everyone": "Pentru toată lumea"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Proiecte de instalat"
+      },
+      "news": {
+        "name": "Noutăți"
+      },
+      "updates": {
+        "name": "Actualizări cu noutăți"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analizează locuința",
+      "description": "Recitește zonele, dispozitivele și entitățile și actualizează recomandările."
+    },
+    "refresh_catalog": {
+      "name": "Reîmprospătează catalogul",
+      "description": "Citește acum catalogul și noutățile de pe site-ul proiectelor."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "Catalogul nu a putut fi citit: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter nu este configurat."
+    },
+    "marketplace_not_loaded": {
+      "message": "Marketplace nu este configurat: proiectele pot fi adăugate din linkul lor."
+    },
+    "marketplace_disabled": {
+      "message": "Marketplace este dezactivat ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Această versiune Marketplace nu este acceptată ({path}). Raportați: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} nu a fost găsit în Marketplace."
+    },
+    "install_running": {
+      "message": "O instalare este deja în curs."
+    }
+  }
+}

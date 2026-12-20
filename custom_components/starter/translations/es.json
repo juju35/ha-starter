@@ -1,0 +1,80 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Starter",
+        "description": "Starter analiza tu hogar, recomienda las tarjetas e integraciones ha-* que encajan, las instala con el Marketplace y crea un panel de inicio. Su panel se abre en la barra lateral."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Starter ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes de Starter",
+        "data": {
+          "badge": "Contador en el elemento de la barra lateral",
+          "news_fit_only": "Novedades: solo proyectos que encajan con mi hogar",
+          "notify": "Teléfonos avisados de las novedades (como mucho cada semana)",
+          "hide_header": "Ocultar la barra superior"
+        }
+      }
+    }
+  },
+  "selector": {
+    "hide_header": {
+      "options": {
+        "never": "Nunca",
+        "everyone": "Para todos"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recommended": {
+        "name": "Proyectos por instalar"
+      },
+      "news": {
+        "name": "Novedades"
+      },
+      "updates": {
+        "name": "Actualizaciones con novedades"
+      }
+    }
+  },
+  "services": {
+    "scan": {
+      "name": "Analizar el hogar",
+      "description": "Vuelve a leer las áreas, dispositivos y entidades y actualiza las recomendaciones."
+    },
+    "refresh_catalog": {
+      "name": "Actualizar el catálogo",
+      "description": "Lee ahora el catálogo y las novedades del sitio de proyectos."
+    }
+  },
+  "exceptions": {
+    "catalog_failed": {
+      "message": "No se pudo leer el catálogo: {error}"
+    },
+    "not_loaded": {
+      "message": "Starter no está configurado."
+    },
+    "marketplace_not_loaded": {
+      "message": "El Marketplace no está configurado: los proyectos se pueden añadir desde su enlace."
+    },
+    "marketplace_disabled": {
+      "message": "El Marketplace está desactivado ({reason})."
+    },
+    "marketplace_not_supported": {
+      "message": "Esta versión del Marketplace no es compatible ({path}). Por favor, notifícalo: {issues}"
+    },
+    "marketplace_not_found": {
+      "message": "{repository} no se encontró en el Marketplace."
+    },
+    "install_running": {
+      "message": "Ya hay una instalación en curso."
+    }
+  }
+}
