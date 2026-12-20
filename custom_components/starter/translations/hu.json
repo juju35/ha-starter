@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "A(z) {repository} nem található a Marketplace-ben."
     },
+    "marketplace_invalid": {
+      "message": "A Marketplace elutasította ezt: {repository}: {error}"
+    },
     "install_running": {
       "message": "Már folyamatban van egy telepítés."
     }

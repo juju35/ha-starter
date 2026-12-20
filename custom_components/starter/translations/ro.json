@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} nu a fost găsit în Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "Marketplace a refuzat {repository}: {error}"
+    },
     "install_running": {
       "message": "O instalare este deja în curs."
     }

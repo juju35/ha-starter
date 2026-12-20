@@ -6,8 +6,10 @@ than a crash:
 
 - `repositories.list_installed`, `repositories.get_by_full_name`: what is installed, and a project's repository;
 - `async_register_repository(repository_full_name=…, category=…)`: adds a project that is not in its list yet, as
-  « Add from link » does;
-- `repository.async_download_repository()`: what its Install button does;
+  « Add from link » does; it returns the validation errors of a repository it refuses;
+- `repository.async_install_repository()`: what its Install button does (`marketplace/repository/install`), followed
+  by the `marketplace_repository_installed` signal on a first install, as that command sends it, so the update and
+  switch entities of the project are added;
 - `repository.data.installed_version`, `repository.display_available_version`: versions shown in the panel.
 
 Without the Marketplace (an older Home Assistant, the Marketplace disabled), nothing is installed: the panel shows
@@ -25,10 +27,14 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import DOMAIN, INSTALL_RETRY_DELAYS, ISSUES_URL, MARKETPLACE_DOMAIN, OWNER
 
 _LOGGER = logging.getLogger(__name__)
+
+# The Marketplace's signal of a first install (marketplace/const.py SIGNAL_REPOSITORY_INSTALLED)
+SIGNAL_INSTALLED = "marketplace_repository_installed"
 
 REQUIRED = (
     "repositories.list_installed",
@@ -43,6 +49,15 @@ class MarketplaceError(HomeAssistantError):
     def __init__(self, key: str, placeholders: dict[str, str] | None = None) -> None:
         super().__init__(translation_domain=DOMAIN, translation_key=key, translation_placeholders=placeholders)
         self.key = key
+        self.placeholders = placeholders or {}
+
+    def describe(self) -> str:
+        """The translated message, or the key and its details when the translations are not loaded."""
+        message = str(self)
+        if message and message != self.key:
+            return message
+        details = ", ".join(v for k, v in self.placeholders.items() if k != "issues")
+        return f"{self.key}: {details}" if details else self.key
 
 
 def category(kind: str) -> str:
@@ -172,7 +187,7 @@ async def async_install(
                     error = None
                     break
                 except MarketplaceError as err:
-                    error = str(err) or err.key
+                    error = err.describe()
                     break
                 except Exception as err:  # noqa: BLE001 - reported per project, the next one goes on
                     error = str(err) or type(err).__name__
@@ -199,11 +214,21 @@ async def _install_one(hass: HomeAssistant, slug: str, kind: str) -> None:
     name = full_name(slug)
     repo = market.repositories.get_by_full_name(name)
     if repo is None:
-        await market.async_register_repository(repository_full_name=name, category=category(kind))
+        errors = await market.async_register_repository(repository_full_name=name, category=category(kind))
+        if errors:
+            # Refused by the Marketplace's validation: trying again would give the same answer
+            raise MarketplaceError("marketplace_invalid", {"repository": name, "error": "; ".join(map(str, errors))})
         repo = market.repositories.get_by_full_name(name)
     if repo is None:
         raise MarketplaceError("marketplace_not_found", {"repository": name})
-    download = getattr(repo, "async_download_repository", None)
-    if download is None:
-        raise MarketplaceError("marketplace_not_supported", {"path": "async_download_repository", "issues": ISSUES_URL})
-    await download()
+    install = getattr(repo, "async_install_repository", None)
+    if install is None:
+        raise MarketplaceError("marketplace_not_supported", {"path": "async_install_repository", "issues": ISSUES_URL})
+    data = getattr(repo, "data", None)
+    was_installed = bool(getattr(data, "installed", False))
+    try:
+        await install()
+    finally:
+        # Also when a step after writing the files failed, they are installed
+        if not was_installed and getattr(data, "installed", False):
+            async_dispatcher_send(hass, SIGNAL_INSTALLED, repo)

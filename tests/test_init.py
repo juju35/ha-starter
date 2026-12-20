@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, ClassVar
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from homeassistant.components import frontend
@@ -13,6 +13,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.starter.const import DOMAIN, PANEL_URL_PATH
@@ -180,19 +181,26 @@ async def test_commands_are_for_administrators(
     assert res["error"]["code"] == "unauthorized"
 
 
-async def test_install_job_retries_and_goes_on() -> None:
+async def test_install_job_retries_and_goes_on(hass: HomeAssistant) -> None:
+    """Mirrors the Marketplace of Home Assistant 2026.11: `async_install_repository`, validation errors returned."""
     calls: list[str] = []
+    signalled: list[str] = []
+
+    class Data:
+        installed = False
 
     class Repo:
         def __init__(self, name: str) -> None:
             self.name = name
             self.tries = 0
+            self.data = Data()
 
-        async def async_download_repository(self) -> None:
+        async def async_install_repository(self, *, ref: str | None = None) -> None:
             calls.append(self.name)
             self.tries += 1
             if self.name.endswith("bad") or (self.name.endswith("flaky") and self.tries == 1):
                 raise RuntimeError("GitHub 500")
+            self.data.installed = True
 
     repos: dict[str, Repo] = {}
 
@@ -205,23 +213,30 @@ async def test_install_job_retries_and_goes_on() -> None:
                 return repos.get(name)
 
         @staticmethod
-        async def async_register_repository(repository_full_name: str, category: str) -> None:
+        async def async_register_repository(repository_full_name: str, category: str) -> list[str] | None:
+            if repository_full_name.endswith("invalid"):
+                return ["Repository is archived."]
             repos[repository_full_name] = Repo(repository_full_name)
+            return None
 
     entry = MagicMock(runtime_data=Manager())
-    hass = MagicMock()
-    hass.config_entries.async_loaded_entries.return_value = [entry]
+    loaded = MagicMock(return_value=[entry])
 
     async def no_wait(_s: float) -> None:
         return None
 
-    job = InstallJob(slugs=["ha-flaky", "ha-bad", "ha-int"])
-    await async_install(hass, job, {"ha-int": "integration"}, lambda: None, sleep=no_wait)
+    async_dispatcher_connect(hass, "marketplace_repository_installed", lambda repo: signalled.append(repo.name))
+    job = InstallJob(slugs=["ha-flaky", "ha-bad", "ha-int", "ha-invalid"])
+    with patch.object(hass.config_entries, "async_loaded_entries", loaded):
+        await async_install(hass, job, {"ha-int": "integration"}, lambda: None, sleep=no_wait)
+    await hass.async_block_till_done()
     assert job.done == ["ha-flaky", "ha-int"]
     assert "ha-bad" in job.failed
+    assert "archived" in job.failed["ha-invalid"], "a refused repository says why, without retries"
     assert job.restart_needed
     assert not job.running
     assert calls.count("juju35/ha-flaky") == 2
+    assert signalled == ["juju35/ha-flaky", "juju35/ha-int"], "a first install adds the Marketplace's entities"
 
 
 async def test_diagnostics_have_no_names(hass: HomeAssistant) -> None:

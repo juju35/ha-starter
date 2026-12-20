@@ -73,6 +73,9 @@
     "marketplace_not_found": {
       "message": "{repository} is niet gevonden in de Marketplace."
     },
+    "marketplace_invalid": {
+      "message": "De Marketplace heeft {repository} geweigerd: {error}"
+    },
     "install_running": {
       "message": "Er loopt al een installatie."
     }
