@@ -136,7 +136,6 @@ export default {
   select_all: 'Vybrať všetko',
   unselect_all: 'Zrušiť výber',
   group_select: 'Vybrať všetko v {group}',
-  group_unselect: 'Zrušiť výber v {group}',
   keep_all: 'Ponechať všetko',
   leave_out_all: 'Odobrať všetko',
   dash_shots_note: 'Každá karta je ukázaná na snímkach obrazovky svojho projektu. Odškrtnite ju, ak ju chcete vynechať.',

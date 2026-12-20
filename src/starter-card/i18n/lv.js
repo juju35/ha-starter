@@ -136,7 +136,6 @@ export default {
   select_all: 'Atlasīt visu',
   unselect_all: 'Noņemt atlasi',
   group_select: 'Atlasīt visu grupā {group}',
-  group_unselect: 'Noņemt atlasi grupā {group}',
   keep_all: 'Paturēt visu',
   leave_out_all: 'Izņemt visu',
   dash_shots_note: 'Katra kartīte ir parādīta ar tās projekta ekrānuzņēmumiem. Noņemiet atzīmi, lai to izlaistu.',

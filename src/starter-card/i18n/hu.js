@@ -136,7 +136,6 @@ export default {
   select_all: 'Összes kijelölése',
   unselect_all: 'Kijelölés törlése',
   group_select: 'Összes kijelölése itt: {group}',
-  group_unselect: 'Kijelölés törlése itt: {group}',
   keep_all: 'Összes megtartása',
   leave_out_all: 'Összes kihagyása',
   dash_shots_note: 'Minden kártya a projektje képernyőképeivel látható. Vegye ki a jelölést a kihagyáshoz.',

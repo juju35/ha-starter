@@ -136,7 +136,6 @@ export default {
   select_all: 'Выбрать все',
   unselect_all: 'Снять выбор',
   group_select: 'Выбрать все в {group}',
-  group_unselect: 'Снять выбор в {group}',
   keep_all: 'Оставить все',
   leave_out_all: 'Убрать все',
   dash_shots_note: 'Каждая карточка показана на снимках экрана её проекта. Снимите отметку, чтобы убрать её из вида.',

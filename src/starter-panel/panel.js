@@ -80,6 +80,7 @@ const STARTER_PANEL_CSS = `
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
   .selbar { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
   .selbar .btn { flex:1 1 140px; min-height:32px; font-size:13px; padding:4px 10px; }
+  .selbar + .btn { margin-top:12px; }
   .h2 .grp { margin-right:-6px; }
   .lnk { all:unset; cursor:pointer; font-size:13px; font-weight:500; padding:4px 8px; border-radius:8px; color:color-mix(in srgb, var(--sa), var(--primary-text-color) 30%); }
   .lnk:hover { background:color-mix(in srgb, var(--sa) 8%, transparent); }
@@ -558,10 +559,12 @@ export class StarterPanel extends HTMLElement {
     return p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
   }
 
-  // What a bulk selection can tick: neither installed nor hidden
-  _selectable(list) {
+  // What a bulk selection can tick: neither installed nor hidden. Select all also leaves out the projects that
+  // don't fit the home (« All projects », a search): one click would otherwise queue dozens of installs
+  _selectable(list, fitOnly = false) {
     const st = this._data.status || {};
-    return list.filter((p) => st[p.slug] !== 'installed' && st[p.slug] !== 'hidden').map((p) => p.slug);
+    const skip = fitOnly ? ['installed', 'hidden', 'other'] : ['installed', 'hidden'];
+    return list.filter((p) => !skip.includes(st[p.slug])).map((p) => p.slug);
   }
 
   // A group's box with three states, beside its tiles' boxes: ticks the whole group, or unticks it once full
@@ -571,7 +574,8 @@ export class StarterPanel extends HTMLElement {
     const on = slugs.filter((s) => this._sel?.has(s)).length;
     const full = on === slugs.length;
     const icon = full ? 'checkboxMarked' : on ? 'minusBox' : 'checkboxBlankOutline';
-    const aria = S.format(full ? t.group_unselect : t.group_select, { group: label });
+    // A checkbox keeps its name, aria-checked says its state
+    const aria = S.format(t.group_select, { group: label });
     return `<button class="rb flat grp" data-many="${S.esc(slugs.join(','))}" data-on="${full ? '0' : '1'}" role="checkbox" aria-checked="${full ? 'true' : on ? 'mixed' : 'false'}" aria-label="${S.esc(aria)}" title="${S.esc(aria)}">${S.svg(icon, 24)}</button>`;
   }
 
@@ -626,7 +630,7 @@ export class StarterPanel extends HTMLElement {
       : `<section class="box empty">${S.esc(searching ? S.format(t.no_match, { q: this._q }) : t.nothing_to_show)}</section>`;
     return `<div class="cols"><div class="col-main">${top}${sections}
         <p class="sub" style="margin:0;display:flex;gap:6px;align-items:center">${S.svg('bookOpenVariant', 16)}${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>
-      </div><div class="col-side">${this._selection(t, this._selectable(list))}${this._job(t)}
+      </div><div class="col-side">${this._selection(t, this._selectable(list, true))}${this._job(t)}
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:view-dashboard-outline', S.accent, 32)}${S.esc(t.then_dashboard)}</h2>
           <p class="sub" style="margin:0 0 12px">${S.esc(t.then_dashboard_text)}</p>
           <button class="btn wide" data-tab-go="dashboard">${S.esc(t.preview_dashboard)}${S.svg('arrowRight')}</button></section>
@@ -756,7 +760,8 @@ export class StarterPanel extends HTMLElement {
           <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
       })
       .join('');
-    const newPool = this._selectable(news.projects.map((slug) => this._project(slug)).filter(Boolean));
+    const newProjects = news.projects.map((slug) => this._project(slug)).filter(Boolean);
+    const newPool = this._selectable(newProjects);
     const updates = news.releases.filter((r) => r.update).map((r) => r.slug);
     const relTiles = news.releases
       .map((r) => {
@@ -788,7 +793,7 @@ export class StarterPanel extends HTMLElement {
           <span>${S.esc(t.opt_notify)}</span><span class="chip ${(opts.notify || []).length ? 'ok' : 'mut'}">${(opts.notify || []).length || S.esc(t.off)}</span></div>
           <button class="btn wide" style="margin-top:12px" data-tab-go="settings">${S.svg('cog')}${S.esc(t.tab_settings)}</button></section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}</h2>
-          <p class="sub" style="margin:0">${S.esc(this._plural('n_selected', sel.length))}</p>${this._selectBar(t, newPool)}<div style="height:12px"></div>
+          <p class="sub" style="margin:0">${S.esc(this._plural('n_selected', sel.length))}</p>${this._selectBar(t, this._selectable(newProjects, true))}
           ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>
         ${this._job(t)}
       </div></div>`;

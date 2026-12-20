@@ -136,7 +136,6 @@ export default {
   select_all: 'Seleccionar todo',
   unselect_all: 'Deseleccionar todo',
   group_select: 'Seleccionar todo en {group}',
-  group_unselect: 'Deseleccionar todo en {group}',
   keep_all: 'Conservar todo',
   leave_out_all: 'Quitar todo',
   dash_shots_note: 'Cada tarjeta se muestra con las capturas de su proyecto. Desmárcala para quitarla de la vista.',

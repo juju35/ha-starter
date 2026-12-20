@@ -136,7 +136,6 @@ export default {
   select_all: 'Select all',
   unselect_all: 'Unselect all',
   group_select: 'Select all of {group}',
-  group_unselect: 'Unselect all of {group}',
   keep_all: 'Keep all',
   leave_out_all: 'Leave all out',
   dash_shots_note: 'Each card is shown from its project\'s screenshots. Untick it to leave it out of the view.',

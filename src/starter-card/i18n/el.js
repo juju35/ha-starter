@@ -136,7 +136,6 @@ export default {
   select_all: 'Επιλογή όλων',
   unselect_all: 'Αποεπιλογή όλων',
   group_select: 'Επιλογή όλων στο {group}',
-  group_unselect: 'Αποεπιλογή όλων στο {group}',
   keep_all: 'Διατήρηση όλων',
   leave_out_all: 'Αφαίρεση όλων',
   dash_shots_note: 'Κάθε κάρτα εμφανίζεται με τα στιγμιότυπα του έργου της. Αποεπιλέξτε την για να την παραλείψετε.',

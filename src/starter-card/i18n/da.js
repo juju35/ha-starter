@@ -136,7 +136,6 @@ export default {
   select_all: 'Vælg alle',
   unselect_all: 'Fravælg alle',
   group_select: 'Vælg alle i {group}',
-  group_unselect: 'Fravælg alle i {group}',
   keep_all: 'Behold alle',
   leave_out_all: 'Udelad alle',
   dash_shots_note: 'Hvert kort vises med skærmbilleder fra sit projekt. Fravælg det for at udelade det.',

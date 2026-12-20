@@ -136,7 +136,6 @@ export default {
   select_all: 'Alle auswählen',
   unselect_all: 'Alle abwählen',
   group_select: 'Alle in {group} auswählen',
-  group_unselect: 'Alle in {group} abwählen',
   keep_all: 'Alle behalten',
   leave_out_all: 'Alle entfernen',
   dash_shots_note: 'Jede Karte wird mit den Screenshots ihres Projekts gezeigt. Wählen Sie sie ab, um sie wegzulassen.',

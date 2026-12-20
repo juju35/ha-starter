@@ -161,6 +161,39 @@ test('bulk selection: a group box with three states, select all and unselect all
   assert.match(news, /Unselect all/);
 });
 
+test('bulk selection: select all leaves out what does not fit, a group box keeps it', () => {
+  const p = panel();
+  const t = p._t();
+  p._sel = new Set();
+  p._scope = 'all';
+  const html = p._recommend(t);
+  const all = html.match(/data-many="([^"]*)" data-on="1" >/)[1].split(',');
+  assert.ok(!all.includes('ha-pool-card'), 'a project that does not fit is not in select all');
+  assert.match(html, /data-many="[^"]*ha-pool-card[^"]*"[^>]*role="checkbox"/, 'its group box can still tick it');
+});
+
+test('bulk selection: the checkbox keeps its name, a full group unticks', () => {
+  const p = panel();
+  const t = p._t();
+  p._sel = new Set(['ha-vacuum-card']);
+  const news = p._newsTab(t);
+  assert.match(news, /data-many="ha-vacuum-card" data-on="0" role="checkbox" aria-checked="true" aria-label="Select all of New projects"/);
+  click(p, { many: 'ha-vacuum-card', on: '0' });
+  assert.match(p._newsTab(t), /data-many="ha-vacuum-card" data-on="1" role="checkbox" aria-checked="false"/);
+});
+
+test('bulk selection by room: a project in two rooms is ticked in both', () => {
+  const p = panel();
+  const t = p._t();
+  p._view = 'room';
+  p._data.fits['ha-vacuum-card'].areas = ['living_room', 'kitchen'];
+  p._sel = new Set();
+  click(p, { many: 'ha-vacuum-card', on: '1' });
+  const html = p._recommend(t);
+  const boxes = html.match(/data-many="[^"]*ha-vacuum-card[^"]*" data-on="[01]" role="checkbox" aria-checked="(true|mixed)"/g) || [];
+  assert.equal(boxes.length, 2, 'both rooms show the project ticked');
+});
+
 test('dashboard: keep all and leave all out of a view', () => {
   const p = panel();
   click(p, { dropAll: '' });

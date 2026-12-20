@@ -136,7 +136,6 @@ export default {
   select_all: 'Вибрати все',
   unselect_all: 'Зняти вибір',
   group_select: 'Вибрати все в {group}',
-  group_unselect: 'Зняти вибір у {group}',
   keep_all: 'Залишити все',
   leave_out_all: 'Прибрати все',
   dash_shots_note: 'Кожну картку показано на знімках екрана її проєкту. Зніміть позначку, щоб прибрати її з подання.',

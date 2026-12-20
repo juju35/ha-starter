@@ -136,7 +136,6 @@ export default {
   select_all: 'Markera alla',
   unselect_all: 'Avmarkera alla',
   group_select: 'Markera alla i {group}',
-  group_unselect: 'Avmarkera alla i {group}',
   keep_all: 'Behåll alla',
   leave_out_all: 'Ta bort alla',
   dash_shots_note: 'Varje kort visas med skärmbilder från sitt projekt. Avmarkera det för att utelämna det.',

@@ -136,7 +136,6 @@ export default {
   select_all: 'Alles selecteren',
   unselect_all: 'Alles deselecteren',
   group_select: 'Alles in {group} selecteren',
-  group_unselect: 'Alles in {group} deselecteren',
   keep_all: 'Alles behouden',
   leave_out_all: 'Alles weglaten',
   dash_shots_note: 'Elke kaart wordt getoond met de screenshots van zijn project. Vink hem uit om hem weg te laten.',

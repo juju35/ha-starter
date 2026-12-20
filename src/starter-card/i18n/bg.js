@@ -136,7 +136,6 @@ export default {
   select_all: 'Избери всички',
   unselect_all: 'Откажи всички',
   group_select: 'Избери всички в {group}',
-  group_unselect: 'Откажи всички в {group}',
   keep_all: 'Запази всички',
   leave_out_all: 'Премахни всички',
   dash_shots_note: 'Всяка карта е показана със снимките на екрана на проекта ѝ. Махнете отметката, за да я пропуснете.',

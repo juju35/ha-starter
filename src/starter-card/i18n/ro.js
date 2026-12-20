@@ -136,7 +136,6 @@ export default {
   select_all: 'Selectează tot',
   unselect_all: 'Deselectează tot',
   group_select: 'Selectează tot din {group}',
-  group_unselect: 'Deselectează tot din {group}',
   keep_all: 'Păstrează tot',
   leave_out_all: 'Scoate tot',
   dash_shots_note: 'Fiecare card este arătat cu capturile proiectului său. Debifează-l pentru a-l scoate din vizualizare.',

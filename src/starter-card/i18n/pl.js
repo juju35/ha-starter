@@ -136,7 +136,6 @@ export default {
   select_all: 'Zaznacz wszystko',
   unselect_all: 'Odznacz wszystko',
   group_select: 'Zaznacz wszystko w {group}',
-  group_unselect: 'Odznacz wszystko w {group}',
   keep_all: 'Zachowaj wszystkie',
   leave_out_all: 'Usuń wszystkie',
   dash_shots_note: 'Każda karta jest pokazana na zrzutach ekranu jej projektu. Odznacz ją, aby pominąć ją w widoku.',

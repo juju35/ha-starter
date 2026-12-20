@@ -136,7 +136,6 @@ export default {
   select_all: 'Izberi vse',
   unselect_all: 'Počisti izbiro',
   group_select: 'Izberi vse v {group}',
-  group_unselect: 'Počisti izbiro v {group}',
   keep_all: 'Obdrži vse',
   leave_out_all: 'Odstrani vse',
   dash_shots_note: 'Vsaka kartica je prikazana s posnetki zaslona svojega projekta. Odznačite jo, da jo izpustite.',

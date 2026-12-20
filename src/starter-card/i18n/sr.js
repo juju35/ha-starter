@@ -136,7 +136,6 @@ export default {
   select_all: 'Изабери све',
   unselect_all: 'Поништи избор',
   group_select: 'Изабери све у {group}',
-  group_unselect: 'Поништи избор у {group}',
   keep_all: 'Задржи све',
   leave_out_all: 'Уклони све',
   dash_shots_note: 'Свака картица је приказана снимцима екрана свог пројекта. Поништите избор да је изоставите.',

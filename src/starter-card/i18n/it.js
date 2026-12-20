@@ -136,7 +136,6 @@ export default {
   select_all: 'Seleziona tutto',
   unselect_all: 'Deseleziona tutto',
   group_select: 'Seleziona tutto in {group}',
-  group_unselect: 'Deseleziona tutto in {group}',
   keep_all: 'Tieni tutto',
   leave_out_all: 'Togli tutto',
   dash_shots_note: 'Ogni scheda è mostrata con le schermate del suo progetto. Deselezionala per escluderla dalla vista.',
