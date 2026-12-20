@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-20
+
+### Features
+- An info button on every project tile of Recommendations and What's new opens the project's page on the showcase site
+- New projects in What's new show their screenshot, like the recommendation tiles
+
 ## 1.1.0 - 2026-12-20
 
 ### Features
