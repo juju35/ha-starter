@@ -216,8 +216,10 @@ def _units(hits: list[dict[str, Any]]) -> set[str]:
 
 def _device_label(manufacturer: str | None, model: str | None) -> str:
     """« Manufacturer Model », or the model alone when it already names the manufacturer."""
-    if manufacturer and model and model.casefold().startswith(manufacturer.casefold()):
-        return model
+    if manufacturer and model:
+        lower, brand = model.casefold(), manufacturer.casefold()
+        if lower == brand or lower.startswith(f"{brand} "):
+            return model
     return " ".join(x for x in (manufacturer, model) if x)
 
 

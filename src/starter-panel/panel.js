@@ -76,11 +76,12 @@ const STARTER_PANEL_CSS = `
   .tile .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
   .tile .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
-  .tile .why .chip { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .tile .why .chip.trunc { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
   .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
+  .tile .acts a.rb { color:var(--secondary-text-color); text-decoration:none; }
   .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
   .tile.has-thumb { flex-wrap:wrap; }
-  .tile .thumb { display:block; flex:1 0 100%; width:100%; max-height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
+  .tile .thumb { display:block; flex:1 0 100%; width:100%; height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
   .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
   .tile.hiddenp { opacity:.6; }
   .ok-line { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); }
@@ -293,6 +294,18 @@ export class StarterPanel extends HTMLElement {
     this._root.addEventListener('input', (ev) => this._input(ev));
     this._root.addEventListener('change', (ev) => this._change(ev));
     this._root.addEventListener('submit', (ev) => ev.preventDefault());
+    // A screenshot that no longer exists (renamed in its repository) is dropped rather than shown broken
+    this._root.addEventListener(
+      'error',
+      (ev) => {
+        const img = ev.target;
+        if (img?.classList?.contains('thumb')) {
+          img.closest('.tile')?.classList.remove('has-thumb');
+          img.remove();
+        }
+      },
+      true,
+    );
     const S = window.Starter;
     // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
     this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}</style>
@@ -497,7 +510,7 @@ export class StarterPanel extends HTMLElement {
     const sel = this._sel?.has(p.slug);
     const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
     const why = [
-      ...(fit.reasons || []).map((r) => `<span class="chip flat" title="${S.esc(r)}">${S.esc(r)}</span>`),
+      ...(fit.reasons || []).map((r) => `<span class="chip flat trunc" title="${S.esc(r)}">${S.esc(r)}</span>`),
       ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
     ];
     if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="sub" style="display:inline-flex;gap:4px;align-items:center">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);
@@ -516,16 +529,26 @@ export class StarterPanel extends HTMLElement {
     const hideBtn = s === 'installed'
       ? ''
       : `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}" title="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
-    const details = `<a class="sub" href="${S.esc(S.siteUrl(p))}" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center">${S.esc(t.details)}${S.svg('openInNew', 14)}</a>`;
-    // The project's screenshot, under the tile's text, so the card can be seen before it is chosen
-    const thumb = p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
     const cls = ['tile', p.image ? 'has-thumb' : '', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
     return `<div class="${cls}" style="--c:${S.esc(p.accent)}">${S.projectIcon(p.icon, p.accent, 40)}
       <div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${isNew ? `<span class="chip new">${S.esc(t.new)}</span>` : ''}</div>
         <span class="kind">${S.esc(S.kind(t, p))}</span>
         ${wide || s === 'other' || !(fit.reasons || []).length ? `<span class="tagline">${S.esc(p.tagline)}</span>` : ''}
-        <div class="why">${why.join('')}</div>${s === 'other' || wide ? details : ''}</div>
-      <div class="acts">${right}${hideBtn}</div>${thumb}</div>`;
+        <div class="why">${why.join('')}</div></div>
+      <div class="acts">${right}${hideBtn}${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
+  }
+
+  // A round button that opens the project's page on the showcase site
+  _infoBtn(t, p) {
+    const S = window.Starter;
+    const label = `${t.details} · ${p.title}`;
+    return `<a class="rb flat" href="${S.esc(S.siteUrl(p))}" target="_blank" rel="noopener" aria-label="${S.esc(label)}" title="${S.esc(label)}">${S.svg('informationOutline', 20)}</a>`;
+  }
+
+  // The project's screenshot, under the tile's text, so the card can be seen before it is chosen
+  _thumb(t, p) {
+    const S = window.Starter;
+    return p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
   }
 
   _recommend(t) {
@@ -697,9 +720,9 @@ export class StarterPanel extends HTMLElement {
         const fitChip = fit?.fits
           ? `<span class="chip ok">${S.svg('check', 14)}${S.esc(S.format(t.fits_reason, { why: (fit.reasons || []).slice(0, 2).join(', ') }))}</span>`
           : `<span class="chip mut">${S.esc(t.st_other)}</span>`;
-        return `<div class="tile ${sel ? 'sel' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
+        return `<div class="tile ${sel ? 'sel' : ''} ${p.image ? 'has-thumb' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
           <span class="tagline">${S.esc(p.tagline)}</span><div class="why">${fitChip}</div></div>
-          <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button></div></div>`;
+          <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
       })
       .join('');
     const updates = news.releases.filter((r) => r.update).map((r) => r.slug);
@@ -712,7 +735,7 @@ export class StarterPanel extends HTMLElement {
           ? `<button class="btn acc" data-update="${S.esc(r.slug)}">${S.svg('update')}${S.esc(S.format(t.update_to, { version: r.version }))}</button>`
           : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.up_to_date)}</span>`;
         return `<div class="tile">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${r.version ? `<span class="chip rec">${S.esc(r.version)}</span>` : ''}<span class="sub">${S.esc(S.date(this._hass, r.date))}</span></div>
-          ${feats ? `<ul class="feat">${feats}</ul>` : ''}<a class="sub" href="${S.esc(S.siteUrl(p))}#changelog" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center;margin-top:6px">${S.esc(t.changelog)}${S.svg('openInNew', 14)}</a></div><div>${act}</div></div>`;
+          ${feats ? `<ul class="feat">${feats}</ul>` : ''}<a class="sub" href="${S.esc(S.siteUrl(p))}#changelog" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center;margin-top:6px">${S.esc(t.changelog)}${S.svg('openInNew', 14)}</a></div><div class="acts">${act}${this._infoBtn(t, p)}</div></div>`;
       })
       .join('');
     const since = news.since ? S.date(this._hass, news.since.slice(0, 10)) : '';
