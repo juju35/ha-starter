@@ -143,7 +143,7 @@ class Fit:
     def as_dict(self) -> dict[str, Any]:
         return {
             "fits": self.fits,
-            "hits": len(self.hits),
+            "hits": len(_units(self.hits)),
             "reasons": self.reasons,
             "areas": self.areas,
             "country_mismatch": self.country_mismatch,
@@ -203,21 +203,29 @@ def match(home: Home, rule: dict[str, Any] | None) -> Fit:
 
     found = list(hits.values())
     country = rule.get("country")
-    mismatch = bool(country and home.country and home.country.upper() != str(country).upper())
-    fits = len(found) >= int(rule.get("min", 1)) and not mismatch
+    # A country rule needs the home's country: without one in the settings, the project is not recommended
+    mismatch = bool(country) and (not home.country or home.country.upper() != str(country).upper())
+    fits = len(_units(found)) >= int(rule.get("min", 1)) and not mismatch
     return Fit(fits, found, reasons(home, found), sorted({h["area_id"] for h in found if h["area_id"]}), mismatch)
+
+
+def _units(hits: list[dict[str, Any]]) -> set[str]:
+    """What a rule counts: one per device (its entities together), one per entity without a device."""
+    return {h.get("device_id") or h["id"] for h in hits}
 
 
 def reasons(home: Home, hits: list[dict[str, Any]]) -> list[str]:
     """Short labels of what was found: device names first (a model counted once, « × n »), then the rest."""
-    labels: dict[str, int] = {}
+    units: dict[str, set[str]] = {}
     for hit in hits:
         device = home.devices.get(hit.get("device_id") or "")
         if device is not None:
             label = " ".join(x for x in (device.manufacturer, device.model) if x) or device.name
         else:
             label = hit["name"]
-        labels[label] = labels.get(label, 0) + 1
+        # A camera with six entities is one camera: « ×n » counts devices
+        units.setdefault(label, set()).add(hit.get("device_id") or hit["id"])
+    labels = {label: len(ids) for label, ids in units.items()}
     ordered = sorted(labels.items(), key=lambda kv: (-kv[1], kv[0]))
     out = [f"{label} ×{n}" if n > 1 else label for label, n in ordered[:REASON_NAMES]]
     if len(ordered) > REASON_NAMES:

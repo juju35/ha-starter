@@ -157,7 +157,10 @@ def clean_news(data: Any) -> list[dict[str, Any]]:
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
         raise CatalogError("no news list")
     items = []
-    for item in data["items"][:MAX_NEWS]:
+    # Newest first before the cap, whatever order the file comes in
+    listed = [i for i in data["items"] if isinstance(i, dict)]
+    listed.sort(key=lambda i: str(i.get("date") or ""), reverse=True)
+    for item in listed[:MAX_NEWS]:
         if not isinstance(item, dict) or not isinstance(item.get("slug"), str) or not SLUG.match(item["slug"]):
             continue
         kind = item.get("kind")
@@ -181,9 +184,9 @@ async def _get_json(hass: HomeAssistant, url: str) -> Any:
     session = async_get_clientsession(hass)
     try:
         async with asyncio.timeout(CATALOG_TIMEOUT):
-            res = await session.get(url, headers={"Accept": "application/json"})
-            res.raise_for_status()
-            return await res.json(content_type=None)
+            async with session.get(url, headers={"Accept": "application/json"}) as res:
+                res.raise_for_status()
+                return await res.json(content_type=None)
     except (TimeoutError, aiohttp.ClientError, ValueError) as err:
         raise CatalogError(str(err) or type(err).__name__) from err
 

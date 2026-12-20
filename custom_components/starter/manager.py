@@ -66,6 +66,11 @@ def newer(candidate: str | None, current: str | None) -> bool:
         return False
 
 
+def news_key(item: dict[str, Any]) -> str:
+    """What identifies a news item once seen or told: the project for a new one, project@version for a release."""
+    return f"new:{item['slug']}" if item["kind"] == "new" else f"{item['slug']}@{item.get('version') or item['date']}"
+
+
 class StarterManager:
     """The state of Starter for one config entry."""
 
@@ -75,6 +80,8 @@ class StarterManager:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._stored: dict[str, Any] = {}
         self.catalog: dict[str, Any] = {"categories": [], "projects": []}
+        # Bumped whenever the catalogue changes: the panel's subscription sends it again only then
+        self.catalog_rev = 0
         self.news_items: list[dict[str, Any]] = []
         self.online: dict[str, Any] = {"ok": None, "at": None, "error": None}
         self.home: Home | None = None
@@ -102,6 +109,7 @@ class StarterManager:
         if cached.get("data"):
             with contextlib.suppress(cat.CatalogError):
                 self.catalog = cat.clean(cached["data"])
+                self.catalog_rev += 1
                 self.online = {"ok": True, "at": cached.get("at"), "error": None}
         with contextlib.suppress(cat.CatalogError):
             self.news_items = cat.clean_news({"items": self._stored.get("news") or []})
@@ -184,7 +192,9 @@ class StarterManager:
         now = dt_util.utcnow().isoformat()
         self.online = {"ok": True, "at": now, "error": None}
         self._stored["catalog"] = {"data": fetched, "at": now}
-        self.catalog = fetched
+        if fetched != self.catalog:
+            self.catalog = fetched
+            self.catalog_rev += 1
         try:
             self.news_items = await cat.async_fetch_news(self.hass)
             self._stored["news"] = self.news_items
@@ -256,39 +266,49 @@ class StarterManager:
         return parsed or (dt_util.utcnow() - timedelta(days=NEWS_DEFAULT_DAYS))
 
     def news(self, since: datetime | None = None) -> dict[str, Any]:
-        """The site's news since the last visit (or `since`): new projects not installed, and the feature releases
-        of the installed ones (with whether the installed version is older)."""
-        since = since or self._seen()
-        day = since.date().isoformat()
+        """The site's news: new projects not installed, and the feature releases of the installed ones (with whether
+        the installed version is older). Without `since`, what was not seen yet: an item counts as seen once What's
+        new showed it, whatever its date (a release of the day of the last visit, a project added to the site after
+        its repository was created). Before the first visit, the last NEWS_DEFAULT_DAYS days."""
+        seen_keys = None if since else self._stored.get("news_keys")
+        seen = set(seen_keys) if isinstance(seen_keys, list) else None
+        day = (since or self._seen()).date().isoformat()
         fit_only = self.option(CONF_NEWS_FIT_ONLY, DEFAULT_NEWS_FIT_ONLY)
         slugs = {p["slug"] for p in self.catalog["projects"]}
         projects: list[str] = []
         releases: list[dict[str, Any]] = []
+        badge: set[str] = set()
+        unfit = Fit(False, [], [], [])
         for item in self.news_items:
             slug = item["slug"]
-            if item["date"] <= day or slug not in slugs:
+            key = news_key(item)
+            if slug not in slugs or (key in seen if seen is not None else item["date"] < day):
                 continue
             if item["kind"] == "new" and slug not in self.installed and slug not in projects:
                 projects.append(slug)
+                if not fit_only or self.fits.get(slug, unfit).fits:
+                    badge.add(key)
             elif item["kind"] == "release" and slug in self.installed:
                 installed = self.installed[slug].get("version")
-                releases.append({**item, "update": newer(item.get("version"), installed)})
-        unfit = Fit(False, [], [], [])
-        badge = [s for s in projects if not fit_only or self.fits.get(s, unfit).fits]
-        badge += [r["slug"] for r in releases if r["update"]]
+                release = {**item, "update": newer(item.get("version"), installed)}
+                releases.append(release)
+                if release["update"]:
+                    badge.add(key)
         return {
-            "since": since.isoformat(),
+            "since": self._seen().isoformat() if since is None else since.isoformat(),
             "projects": projects,
             "releases": releases,
             "features": sorted({r["slug"] for r in releases}),
-            "count": len(set(badge)),
+            "count": len({k.split("@")[0].removeprefix("new:") for k in badge}),
+            "keys": sorted(badge),
         }
 
-    def state(self) -> dict[str, Any]:
-        """Everything the panel draws."""
+    def state(self, with_catalog: bool = True) -> dict[str, Any]:
+        """Everything the panel draws. Without the catalogue (about 130 kB) for the updates of a subscription that
+        already sent it: install progress and rescans then cost a few kilobytes."""
         statuses = {p["slug"]: self.status(p["slug"]) for p in self.catalog["projects"]}
-        return {
-            "catalog": self.catalog,
+        out = {
+            "catalog_rev": self.catalog_rev,
             "online": self.online,
             "scanned_at": self.scanned_at.isoformat() if self.scanned_at else None,
             "summary": self.home.summary() if self.home else {},
@@ -306,6 +326,9 @@ class StarterManager:
                 CONF_HIDE_HEADER: self.option(CONF_HIDE_HEADER, "never"),
             },
         }
+        if with_catalog:
+            out["catalog"] = self.catalog
+        return out
 
     def top(self, n: int = 5) -> list[dict[str, Any]]:
         """The first recommended projects, for the cards and the sensor's attributes."""
@@ -324,6 +347,12 @@ class StarterManager:
             )
         return out
 
+    def installing(self) -> list[str]:
+        job = self.job
+        if not job or not job.running:
+            return []
+        return [s for s in job.slugs if s not in job.done and s not in job.failed]
+
     # ── Actions ──
     def set_hidden(self, slug: str, hidden: bool) -> None:
         current = self.hidden
@@ -336,7 +365,9 @@ class StarterManager:
         self.changed()
 
     def news_seen(self) -> None:
+        """What's new was shown: everything the site lists now is seen (kept to the items still listed)."""
         self._stored["news_seen"] = dt_util.utcnow().isoformat()
+        self._stored["news_keys"] = sorted({news_key(i) for i in self.news_items})
         self._save()
         self.changed()
 
@@ -357,6 +388,11 @@ class StarterManager:
 
         async def run() -> None:
             await mp.async_install(self.hass, job, kinds, self.changed)
+            # A theme is read by the frontend at its next reload of the themes: done now, no restart needed
+            if any(kinds.get(s) == "theme" for s in job.done) and self.hass.services.has_service(
+                "frontend", "reload_themes"
+            ):
+                await self.hass.services.async_call("frontend", "reload_themes", {}, blocking=True)
             if job.done:
                 self.hass.bus.async_fire(EVENT_INSTALLED, {"projects": job.done, "restart_needed": job.restart_needed})
             await self.async_scan()
@@ -368,16 +404,21 @@ class StarterManager:
         return job
 
     async def _async_notify_news(self) -> None:
+        """Tell the chosen phones about news not told yet, once a week at most (never the same item twice)."""
         targets = [t for t in self.option(CONF_NOTIFY, []) or [] if isinstance(t, str)]
+        if not targets:
+            return
         news = self.news()
-        if not targets or not news["count"]:
+        told = set(self._stored.get("notified_keys") or [])
+        fresh = [k for k in news["keys"] if k not in told]
+        if not fresh:
             return
         last = dt_util.parse_datetime(self._stored.get("notified") or "")
         if last and dt_util.utcnow() - last < NOTIFY_EVERY:
             return
         titles = {p["slug"]: p["title"] for p in self.catalog["projects"]}
-        names = [titles[s] for s in news["projects"][:3] + news["features"][:3] if s in titles]
-        message = ", ".join(names)
+        slugs = list(dict.fromkeys(k.split("@")[0].removeprefix("new:") for k in fresh))
+        message = ", ".join(titles[s] for s in slugs[:6] if s in titles)
         for target in targets:
             service = target.removeprefix("notify.")
             if not self.hass.services.has_service("notify", service):
@@ -391,5 +432,7 @@ class StarterManager:
                 )
             except Exception as err:  # noqa: BLE001 - a phone that can't be reached must not stop the refresh
                 _LOGGER.warning("News notification to %s failed: %s", target, err)
+        listed = {news_key(i) for i in self.news_items}
         self._stored["notified"] = dt_util.utcnow().isoformat()
+        self._stored["notified_keys"] = sorted((told | set(fresh)) & listed)
         self._save()

@@ -100,3 +100,35 @@ test('cards are registered for the card picker', () => {
   const types = ctx.window.customCards.map((c) => c.type);
   assert.deepEqual(types, ['starter-card', 'starter-mini-card']);
 });
+
+test('Install stays busy while the job lists the project, then comes back', () => {
+  const withJob = (installing, n) => {
+    const h = hassOf('en', true);
+    const rec = h.states['sensor.starter_projects_to_install'];
+    h.states = { ...h.states, 'sensor.starter_projects_to_install': { ...rec, last_updated: String(n), attributes: { ...rec.attributes, installing } } };
+    return h;
+  };
+  const card = new C.StarterCard();
+  card.setConfig({});
+  card.hass = withJob([], 1);
+  card._installing = 'ha-light-card';
+  card.hass = withJob(['ha-light-card', 'ha-camera'], 2);
+  assert.match(card.shadowRoot.innerHTML, /data-install="ha-vacuum-card" disabled/);
+  // Long after the 8 seconds of old: still busy while the job holds it
+  card.hass = withJob(['ha-light-card'], 3);
+  assert.equal(card._installing, 'ha-light-card');
+  card.hass = withJob([], 4);
+  assert.equal(card._installing, null);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-install="[^"]+" disabled/);
+  clearTimeout(card._installTimer);
+});
+
+test('a job started elsewhere disables the buttons too', () => {
+  const h = hassOf('en', true);
+  const rec = h.states['sensor.starter_projects_to_install'];
+  h.states = { ...h.states, 'sensor.starter_projects_to_install': { ...rec, last_updated: '9', attributes: { ...rec.attributes, installing: ['ha-camera'] } } };
+  const card = new C.StarterCard();
+  card.setConfig({});
+  card.hass = h;
+  assert.match(card.shadowRoot.innerHTML, /data-install="ha-light-card" disabled/);
+});

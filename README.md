@@ -23,7 +23,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 - **Analysis of the home**: areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
 - **Recommendations with their reasons**: each project shows what made it fit (devices and their count, integrations, rooms), whether it is installed, optional or not for this home; hide one with *Not for me*, it comes back from the *Hidden* filter
 - **By category or by room**, filters (to install, installed, optional, hidden) and a **search across every project** of the catalogue, recommended or not, French words included
-- **One-click installation** of the selection through the Marketplace, with its progress; installing an integration asks for **one restart at the end**, cards work right away
+- **One-click installation** of the selection through the Marketplace, with its progress; installing an integration asks for **one restart at the end**, cards and themes work right away
 - **Updates with new features**: an installed project whose new version brings features shows *Update*
 - **What's new** tab: new projects and the features of recent releases, since your last visit, 7 or 30 days, only those that fit your home if you like; a count on the sidebar entry and an optional weekly notification to the phones of your choice
 - **Starter dashboard**: one view per room, one per theme or both, built from the cards of what you selected; **preview it with each project's screenshots**, untick a card, then create it — your existing dashboards are never touched

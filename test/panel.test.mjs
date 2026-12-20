@@ -105,3 +105,14 @@ test('the restart asks first', () => {
   html = p._job(p._t());
   assert.match(html, /Restart now/);
 });
+
+test('a state without the catalogue keeps the one received first', () => {
+  const p = panel();
+  p._render = () => {};
+  const first = state();
+  p._onState(first);
+  const { catalog: _c, ...update } = state();
+  p._onState({ ...update, job: { slugs: ['ha-light-card'], done: [], failed: {}, current: 'ha-light-card', running: true } });
+  assert.equal(p._data.catalog, first.catalog);
+  assert.ok(p._data.job.running);
+});

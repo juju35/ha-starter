@@ -176,7 +176,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: StarterConfigEntry) -> b
     await manager.async_setup()
     entry.runtime_data = manager
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await _async_register_panel(hass)
     return True
 
@@ -190,8 +190,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: StarterConfigEntry) -> 
     return unloaded
 
 
-async def _async_reload(hass: HomeAssistant, entry: StarterConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
+async def _async_options_updated(_hass: HomeAssistant, entry: StarterConfigEntry) -> None:
+    """Options are read when used: no reload, so an installation under way goes on."""
+    entry.runtime_data.changed()
 
 
 def _loaded_entries(hass: HomeAssistant) -> list[StarterConfigEntry]:
@@ -232,11 +233,17 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     if manager is None:
         return
 
+    sent_rev: list[int | None] = [None]  # catalogue revision this connection has: sent again only when it changes
+
     @callback
     def send() -> None:
         current = _loaded_entries(hass)
-        if current:
-            connection.send_message(websocket_api.event_message(msg["id"], current[0].runtime_data.state()))
+        if not current:
+            return
+        m = current[0].runtime_data
+        state = m.state(with_catalog=sent_rev[0] != m.catalog_rev)
+        sent_rev[0] = m.catalog_rev
+        connection.send_message(websocket_api.event_message(msg["id"], state))
 
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
     connection.send_result(msg["id"])
@@ -354,7 +361,7 @@ def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 )
 @callback
 def ws_update_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Save the options from the panel; the update listener reloads the entry."""
+    """Save the options from the panel; the panel, the cards and the sensors follow without a reload."""
     entries = _loaded_entries(hass)
     if not entries:
         connection.send_error(msg["id"], "not_loaded", "Starter is not set up")

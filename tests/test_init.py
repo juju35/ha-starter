@@ -80,8 +80,9 @@ async def test_fits_and_statuses(hass: HomeAssistant) -> None:
     assert "TP-Link C200" in m.fits["ha-tapo"].reasons
     assert m.status("ha-tapo") == "optional"  # it replaces an integration
     assert m.status("ha-pool-card") == "other"
-    # Tempo too: its sensor is there and the country of Home Assistant is not set
-    assert set(m.recommended()) == {"ha-light-card", "ha-vacuum-card", "ha-room-card", "ha-tempo-card"}
+    # Not Tempo: its sensor is there, but it is for France and the country of Home Assistant is not set
+    assert set(m.recommended()) == {"ha-light-card", "ha-vacuum-card", "ha-room-card"}
+    assert m.fits["ha-tempo-card"].country_mismatch
 
 
 async def test_country(hass: HomeAssistant) -> None:
@@ -247,3 +248,62 @@ async def test_plan_modes(hass: HomeAssistant, mode: str) -> None:
         assert "room" in kinds
     else:
         assert kinds == {"theme"}
+
+
+async def test_saving_options_keeps_an_installation_going(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    m.job = InstallJob(slugs=["ha-light-card"])
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "badge": False})
+    await hass.async_block_till_done()
+    assert entry.runtime_data is m, "no reload"
+    assert m.job.running
+    assert m.installing() == ["ha-light-card"]
+    badge = next(s for s in hass.states.async_all("sensor") if "since" in s.attributes)
+    assert badge.attributes["badge"] is False
+
+
+async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
+    from custom_components.starter.catalog import clean_news
+
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    m.news_seen()
+    assert m.news()["count"] == 0
+    # Later the same day, the site lists a new project dated before the visit (its repository is older)
+    m.news_items = clean_news({"items": [*m.news_items, {"slug": "ha-room-card", "kind": "new", "date": "2026-01-01"}]})
+    m.installed.pop("ha-room-card", None)
+    assert "ha-room-card" in m.news()["projects"]
+    m.news_seen()
+    assert m.news()["projects"] == []
+
+
+async def test_news_notified_once(hass: HomeAssistant) -> None:
+    calls: list[Any] = []
+
+    async def record(call):
+        calls.append(call.data)
+
+    hass.services.async_register("notify", "phone", record)
+    entry = await _setup(hass, notify=["notify.phone"])
+    await hass.async_block_till_done()
+    m = entry.runtime_data
+    assert len(calls) == 1
+    # A week later, nothing new: nothing sent again, even if What's new was never opened
+    m._stored["notified"] = "2020-01-01T00:00:00+00:00"
+    await m._async_notify_news()
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+
+
+async def test_subscription_sends_the_catalogue_once(hass: HomeAssistant, hass_ws_client) -> None:
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "starter/subscribe"})
+    assert (await client.receive_json())["success"]
+    first = (await client.receive_json())["event"]
+    assert first["catalog"]["projects"]
+    entry.runtime_data.changed()
+    second = (await client.receive_json())["event"]
+    assert "catalog" not in second
+    assert second["catalog_rev"] == first["catalog_rev"]

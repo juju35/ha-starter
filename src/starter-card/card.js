@@ -69,10 +69,32 @@ export class StarterCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     var s = starterSensors(hass);
+    this._followJob(s);
     var key = [s.recommended, s.news, hass?.themes?.darkMode, hass?.locale?.language, hass?.user?.is_admin].map((x) => (x?.last_updated) || x);
     if (this._key && key.every((k, i) => k === this._key[i])) return;
     this._key = key;
     this._render();
+  }
+
+  // Projects being installed now: the installation under way (any card or the panel started it), and the one this
+  // card just asked for, until the Marketplace job shows it.
+  _busy(s) {
+    var job = s.recommended?.attributes?.installing || [];
+    return this._installing && !job.includes(this._installing) ? [...job, this._installing] : job;
+  }
+
+  // The button this card pressed stays busy while the job lists its project, and goes once the job is past it.
+  _followJob(s) {
+    if (!this._installing) return;
+    var job = s.recommended?.attributes?.installing || [];
+    if (job.includes(this._installing)) this._jobSeen = true;
+    else if (this._jobSeen) this._clearInstalling();
+  }
+
+  _clearInstalling() {
+    clearTimeout(this._installTimer);
+    this._installing = null;
+    this._jobSeen = false;
   }
 
   connectedCallback() {
@@ -80,7 +102,7 @@ export class StarterCard extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this._installing = null;
+    this._clearInstalling();
   }
 
   _night() {
@@ -105,7 +127,7 @@ export class StarterCard extends HTMLElement {
     var title = starterEsc(c.title || t.title);
     var row = `<span class="hd-ic">${STARTER_ICON}</span><div class="titles"><div class="t1">${title}</div><div class="sub">${starterEsc(line)}</div></div>${pill}${extra || ''}`;
     if (c.illustration === false) return `<div class="plain">${row}</div>`;
-    var busy = Boolean(this._installing);
+    var busy = this._busy(s).length > 0;
     return `<div class="illus">${starterScene(this._night(), busy ? 'busy' : rec ? 'idle' : 'done')}<div class="illus-row">${row}</div></div>`;
   }
 
@@ -129,11 +151,12 @@ export class StarterCard extends HTMLElement {
       <div class="tile"><b>${Number(a.installed) || 0}</b><span>${starterEsc(t.count_installed)}</span></div>
       <div class="tile"><b>${news}</b><span>${starterEsc(t.count_news)}</span></div></div>`;
     var max = Math.max(1, Math.min(10, Number(c.max_items) || STARTER_DEFAULTS.max_items));
+    var job = this._busy(s);
     var rows = (a.projects || []).slice(0, max).map((p) => {
       var why = (p.reasons || []).map((r) => `<span class="chip flat">${starterEsc(r)}</span>`).join('');
-      var busy = this._installing === p.slug;
+      var busy = job.includes(p.slug);
       var btn = admin
-        ? `<button class="btn" data-install="${starterEsc(p.slug)}" ${this._installing ? 'disabled' : ''}>${starterSvg(busy ? 'progressDownload' : 'download', 16)}${starterEsc(busy ? t.installing : t.install)}</button>`
+        ? `<button class="btn" data-install="${starterEsc(p.slug)}" ${job.length ? 'disabled' : ''}>${starterSvg(busy ? 'progressDownload' : 'download', 16)}${starterEsc(busy ? t.installing : t.install)}</button>`
         : '';
       return `<div class="tile row">${starterProjectIcon(p.icon, p.accent, 32)}<div class="grow"><span class="nm">${starterEsc(p.title)}</span><div class="why">${why}</div></div>${btn}</div>`;
     });
@@ -162,7 +185,7 @@ export class StarterCard extends HTMLElement {
 
   _click(ev) {
     var install = ev.target.closest?.('[data-install]');
-    if (install && !this._installing) {
+    if (install && !this._installing && !this._busy(starterSensors(this._hass)).length) {
       this._install(install.dataset.install);
       return;
     }
@@ -174,20 +197,22 @@ export class StarterCard extends HTMLElement {
 
   _install(slug) {
     this._installing = slug;
+    this._jobSeen = false;
     this._error = '';
     this._render();
-    this._hass
-      .callWS({ type: 'starter/install', slugs: [slug] })
-      .catch((err) => starterErrorText(this._hass, err).then((text) => {
+    // A job too quick to be seen in the sensor: the button comes back after a while all the same
+    this._installTimer = setTimeout(() => {
+      if (this._jobSeen) return;
+      this._clearInstalling();
+      this._render();
+    }, 30000);
+    this._hass.callWS({ type: 'starter/install', slugs: [slug] }).catch((err) =>
+      starterErrorText(this._hass, err).then((text) => {
         this._error = text;
-      }))
-      .finally(() => {
-        // The sensors follow once the Marketplace has downloaded it: the button stays busy until then
-        setTimeout(() => {
-          this._installing = null;
-          this._render();
-        }, 8000);
-      });
+        this._clearInstalling();
+        this._render();
+      }),
+    );
   }
 }
 

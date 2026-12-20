@@ -46,3 +46,11 @@ def test_news_items() -> None:
 def test_rule_matching_nothing_is_dropped() -> None:
     assert cat.clean_rule({"min": 2}) is None
     assert cat.clean_rule({"entities": ["Light!"]}) is None
+
+
+def test_news_are_sorted_before_the_cap() -> None:
+    items = [{"slug": f"ha-p{i}", "kind": "new", "date": f"2026-01-{i % 28 + 1:02d}"} for i in range(250)]
+    items.append({"slug": "ha-newest", "kind": "new", "date": "2026-12-20"})
+    out = cat.clean_news({"items": items})
+    assert len(out) == cat.MAX_NEWS
+    assert out[0]["slug"] == "ha-newest"

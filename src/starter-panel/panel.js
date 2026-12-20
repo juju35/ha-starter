@@ -223,7 +223,8 @@ export class StarterPanel extends HTMLElement {
   }
 
   _onState(state) {
-    this._data = state;
+    // The catalogue comes with the first message, then only when it changed: the others keep the one received
+    this._data = state.catalog ? state : { ...state, catalog: this._data?.catalog || { categories: [], projects: [] } };
     if (!this._sel) this._sel = new Set(this._recommendedSlugs());
     // Projects installed meanwhile leave the selection
     for (const slug of [...this._sel]) if (state.installed?.[slug]) this._sel.delete(slug);
@@ -810,7 +811,7 @@ export class StarterPanel extends HTMLElement {
       let url = 'starter-dashboard';
       for (let n = 2; used.has(url); n += 1) url = `starter-dashboard-${n}`;
       const title = used.has('starter-dashboard') ? `${t.dash_title} ${url.split('-').pop()}` : t.dash_title;
-      await this._hass.callWS({
+      const created = await this._hass.callWS({
         type: 'lovelace/dashboards/create',
         url_path: url,
         title,
@@ -832,7 +833,13 @@ export class StarterPanel extends HTMLElement {
             }),
         }))
         .filter((v) => v.cards.length);
-      await this._hass.callWS({ type: 'lovelace/config/save', url_path: url, config: { title, views } });
+      try {
+        await this._hass.callWS({ type: 'lovelace/config/save', url_path: url, config: { title, views } });
+      } catch (err) {
+        // No empty dashboard left behind: the one just created goes again
+        if (created?.id) await this._hass.callWS({ type: 'lovelace/dashboards/delete', dashboard_id: created.id }).catch(() => {});
+        throw err;
+      }
       this._created = { url_path: url, title };
     } catch (err) {
       this._error = await window.Starter.errorText(this._hass, err);
