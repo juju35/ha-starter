@@ -145,7 +145,7 @@ test('bulk selection: a group box with three states, select all and unselect all
   p._sel = new Set(['ha-light-card']);
   const html = p._recommend(t);
   assert.match(html, /data-many="ha-light-card"[^>]*aria-checked="true"/, 'a full group unticks');
-  assert.match(html, /data-many="ha-light-card,ha-vacuum-card,ha-camera,ha-tapo" data-on="1"/, 'select all ticks what is shown and can be ticked');
+  assert.match(html, /<button class="lnk" data-many="ha-light-card,ha-vacuum-card,ha-camera,ha-tapo" data-on="1">Select all</, 'select all ticks what is shown and can be ticked');
   assert.match(html, /data-many="ha-camera,ha-tapo"[^>]*aria-checked="false"/, 'an empty group ticks');
   assert.doesNotMatch(html, /data-many="[^"]*ha-room-card/, 'an installed project is never bulk-ticked');
   click(p, { many: 'ha-vacuum-card,ha-camera', on: '1' });
@@ -156,9 +156,13 @@ test('bulk selection: a group box with three states, select all and unselect all
   assert.match(p._recommend(t), /data-many="ha-camera,ha-tapo"[^>]*aria-checked="mixed"/, 'a group partly ticked');
   click(p, { clear: '' });
   assert.equal(p._sel.size, 0);
+  p._sel = new Set(['ha-light-card', 'ha-vacuum-card', 'ha-camera', 'ha-tapo']);
+  assert.match(p._recommend(t), /<button class="lnk" data-clear>Unselect all</, 'once all is ticked, the link unticks');
+  assert.doesNotMatch(p._recommend(t), />Select all</);
+  p._sel = new Set();
   const news = p._newsTab(t);
   assert.match(news, /aria-label="Select all of New projects"/);
-  assert.match(news, /Unselect all/);
+  assert.match(news, /data-many="ha-vacuum-card" data-on="1">Select all</);
 });
 
 test('bulk selection: select all leaves out what does not fit, a group box keeps it', () => {
@@ -167,7 +171,7 @@ test('bulk selection: select all leaves out what does not fit, a group box keeps
   p._sel = new Set();
   p._scope = 'all';
   const html = p._recommend(t);
-  const all = html.match(/data-many="([^"]*)" data-on="1" >/)[1].split(',');
+  const all = html.match(/class="lnk" data-many="([^"]*)" data-on="1">/)[1].split(',');
   assert.ok(!all.includes('ha-pool-card'), 'a project that does not fit is not in select all');
   assert.match(html, /data-many="[^"]*ha-pool-card[^"]*"[^>]*role="checkbox"/, 'its group box can still tick it');
 });
@@ -196,9 +200,12 @@ test('bulk selection by room: a project in two rooms is ticked in both', () => {
 
 test('dashboard: keep all and leave all out of a view', () => {
   const p = panel();
+  assert.match(p._dashboard(p._t()), /data-drop-all>Leave all out</, 'every card kept: the link leaves them out');
   click(p, { dropAll: '' });
   assert.deepEqual([...p._drop].sort(), ['0:0', '0:1']);
-  assert.match(p._dashboard(p._t()), /0 of 2 cards kept/);
+  const html = p._dashboard(p._t());
+  assert.match(html, /0 of 2 cards kept/);
+  assert.match(html, /data-keep-all>Keep all</);
   click(p, { keepAll: '' });
   assert.equal(p._drop.size, 0);
 });
