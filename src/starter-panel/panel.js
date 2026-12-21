@@ -38,10 +38,13 @@ const STARTER_PANEL_CSS = `
   .banner .logo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sa);
                   background:color-mix(in srgb, var(--card-background-color, #fff) 70%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--sa) 25%, transparent); }
   .banner .logo svg { width:24px; height:24px; }
-  .banner .names { flex:1; min-width:0; }
-  .banner .name { font-size:20px; font-weight:500; line-height:1.2; }
-  .banner .sub { font-size:13px; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .banner .status { flex:none; }
+  .banner .names { flex:1 1 auto; min-width:min-content; }
+  .banner .name { font-size:20px; font-weight:500; line-height:1.2; white-space:nowrap; }
+  /* The subtitle never widens the title column: it takes the room left and ends with an ellipsis */
+  .banner .sub { width:0; min-width:100%; font-size:13px; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* The status pill gives way first on a narrow screen, so the title stays readable */
+  .banner .status { flex:0 1 auto; min-width:0; overflow:hidden; }
+  .banner .status span { overflow:hidden; text-overflow:ellipsis; }
   .banner .hbtns { display:flex; gap:8px; }
   .tabbar { position:sticky; top:0; z-index:4; display:flex; gap:24px; padding:0 24px; overflow-x:auto; scrollbar-width:none;
             background:var(--card-background-color, #fff); border-bottom:1px solid var(--divider-color, #e1e4e8); }
@@ -409,8 +412,8 @@ export class StarterPanel extends HTMLElement {
     const pill = !d
       ? ''
       : d.online?.ok === false && !this._projects().length
-        ? `<span class="pill status" style="--s:var(--error-color, #c53030)" role="status"><i></i>${S.esc(t.pill_offline)}</span>`
-        : `<span class="pill status" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i>${S.esc(S.format(t.pill_scanned, { when: ago || '…' }))}</span>`;
+        ? `<span class="pill status" style="--s:var(--error-color, #c53030)" role="status"><i></i><span>${S.esc(t.pill_offline)}</span></span>`
+        : `<span class="pill status" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i><span>${S.esc(S.format(t.pill_scanned, { when: ago || '…' }))}</span></span>`;
     const night = Boolean(this._hass?.themes?.darkMode);
     return `${S.scene(night, job?.running ? 'busy' : rec ? 'idle' : 'done')}
       <div class="row"><ha-menu-button></ha-menu-button><span class="logo" aria-hidden="true">${S.icon}</span>
