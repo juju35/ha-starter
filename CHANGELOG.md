@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 - 2026-12-21
+
+### Fixes
+- On a narrow screen, the status pill of the panel's top bar no longer covers the title: the pill and the subtitle shorten with an ellipsis, the title stays whole
+
 ## 1.3.2 - 2026-12-21
 
 ### Fixes
