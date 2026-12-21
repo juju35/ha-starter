@@ -1,3 +1,1 @@
 pytest-homeassistant-custom-component
-# habluetooth 10.0.1 drops util.recover_adapter, which the test plugin patches
-habluetooth<10.0.1
