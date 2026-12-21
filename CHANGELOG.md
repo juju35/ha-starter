@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2026-12-21
+
+### Fixes
+- The panel's top bar shows Home Assistant's menu button on a narrow screen (or with the sidebar hidden), as the other panels do, so the sidebar can be opened from Starter
+
 ## 1.3.1 - 2026-12-20
 
 ### Fixes

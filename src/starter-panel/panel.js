@@ -34,6 +34,7 @@ const STARTER_PANEL_CSS = `
   /* Wide panels: the drawing at its own size, between the title and the status and refresh buttons. */
   @media (min-width: 900px) { .banner .scene.art { left:auto; right:290px; width:460px; -webkit-mask-image:none; mask-image:none; } }
   .banner .row { position:relative; height:84px; padding:0 24px; display:flex; align-items:center; gap:12px; }
+  .banner .row ha-menu-button { flex:none; color:inherit; margin-inline:-12px -4px; }
   .banner .logo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sa);
                   background:color-mix(in srgb, var(--card-background-color, #fff) 70%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--sa) 25%, transparent); }
   .banner .logo svg { width:24px; height:24px; }
@@ -181,6 +182,15 @@ export class StarterPanel extends HTMLElement {
     }
     if (first || !this._unsub) this._subscribe();
     if (this._lang !== window.Starter.lang(hass)) this._render();
+    else this._menu();
+  }
+
+  /** Home Assistant's menu button (shown on a narrow screen or with the sidebar hidden) needs hass and narrow. */
+  _menu() {
+    const menu = this._root?.querySelector('.banner ha-menu-button');
+    if (!menu) return;
+    menu.hass = this._hass;
+    menu.narrow = this._narrow;
   }
 
   connectedCallback() {
@@ -344,6 +354,7 @@ export class StarterPanel extends HTMLElement {
     const hide = this._data?.options?.hide_header === 'everyone';
     this._parts.banner.hidden = hide;
     this._parts.banner.innerHTML = hide ? '' : this._banner(t);
+    this._menu();
     this._parts.tabbar.innerHTML = this._tabbar(t);
     this._parts.main.innerHTML = this._data ? this._content(t) : this._loading_(t);
     this._parts.float.innerHTML = this._floatbar(t);
@@ -402,7 +413,7 @@ export class StarterPanel extends HTMLElement {
         : `<span class="pill status" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i>${S.esc(S.format(t.pill_scanned, { when: ago || '…' }))}</span>`;
     const night = Boolean(this._hass?.themes?.darkMode);
     return `${S.scene(night, job?.running ? 'busy' : rec ? 'idle' : 'done')}
-      <div class="row"><span class="logo" aria-hidden="true">${S.icon}</span>
+      <div class="row"><ha-menu-button></ha-menu-button><span class="logo" aria-hidden="true">${S.icon}</span>
         <div class="names"><div class="name">${S.esc(t.title)}</div><div class="sub">${S.esc(sub)}</div></div>
         ${pill}
         <div class="hbtns"><button class="rb" data-act="scan" aria-label="${S.esc(t.scan_again)}" title="${S.esc(t.scan_again)}">${S.svg('refresh')}</button></div>
