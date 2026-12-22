@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.starter.config_flow import clean_options
 from custom_components.starter.const import DOMAIN, PANEL_URL_PATH
 from custom_components.starter.diagnostics import async_get_config_entry_diagnostics
 from custom_components.starter.marketplace import InstallJob, async_install
@@ -322,3 +323,9 @@ async def test_subscription_sends_the_catalogue_once(hass: HomeAssistant, hass_w
     second = (await client.receive_json())["event"]
     assert "catalog" not in second
     assert second["catalog_rev"] == first["catalog_rev"]
+
+
+def test_phone_header_option() -> None:
+    assert clean_options({})["phone_header"] == "normal"
+    assert clean_options({"phone_header": "tall"})["phone_header"] == "tall"
+    assert clean_options({"phone_header": "huge"})["phone_header"] == "normal"

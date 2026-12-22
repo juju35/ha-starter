@@ -18,7 +18,8 @@
           "badge": "Zähler am Eintrag der Seitenleiste",
           "news_fit_only": "Neuigkeiten: nur Projekte, die zu meinem Zuhause passen",
           "notify": "Über Neuigkeiten benachrichtigte Telefone (höchstens wöchentlich)",
-          "hide_header": "Obere Leiste ausblenden"
+          "hide_header": "Obere Leiste ausblenden",
+          "phone_header": "Kopfzeile auf dem Smartphone"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nie",
         "everyone": "Für alle"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hoch"
       }
     }
   },

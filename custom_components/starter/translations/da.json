@@ -18,7 +18,8 @@
           "badge": "Tæller på punktet i sidebjælken",
           "news_fit_only": "Nyheder: kun projekter, der passer til mit hjem",
           "notify": "Telefoner, der får besked om nyheder (højst ugentligt)",
-          "hide_header": "Skjul den øverste bjælke"
+          "hide_header": "Skjul den øverste bjælke",
+          "phone_header": "Sidehoved på telefon"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Aldrig",
         "everyone": "For alle"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Høj"
       }
     }
   },

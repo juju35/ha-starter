@@ -36,6 +36,7 @@ from .const import (
     CONF_HIDE_HEADER,
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
+    CONF_PHONE_HEADER,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
     DOMAIN,
@@ -324,6 +325,7 @@ class StarterManager:
                 CONF_NEWS_FIT_ONLY: self.option(CONF_NEWS_FIT_ONLY, DEFAULT_NEWS_FIT_ONLY),
                 CONF_NOTIFY: self.option(CONF_NOTIFY, []),
                 CONF_HIDE_HEADER: self.option(CONF_HIDE_HEADER, "never"),
+                CONF_PHONE_HEADER: self.option(CONF_PHONE_HEADER, "normal"),
             },
         }
         if with_catalog:

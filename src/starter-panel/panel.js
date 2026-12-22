@@ -4,6 +4,7 @@
 // form being filled in and a focused field are never redrawn under the user.
 import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
 import { starterPanelFold } from "./fold.js";
+import { STARTER_PHONE_CSS, starterPanelPhoneWatch } from "./phone.js";
 
 // Contrast (ha-* charter « Scène vivante »): cards that stand out from the page, rows from the cards, in a light theme
 // (deeper soft shadow) as in a dark one (cards raised with a thin edge).
@@ -325,7 +326,7 @@ export class StarterPanel extends HTMLElement {
     );
     const S = window.Starter;
     // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
-    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}</style>
+    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}${STARTER_PHONE_CSS}</style>
       <div class="page" style="--sa:${S.accent}"><header class="banner"></header><nav class="tabbar" role="tablist"></nav><main></main><div class="float"></div></div>`;
     this._parts = {
       banner: this._root.querySelector('.banner'),
@@ -356,6 +357,8 @@ export class StarterPanel extends HTMLElement {
     const t = this._t();
     const hide = this._data?.options?.hide_header === 'everyone';
     this._parts.banner.hidden = hide;
+    this._phone?.();
+    this.toggleAttribute?.('ph-night', Boolean(this._hass.themes?.darkMode));
     this._parts.banner.innerHTML = hide ? '' : this._banner(t);
     this._menu();
     this._parts.tabbar.innerHTML = this._tabbar(t);
@@ -967,7 +970,8 @@ export class StarterPanel extends HTMLElement {
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:page-layout-header', S.accent, 32)}${S.esc(t.set_display)}</h2>
           <label class="sw"><span>${S.esc(t.opt_hide_header)}</span><select name="hide_header">
             <option value="never" ${o.hide_header === 'never' ? 'selected' : ''}>${S.esc(t.hide_never)}</option>
-            <option value="everyone" ${o.hide_header === 'everyone' ? 'selected' : ''}>${S.esc(t.hide_everyone)}</option></select></label></section>
+            <option value="everyone" ${o.hide_header === 'everyone' ? 'selected' : ''}>${S.esc(t.hide_everyone)}</option></select></label>
+          <label class="sw"><span>${S.esc(t.phone_header)}</span><select name="phone_header">${['normal', 'tall'].map((v) => `<option value="${v}" ${(o.phone_header || 'normal') === v ? 'selected' : ''}>${S.esc(t[`phone_${v}`])}</option>`).join('')}</select></label></section>
         <div class="bar"><span class="grow"></span><button class="btn acc" type="button" data-act="save" ${this._dirty ? '' : 'disabled'}>${S.svg('check')}${S.esc(t.save)}</button></div>
       </div><div class="col-side">
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:book-open-variant', S.accent, 32)}${S.esc(t.catalog_title)}</h2>
@@ -987,6 +991,7 @@ export class StarterPanel extends HTMLElement {
       news_fit_only: form.querySelector('[name=news_fit_only]').checked,
       notify: [...form.querySelectorAll('[name=notify]:checked')].map((i) => i.value),
       hide_header: form.querySelector('[name=hide_header]').value,
+      phone_header: form.querySelector('[name=phone_header]').value,
     };
     this._hass
       .callWS({ type: 'starter/settings/update', options })
@@ -1144,4 +1149,5 @@ export class StarterPanel extends HTMLElement {
   }
 }
 
+starterPanelPhoneWatch(StarterPanel, (panel) => panel._data?.options?.phone_header);
 if (!customElements.get('starter-panel')) customElements.define('starter-panel', StarterPanel);

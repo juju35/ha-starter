@@ -38,6 +38,9 @@ CONF_HIDE_HEADER: Final = "hide_header"
 DEFAULT_BADGE: Final = True
 DEFAULT_NEWS_FIT_ONLY: Final = True
 HIDE_HEADER_CHOICES: Final = ("never", "everyone")
+# The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title).
+CONF_PHONE_HEADER: Final = "phone_header"
+PHONE_HEADERS: Final = ("normal", "tall")
 
 # Events and dispatcher signal.
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update"

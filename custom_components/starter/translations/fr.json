@@ -18,7 +18,8 @@
           "badge": "Compteur sur l'entrée de la barre latérale",
           "news_fit_only": "Nouveautés : seulement les projets qui conviennent à ma maison",
           "notify": "Téléphones prévenus des nouveautés (une fois par semaine au plus)",
-          "hide_header": "Masquer la barre du haut"
+          "hide_header": "Masquer la barre du haut",
+          "phone_header": "En-tête sur téléphone"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Jamais",
         "everyone": "Pour tout le monde"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Haut"
       }
     }
   },

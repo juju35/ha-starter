@@ -18,7 +18,8 @@
           "badge": "Számláló az oldalsáv elemén",
           "news_fit_only": "Újdonságok: csak az otthonomhoz illő projektek",
           "notify": "Az újdonságokról értesített telefonok (legfeljebb hetente)",
-          "hide_header": "Felső sáv elrejtése"
+          "hide_header": "Felső sáv elrejtése",
+          "phone_header": "Fejléc telefonon"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Soha",
         "everyone": "Mindenkinek"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normál",
+        "tall": "Magas"
       }
     }
   },

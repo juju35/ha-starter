@@ -18,7 +18,8 @@
           "badge": "Počítadlo u položky postranního panelu",
           "news_fit_only": "Novinky: jen projekty vhodné pro můj domov",
           "notify": "Telefony upozorňované na novinky (nejvýše jednou týdně)",
-          "hide_header": "Skrýt horní lištu"
+          "hide_header": "Skrýt horní lištu",
+          "phone_header": "Záhlaví v telefonu"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nikdy",
         "everyone": "Pro všechny"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normální",
+        "tall": "Vysoké"
       }
     }
   },

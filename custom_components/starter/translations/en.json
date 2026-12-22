@@ -18,7 +18,8 @@
           "badge": "Count on the sidebar item",
           "news_fit_only": "News: only projects that fit my home",
           "notify": "Phones told about the news (weekly at most)",
-          "hide_header": "Hide the top bar"
+          "hide_header": "Hide the top bar",
+          "phone_header": "Header on phones"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Never",
         "everyone": "For everyone"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Tall"
       }
     }
   },

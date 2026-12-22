@@ -18,7 +18,8 @@
           "badge": "Števec na elementu stranske vrstice",
           "news_fit_only": "Novosti: samo projekti, ki ustrezajo mojemu domu",
           "notify": "Telefoni, obveščeni o novostih (največ tedensko)",
-          "hide_header": "Skrij zgornjo vrstico"
+          "hide_header": "Skrij zgornjo vrstico",
+          "phone_header": "Glava na telefonu"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nikoli",
         "everyone": "Za vse"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Običajna",
+        "tall": "Visoka"
       }
     }
   },

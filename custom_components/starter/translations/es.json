@@ -18,7 +18,8 @@
           "badge": "Contador en el elemento de la barra lateral",
           "news_fit_only": "Novedades: solo proyectos que encajan con mi hogar",
           "notify": "Teléfonos avisados de las novedades (como mucho cada semana)",
-          "hide_header": "Ocultar la barra superior"
+          "hide_header": "Ocultar la barra superior",
+          "phone_header": "Encabezado en el móvil"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nunca",
         "everyone": "Para todos"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Alto"
       }
     }
   },
