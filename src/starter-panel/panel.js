@@ -31,22 +31,28 @@ const STARTER_PANEL_CSS = `
   .page { background:transparent; min-height:100vh; }
   .banner { position:relative; height:90px; overflow:hidden; }
   .banner .scene { position:absolute; inset:0; width:100%; height:100%; }
-  .banner .scene.art { -webkit-mask-image:linear-gradient(90deg, transparent 15%, #000 60%); mask-image:linear-gradient(90deg, transparent 15%, #000 60%); }
-  /* Wide panels: the drawing at its own size, between the title and the status and refresh buttons. */
-  @media (min-width: 900px) { .banner .scene.art { left:auto; right:290px; width:460px; -webkit-mask-image:none; mask-image:none; } }
   .banner .row { position:relative; height:84px; padding:0 24px; display:flex; align-items:center; gap:12px; }
   .banner .row ha-menu-button { flex:none; color:inherit; margin-inline:-12px -4px; }
   .banner .logo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none; color:var(--sa);
                   background:color-mix(in srgb, var(--card-background-color, #fff) 70%, transparent); box-shadow:0 0 0 1px color-mix(in srgb, var(--sa) 25%, transparent); }
   .banner .logo svg { width:24px; height:24px; }
-  .banner .names { flex:1 1 auto; min-width:min-content; }
+  .banner .names { flex:1 1 auto; min-width:min-content; max-width:360px; }
   .banner .name { font-size:20px; font-weight:500; line-height:1.2; white-space:nowrap; }
   /* The subtitle never widens the title column: it takes the room left and ends with an ellipsis */
   .banner .sub { width:0; min-width:100%; font-size:13px; color:var(--secondary-text-color); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* The status pill gives way first on a narrow screen, so the title stays readable */
-  .banner .status { flex:0 1 auto; min-width:0; overflow:hidden; }
+  .banner .status { flex:0 1 auto; min-width:0; overflow:hidden; margin-inline-start:auto; }
   .banner .status span { overflow:hidden; text-overflow:ellipsis; }
   .banner .hbtns { display:flex; gap:8px; }
+  .banner .names + .hbtns { margin-inline-start:auto; }
+  .banner .rb { background:color-mix(in srgb, var(--card-background-color, #fff) 88%, transparent); }
+  .banner .pill { background:color-mix(in srgb, var(--card-background-color, #fff) 88%, transparent); }
+  @media (max-width: 600px) { .banner .names { max-width:112px; } }
+  /* On a narrow panel the status is a dot, as in the folded bar, so the scene shows; its text stays for screen readers */
+  @media (max-width: 900px) {
+    .banner .status { flex:none; width:26px; height:26px; padding:0; justify-content:center; box-sizing:border-box; }
+    .banner .status span { position:absolute; width:1px; height:1px; clip-path:inset(50%); white-space:nowrap; }
+  }
   .tabbar { position:sticky; top:0; z-index:4; display:flex; gap:24px; padding:0 24px; overflow-x:auto; scrollbar-width:none;
             background:var(--card-background-color, #fff); border-bottom:1px solid var(--divider-color, #e1e4e8); }
   .tabbar::-webkit-scrollbar { display:none; }
@@ -331,7 +337,7 @@ export class StarterPanel extends HTMLElement {
     );
     const S = window.Starter;
     // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
-    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}${STARTER_PHONE_CSS}</style>
+    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}${STARTER_SCENE_CSS}${STARTER_PHONE_CSS}</style>
       <div class="page" style="--sa:${S.accent}"><header class="banner"></header><nav class="tabbar" role="tablist"></nav><main></main><div class="float"></div></div>`;
     this._parts = {
       banner: this._root.querySelector('.banner'),
@@ -437,27 +443,80 @@ export class StarterPanel extends HTMLElement {
       : `<div class="box empty">${S.esc(t.loading)}</div>`;
   }
 
-  _banner(t) {
+  // What the top bar says and shows for the open tab: its line, its status when it has one of its own, its scene's state
+  _head(t) {
     const S = window.Starter;
     const d = this._data;
     const job = d?.job;
-    const rec = this._recommendedSlugs().length;
-    let sub = t.panel_sub_loading;
-    if (d) sub = rec ? this._plural('panel_sub_recommended', rec) : t.card_all_set;
-    if (job?.running) sub = S.format(t.installing_n, { done: job.done.length + Object.keys(job.failed).length, total: job.slugs.length });
+    if (!d) return { sub: t.panel_sub_loading, scene: { active: true } };
+    const sum = d.summary || {};
+    switch (this._tab) {
+      case 'analysis':
+        if (this._scanning) return { sub: t.panel_sub_loading, pill: [t.pill_scanning, S.accent], scene: { active: true } };
+        return { sub: ['areas', 'devices', 'integrations'].map((k) => this._plural(k, Number(sum[k]) || 0)).join(' · '), scene: {} };
+      case 'news': {
+        const news = this._news || d.news || {};
+        const projects = (news.projects || []).length;
+        const features = (this._news ? news.releases || [] : news.features || []).length;
+        const parts = [projects && this._plural('n_new_projects', projects), features && this._plural('n_new_features', features)].filter(Boolean);
+        return { sub: parts.join(' · ') || t.no_news, scene: { active: !parts.length, count: projects + features } };
+      }
+      case 'dashboard': {
+        const views = this._plan?.views || [];
+        const kept = views.reduce((n, v, i) => n + v.cards.filter((_c, j) => !this._drop.has(`${i}:${j}`)).length, 0);
+        const sub = this._plan ? `${this._plural('n_views', views.length)} · ${this._plural('n_cards', kept)}` : t.loading;
+        return { sub, scene: { active: Boolean(this._created) } };
+      }
+      case 'settings':
+        return {
+          sub: `${this._plural('projects', this._projects().length)} · ${t.version} ${S.version}`,
+          pill: this._dirty ? [t.pill_unsaved, 'var(--warning-color, #b7791f)'] : null,
+          scene: { active: Boolean(this._dirty) },
+        };
+      default: {
+        const rec = this._recommendedSlugs().length;
+        if (job?.running) {
+          const done = job.done.length + Object.keys(job.failed).length;
+          return { sub: S.format(t.installing_n, { done, total: job.slugs.length }), scene: { active: true, ticks: Math.floor(job.slugs.length > 5 ? (5 * done) / job.slugs.length : done) } };
+        }
+        return { sub: rec ? this._plural('panel_sub_recommended', rec) : t.card_all_set, scene: rec ? {} : { done: true, ticks: 5 } };
+      }
+    }
+  }
+
+  _banner(t) {
+    const S = window.Starter;
+    const d = this._data;
+    const head = this._head(t);
     const ago = d?.scanned_at ? S.ago(this._hass, d.scanned_at) : '';
-    const pill = !d
-      ? ''
-      : d.online?.ok === false && !this._projects().length
-        ? `<span class="pill status" style="--s:var(--error-color, #c53030)" role="status"><i></i><span>${S.esc(t.pill_offline)}</span></span>`
-        : `<span class="pill status" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i><span>${S.esc(S.format(t.pill_scanned, { when: ago || '…' }))}</span></span>`;
-    const night = Boolean(this._hass?.themes?.darkMode);
-    return `${S.scene(night, job?.running ? 'busy' : rec ? 'idle' : 'done')}
+    let [text, color] = head.pill || [S.format(t.pill_scanned, { when: ago || '…' }), 'var(--success-color, #2f8a4c)'];
+    if (d?.online?.ok === false && !this._projects().length) [text, color] = [t.pill_offline, 'var(--error-color, #c53030)'];
+    const pill = d ? `<span class="pill status" style="--s:${color}" role="status" title="${S.esc(text)}"><i></i><span>${S.esc(text)}</span></span>` : '';
+    return `${starterTabScene(this._tab, Boolean(this._hass?.themes?.darkMode), head.scene, S.paths)}
       <div class="row"><ha-menu-button></ha-menu-button><span class="logo" aria-hidden="true">${S.icon}</span>
-        <div class="names"><div class="name">${S.esc(t.title)}</div><div class="sub">${S.esc(sub)}</div></div>
+        <div class="names"><div class="name">${S.esc(t.title)}</div><div class="sub" title="${S.esc(head.sub)}">${S.esc(head.sub)}</div></div>
         ${pill}
         <div class="hbtns"><button class="rb" data-act="scan" aria-label="${S.esc(t.scan_again)}" title="${S.esc(t.scan_again)}">${S.svg('refresh')}</button></div>
       </div>`;
+  }
+
+  // The top bar alone, when only its state changed (a scan, a setting not saved yet)
+  _drawBanner() {
+    if (!this._parts || !this._data || this._data.options?.hide_header === 'everyone') return;
+    this._paint(this._parts.banner, this._banner(this._t()));
+    this._menu();
+    this._fold?.sync();
+  }
+
+  // A scan takes a moment: the header shows it for one sweep of the magnifier at least
+  _scan() {
+    this._scanning = true;
+    this._drawBanner();
+    const sweep = new Promise((done) => setTimeout(done, 2000));
+    return Promise.all([this._ws({ type: 'starter/scan' }), sweep]).then(() => {
+      this._scanning = false;
+      this._drawBanner();
+    });
   }
 
   _tabbar(t) {
@@ -1061,7 +1120,7 @@ export class StarterPanel extends HTMLElement {
     const d = el.dataset;
     if (d.tab) return this._go(d.tab);
     if (d.tabGo) return this._go(d.tabGo);
-    if (d.act === 'scan') return this._ws({ type: 'starter/scan' });
+    if (d.act === 'scan') return this._scan();
     if (d.act === 'refresh') return this._ws({ type: 'starter/catalog/refresh' });
     if (d.act === 'install') return this._install(this._selected());
     if (d.act === 'restart') return this._restart();
@@ -1158,6 +1217,7 @@ export class StarterPanel extends HTMLElement {
       this._dirty = true;
       const save = this._root.querySelector('[data-act="save"]');
       if (save) save.disabled = false;
+      this._drawBanner();
     }
   }
 

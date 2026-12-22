@@ -722,13 +722,22 @@ def capture(page, shot, out, animations="disabled"):
     return clip
 
 
-def animate(context, shot, *, fps=20, seconds=2.4):
-    """Record the rocket of the illustrated header while an installation runs, as a looping GIF (needs ffmpeg).
+# What sets off the animation of a header: the card installs a project; the panel's tabs, by the state each one follows.
+CARD_INSTALLING = '(el) => { el._installing = "ha-light-card"; el._render(); }'
+PANEL_HEADERS = {
+    "header-analysis": "(el) => { el._scanning = true; el._drawBanner(); }",
+    "header-recommend": "(el) => {}",
+    "header-news": "(el) => {}",
+    "header-dashboard": "(el) => {}",
+    "header-settings": "(el) => { el._dirty = true; el._drawBanner(); }",
+}
+
+
+def animate(context, shot, *, start=CARD_INSTALLING, fps=20, seconds=2.4):
+    """Record the scene of an illustrated header, set off by `start`, as a looping GIF (needs ffmpeg).
     Every animation is paused and stepped frame by frame, so the GIF is identical whatever the machine's speed."""
     page = mount(context, shot)
-    page.evaluate(
-        """() => { const el = document.getElementById("root").firstElementChild; el._installing = "ha-light-card"; el._render(); }"""
-    )
+    page.evaluate(f'() => ({start})(document.getElementById("root").firstElementChild)')
     page.wait_for_timeout(200)
     frames = round(fps * seconds)
     with tempfile.TemporaryDirectory() as frame_dir:
@@ -786,6 +795,11 @@ def main():
                 context,
                 {"file": f"card-installing{suffix}", "theme": theme, "element": "starter-card", "crop": ".illus"},
             )
+            # The scene of each tab of the panel
+            for name, start in PANEL_HEADERS.items():
+                tab = name.removeprefix("header-")
+                shot = {"file": f"{name}{suffix}", "theme": theme, "panel": tab, "width": 1280, "crop": ".banner"}
+                animate(context, {**shot, "job": tab == "recommend"}, start=start, fps=10, seconds=4)
         browser.close()
 
 

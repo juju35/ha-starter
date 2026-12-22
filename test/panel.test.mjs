@@ -273,3 +273,50 @@ test('screenshots: one that failed is left out until a new catalogue', () => {
   p._onState(state());
   assert.match(p._recommend(t), /class="thumb"/);
 });
+
+// What a tab's header says and shows
+const head = (p, tab) => {
+  p._tab = tab;
+  return p._head(p._t());
+};
+
+test('headers: each tab has its own line and its own scene, by day and by night', () => {
+  const p = panel();
+  p._data.job = null;
+  assert.equal(head(p, 'analysis').sub, '2 areas · 5 devices · 4 integrations');
+  assert.equal(head(p, 'recommend').sub, '3 projects recommended for your home');
+  assert.equal(head(p, 'news').sub, '1 new project · 1 new feature');
+  assert.equal(head(p, 'dashboard').sub, '1 view · 2 cards');
+  assert.match(head(p, 'settings').sub, /^6 projects · Version \d+\.\d+\.\d+$/);
+  const drawn = new Set();
+  for (const dark of [false, true]) {
+    p._hass.themes.darkMode = dark;
+    for (const tab of ['analysis', 'recommend', 'news', 'dashboard', 'settings']) {
+      p._tab = tab;
+      const html = p._banner(p._t());
+      assert.doesNotMatch(html, /undefined|NaN/, tab);
+      assert.equal(html, p._banner(p._t()), 'same state, same drawing: the panel does not draw it again');
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(ids).size, ids.length, 'no id twice');
+      drawn.add(html);
+    }
+  }
+  assert.equal(drawn.size, 10);
+});
+
+test('headers: the scenes follow the state of their tab', () => {
+  const p = panel();
+  assert.deepEqual({ ...head(p, 'recommend').scene }, { active: true, ticks: 1 }, 'installing: 1 of 2 done');
+  p._data.job = null;
+  p._data.status = {};
+  assert.equal(head(p, 'recommend').scene.done, true);
+  p._scanning = true;
+  assert.equal(head(p, 'analysis').pill[0], 'Scanning…');
+  p._news = { projects: [], releases: [] };
+  assert.equal(head(p, 'news').sub, 'Nothing new');
+  assert.equal(head(p, 'news').scene.active, true);
+  p._created = { url_path: 'starter-home', title: 'Starter' };
+  assert.equal(head(p, 'dashboard').scene.active, true);
+  p._dirty = true;
+  assert.equal(head(p, 'settings').pill[0], 'Not saved');
+});

@@ -266,6 +266,7 @@ window.Starter = {
   date: starterDate,
   errorText: starterErrorText,
   svg: starterSvg,
+  paths: STARTER_PATHS,
   projectIcon: starterProjectIcon,
   kind: starterKind,
   marketplaceUrl: starterMarketplaceUrl,
