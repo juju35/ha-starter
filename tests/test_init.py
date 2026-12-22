@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any, ClassVar
 from unittest.mock import MagicMock, patch
 
@@ -14,6 +15,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.starter.config_flow import clean_options
@@ -292,6 +294,21 @@ async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
     assert "ha-room-card" in m.news()["projects"]
     m.news_seen()
     assert m.news()["projects"] == []
+
+
+async def test_news_back_in_the_list_are_not_news(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    m.news_seen()
+    # As 1.5.0 left it: a list cut before the older new projects
+    pool = next(i for i in m.news_items if i["slug"] == "ha-pool-card")
+    full, m.news_items = m.news_items, [pool]
+    m._stored["news_keys"] = ["new:ha-pool-card"]
+    m._stored.pop("news_uncut")
+    cut, m.news_items = m.news_items, full
+    m._see_uncut(cut)
+    assert "ha-vacuum-card" not in m.news()["projects"]
+    assert "ha-vacuum-card" in m.news(dt_util.utcnow() - timedelta(days=7))["projects"]
 
 
 async def test_news_notified_once(hass: HomeAssistant) -> None:

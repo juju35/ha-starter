@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 - 2026-12-22
+
+### Fixes
+- What's new lists every new project of the period again: the list stopped at the 200 latest items, so a few busy days of releases hid the projects added before them, and older releases of the projects you have. They show under 7 and 30 days, without counting as unseen.
+
 ## 1.5.0 - 2026-12-22
 
 ### Features

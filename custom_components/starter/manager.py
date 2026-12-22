@@ -197,7 +197,9 @@ class StarterManager:
             self.catalog = fetched
             self.catalog_rev += 1
         try:
+            cut = self.news_items
             self.news_items = await cat.async_fetch_news(self.hass)
+            self._see_uncut(cut)
             self._stored["news"] = self.news_items
         except cat.CatalogError as err:
             # The catalogue is in: the news of the last read stay until the next one
@@ -209,6 +211,17 @@ class StarterManager:
         if added:
             self.hass.bus.async_fire(EVENT_NEWS, {"projects": sorted(added)})
         await self._async_notify_news()
+
+    def _see_uncut(self, cut: list[dict[str, Any]]) -> None:
+        """Up to 1.5.0 the list stopped at 200 items: the older ones, back in it, were there at the last visit. They
+        show under 7 and 30 days, not as news since that visit (nor in the badge and the notification). Once only."""
+        if self._stored.get("news_uncut"):
+            return
+        self._stored["news_uncut"] = True
+        keys = self._stored.get("news_keys")
+        if isinstance(keys, list) and cut:
+            oldest = min(i["date"] for i in cut)
+            self._stored["news_keys"] = sorted({*keys, *(news_key(i) for i in self.news_items if i["date"] <= oldest)})
 
     async def async_scan(self, notify: bool = True) -> None:
         self.home = scan(self.hass)

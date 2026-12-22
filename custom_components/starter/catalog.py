@@ -149,7 +149,8 @@ def clean(data: Any) -> dict[str, Any]:
 
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
-MAX_NEWS = 200
+# One cap per kind: with a single one, a few busy days of releases pushed the new projects out of the list
+MAX_NEWS = {"new": 1000, "release": 1500}
 
 
 def clean_news(data: Any) -> list[dict[str, Any]]:
@@ -157,16 +158,20 @@ def clean_news(data: Any) -> list[dict[str, Any]]:
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
         raise CatalogError("no news list")
     items = []
-    # Newest first before the cap, whatever order the file comes in
+    kept = dict.fromkeys(MAX_NEWS, 0)
+    # Newest first before the caps, whatever order the file comes in
     listed = [i for i in data["items"] if isinstance(i, dict)]
     listed.sort(key=lambda i: str(i.get("date") or ""), reverse=True)
-    for item in listed[:MAX_NEWS]:
-        if not isinstance(item, dict) or not isinstance(item.get("slug"), str) or not SLUG.match(item["slug"]):
+    for item in listed:
+        if not isinstance(item.get("slug"), str) or not SLUG.match(item["slug"]):
             continue
         kind = item.get("kind")
         date = item.get("date")
-        if kind not in ("new", "release") or not isinstance(date, str) or not DATE_RE.match(date):
+        if kind not in MAX_NEWS or not isinstance(date, str) or not DATE_RE.match(date):
             continue
+        if kept[kind] >= MAX_NEWS[kind]:
+            continue
+        kept[kind] += 1
         items.append(
             {
                 "slug": item["slug"],
