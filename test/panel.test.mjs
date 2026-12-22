@@ -229,3 +229,47 @@ test("what's new: items read from the site while it is open join the ones shown"
   p._onState({ ...state(), online: { ok: true, at: 'after' } });
   assert.equal(asked.length, 2, 'the same read is not asked again');
 });
+
+// A part of the panel with just enough DOM: its <img> tags become objects kept from one drawing to the next
+function part() {
+  let imgs = [];
+  let draws = 0;
+  return {
+    get draws() { return draws; },
+    get imgs() { return imgs; },
+    querySelectorAll: () => [...imgs],
+    set innerHTML(html) {
+      draws += 1;
+      imgs = [...html.matchAll(/<img class="([^"]*)" src="([^"]+)" alt="([^"]*)"/g)].map(([, className, src, alt]) => {
+        const img = { className, alt, complete: true, getAttribute: () => src };
+        img.replaceWith = (old) => { imgs[imgs.indexOf(img)] = old; };
+        return img;
+      });
+    },
+  };
+}
+
+test('screenshots: the ones already loaded are kept, an unchanged part is not drawn again', () => {
+  const p = panel();
+  const t = p._t();
+  const el = part();
+  p._paint(el, p._recommend(t));
+  const [before] = el.imgs;
+  assert.ok(before);
+  p._paint(el, p._recommend(t));
+  assert.equal(el.draws, 1, 'same content: nothing drawn');
+  p._sel.delete('ha-light-card');
+  p._paint(el, p._recommend(t));
+  assert.equal(el.draws, 2);
+  assert.equal(el.imgs[0], before, 'the same image element, not a new one');
+});
+
+test('screenshots: one that failed is left out until a new catalogue', () => {
+  const p = panel();
+  p._render = () => {};
+  const t = p._t();
+  p._broken = new Set([p._project('ha-light-card').image]);
+  assert.doesNotMatch(p._recommend(t), /class="thumb"|has-thumb/);
+  p._onState(state());
+  assert.match(p._recommend(t), /class="thumb"/);
+});

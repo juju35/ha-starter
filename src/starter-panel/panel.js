@@ -247,6 +247,8 @@ export class StarterPanel extends HTMLElement {
   _onState(state) {
     // The catalogue comes with the first message, then only when it changed: the others keep the one received
     this._data = state.catalog ? state : { ...state, catalog: this._data?.catalog || { categories: [], projects: [] } };
+    // A new catalogue: the screenshots that failed get another try
+    if (state.catalog) this._broken = null;
     if (!this._sel) this._sel = new Set(this._recommendedSlugs());
     // Projects installed meanwhile leave the selection
     for (const slug of [...this._sel]) if (state.installed?.[slug]) this._sel.delete(slug);
@@ -320,6 +322,7 @@ export class StarterPanel extends HTMLElement {
       (ev) => {
         const img = ev.target;
         if (img?.classList?.contains('thumb')) {
+          this._broken = (this._broken || new Set()).add(img.getAttribute('src'));
           img.closest('.tile')?.classList.remove('has-thumb');
           img.remove();
         }
@@ -361,11 +364,12 @@ export class StarterPanel extends HTMLElement {
     this._parts.banner.hidden = hide;
     this._phone?.();
     this.toggleAttribute?.('ph-night', Boolean(this._hass.themes?.darkMode));
-    this._parts.banner.innerHTML = hide ? '' : this._banner(t);
+    this._paint(this._parts.banner, hide ? '' : this._banner(t));
     this._menu();
-    this._parts.tabbar.innerHTML = this._tabbar(t);
-    this._parts.main.innerHTML = this._data ? this._content(t) : this._loading_(t);
-    this._parts.float.innerHTML = this._floatbar(t);
+    this._paint(this._parts.tabbar, this._tabbar(t));
+    // The settings form holds what was typed: always drawn from the saved options
+    this._paint(this._parts.main, this._data ? this._content(t) : this._loading_(t), this._tab === 'settings');
+    this._paint(this._parts.float, this._floatbar(t));
     if (focus) {
       const el = this._root.querySelector(`[data-focus="${focus}"]`);
       if (el) {
@@ -378,6 +382,34 @@ export class StarterPanel extends HTMLElement {
       this._fold = null;
     } else if (this._fold) this._fold.sync();
     else this._attachFold();
+  }
+
+  // Draws a part only when it changed, and puts the screenshots already there back in place: a new <img> is decoded
+  // again, so every state received or box ticked made them all blink
+  _paint(el, html, force = false) {
+    if (!force && el._html === html) return;
+    el._html = html;
+    const kept = new Map();
+    for (const img of el.querySelectorAll('img')) {
+      const src = img.getAttribute('src');
+      kept.set(src, [...(kept.get(src) || []), img]);
+    }
+    el.innerHTML = html;
+    if (!kept.size) return;
+    for (const img of el.querySelectorAll('img')) {
+      const old = kept.get(img.getAttribute('src'))?.shift();
+      if (!old) continue;
+      old.className = img.className;
+      old.alt = img.alt;
+      // Loaded already: painted with the rest of the part, not a frame later
+      if (old.complete) old.decoding = 'sync';
+      img.replaceWith(old);
+    }
+  }
+
+  // A project's screenshot, unless it failed to load: drawn again, it would show and go at every render
+  _image(p) {
+    return p.image && !this._broken?.has(p.image) ? p.image : '';
   }
 
   _attachFold() {
@@ -552,7 +584,7 @@ export class StarterPanel extends HTMLElement {
     const hideBtn = s === 'installed'
       ? ''
       : `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}" title="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
-    const cls = ['tile', p.image ? 'has-thumb' : '', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
+    const cls = ['tile', this._image(p) ? 'has-thumb' : '', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
     return `<div class="${cls}" style="--c:${S.esc(p.accent)}">${S.projectIcon(p.icon, p.accent, 40)}
       <div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${isNew ? `<span class="chip new">${S.esc(t.new)}</span>` : ''}</div>
         <span class="kind">${S.esc(S.kind(t, p))}</span>
@@ -571,7 +603,8 @@ export class StarterPanel extends HTMLElement {
   // The project's screenshot, under the tile's text, so the card can be seen before it is chosen
   _thumb(t, p) {
     const S = window.Starter;
-    return p.image ? `<img class="thumb" src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
+    const src = this._image(p);
+    return src ? `<img class="thumb" src="${S.esc(src)}" alt="${S.esc(S.format(t.preview_of, { name: p.title }))}" loading="lazy" decoding="async">` : '';
   }
 
   // What a bulk selection can tick: neither installed nor hidden. Select all also leaves out the projects that
@@ -786,7 +819,7 @@ export class StarterPanel extends HTMLElement {
         const fitChip = fit?.fits
           ? `<span class="chip ok">${S.svg('check', 14)}${S.esc(S.format(t.fits_reason, { why: (fit.reasons || []).slice(0, 2).join(', ') }))}</span>`
           : `<span class="chip mut">${S.esc(t.st_other)}</span>`;
-        return `<div class="tile ${sel ? 'sel' : ''} ${p.image ? 'has-thumb' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
+        return `<div class="tile ${sel ? 'sel' : ''} ${this._image(p) ? 'has-thumb' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
           <span class="tagline">${S.esc(p.tagline)}</span><div class="why">${fitChip}</div></div>
           <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
       })

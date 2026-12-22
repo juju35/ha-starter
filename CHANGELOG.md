@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 - 2026-12-22
+
+### Fixes
+- The screenshots of Recommendations, What's new and the dashboard preview no longer blink when a project is ticked, a filter changes or an installation moves on: the ones already loaded stay in place, and a part of the panel that did not change is not drawn again.
+- A screenshot that cannot be loaded stays hidden, instead of showing and going at every change.
+
 ## 1.5.1 - 2026-12-22
 
 ### Fixes
