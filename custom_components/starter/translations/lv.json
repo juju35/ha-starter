@@ -18,7 +18,8 @@
           "badge": "Skaitītājs pie sānjoslas vienuma",
           "news_fit_only": "Jaunumi: tikai manai mājai piemēroti projekti",
           "notify": "Tālruņi, kuriem paziņo par jaunumiem (ne biežāk kā reizi nedēļā)",
-          "hide_header": "Paslēpt augšējo joslu"
+          "hide_header": "Paslēpt augšējo joslu",
+          "phone_header": "Galvene tālrunī"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nekad",
         "everyone": "Visiem"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Parasta",
+        "tall": "Augsta"
       }
     }
   },

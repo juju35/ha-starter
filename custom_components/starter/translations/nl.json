@@ -18,7 +18,8 @@
           "badge": "Teller op het zijbalkitem",
           "news_fit_only": "Nieuws: alleen projecten die bij mijn huis passen",
           "notify": "Telefoons die over nieuws horen (hooguit wekelijks)",
-          "hide_header": "Bovenbalk verbergen"
+          "hide_header": "Bovenbalk verbergen",
+          "phone_header": "Koptekst op telefoons"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nooit",
         "everyone": "Voor iedereen"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normaal",
+        "tall": "Hoog"
       }
     }
   },

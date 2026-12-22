@@ -18,7 +18,8 @@
           "badge": "Räknare på objektet i sidofältet",
           "news_fit_only": "Nyheter: bara projekt som passar mitt hem",
           "notify": "Telefoner som får veta om nyheter (högst varje vecka)",
-          "hide_header": "Dölj det övre fältet"
+          "hide_header": "Dölj det övre fältet",
+          "phone_header": "Sidhuvud på telefon"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Aldrig",
         "everyone": "För alla"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hög"
       }
     }
   },

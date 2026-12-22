@@ -18,7 +18,8 @@
           "badge": "Brojač na stavci bočne trake",
           "news_fit_only": "Novosti: samo projekti koji odgovaraju mom domu",
           "notify": "Telefoni obavešteni o novostima (najviše jednom nedeljno)",
-          "hide_header": "Sakrij gornju traku"
+          "hide_header": "Sakrij gornju traku",
+          "phone_header": "Zaglavlje na telefonu"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nikad",
         "everyone": "Za sve"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalno",
+        "tall": "Visoko"
       }
     }
   },

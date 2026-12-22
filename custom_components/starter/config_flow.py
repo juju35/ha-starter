@@ -14,11 +14,13 @@ from .const import (
     CONF_HIDE_HEADER,
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
+    CONF_PHONE_HEADER,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
     DOMAIN,
     HIDE_HEADER_CHOICES,
     NAME,
+    PHONE_HEADERS,
 )
 
 
@@ -38,6 +40,8 @@ def clean_options(options: dict[str, Any]) -> dict[str, Any]:
     }
     hide = options.get(CONF_HIDE_HEADER, "never")
     out[CONF_HIDE_HEADER] = hide if hide in HIDE_HEADER_CHOICES else "never"
+    phone = options.get(CONF_PHONE_HEADER, "normal")
+    out[CONF_PHONE_HEADER] = phone if phone in PHONE_HEADERS else "normal"
     return out
 
 
@@ -77,6 +81,9 @@ class StarterOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(CONF_HIDE_HEADER, default=options[CONF_HIDE_HEADER]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=list(HIDE_HEADER_CHOICES), translation_key=CONF_HIDE_HEADER)
+                ),
+                vol.Optional(CONF_PHONE_HEADER, default=options[CONF_PHONE_HEADER]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=list(PHONE_HEADERS), translation_key=CONF_PHONE_HEADER)
                 ),
             }
         )

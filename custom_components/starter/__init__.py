@@ -31,6 +31,7 @@ from .const import (
     CONF_HIDE_HEADER,
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
+    CONF_PHONE_HEADER,
     DOMAIN,
     FRONTEND_URL,
     HIDE_HEADER_CHOICES,
@@ -39,6 +40,7 @@ from .const import (
     PANEL_FILENAME,
     PANEL_ICON,
     PANEL_URL_PATH,
+    PHONE_HEADERS,
     SERVICE_REFRESH_CATALOG,
     SERVICE_SCAN,
     SIGNAL_UPDATE,
@@ -355,6 +357,7 @@ def ws_settings(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
                 vol.Optional(CONF_NEWS_FIT_ONLY): bool,
                 vol.Optional(CONF_NOTIFY): [str],
                 vol.Optional(CONF_HIDE_HEADER): vol.In(HIDE_HEADER_CHOICES),
+                vol.Optional(CONF_PHONE_HEADER): vol.In(PHONE_HEADERS),
             }
         ),
     }

@@ -18,7 +18,8 @@
           "badge": "Contor pe elementul din bara laterală",
           "news_fit_only": "Noutăți: doar proiectele potrivite locuinței mele",
           "notify": "Telefoane anunțate despre noutăți (cel mult săptămânal)",
-          "hide_header": "Ascunde bara de sus"
+          "hide_header": "Ascunde bara de sus",
+          "phone_header": "Antet pe telefon"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Niciodată",
         "everyone": "Pentru toată lumea"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Înalt"
       }
     }
   },

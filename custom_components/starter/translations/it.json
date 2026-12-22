@@ -18,7 +18,8 @@
           "badge": "Contatore sulla voce della barra laterale",
           "news_fit_only": "Novità: solo i progetti adatti alla mia casa",
           "notify": "Telefoni avvisati delle novità (al massimo una volta a settimana)",
-          "hide_header": "Nascondi la barra superiore"
+          "hide_header": "Nascondi la barra superiore",
+          "phone_header": "Intestazione sul telefono"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Mai",
         "everyone": "Per tutti"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normale",
+        "tall": "Alta"
       }
     }
   },

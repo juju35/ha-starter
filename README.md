@@ -113,6 +113,7 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Only projects that fit my home | On | What's new and its count keep the projects that fit your home |
 | Phones told about the news | none | Notify actions that get the news, once a week at most |
 | Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
+| Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
 
 The same options are in the panel's **Settings** tab.
 
@@ -232,6 +233,7 @@ On a phone:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-phone.png" alt="phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-phone-dark.png" alt="phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 The sidebar entry with the count of news:
 

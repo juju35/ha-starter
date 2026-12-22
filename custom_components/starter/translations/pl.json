@@ -18,7 +18,8 @@
           "badge": "Licznik przy pozycji paska bocznego",
           "news_fit_only": "Nowości: tylko projekty pasujące do mojego domu",
           "notify": "Telefony powiadamiane o nowościach (najwyżej raz w tygodniu)",
-          "hide_header": "Ukryj górny pasek"
+          "hide_header": "Ukryj górny pasek",
+          "phone_header": "Nagłówek na telefonie"
         }
       }
     }
@@ -28,6 +29,12 @@
       "options": {
         "never": "Nigdy",
         "everyone": "Dla wszystkich"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalny",
+        "tall": "Wysoki"
       }
     }
   },

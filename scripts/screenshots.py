@@ -561,6 +561,15 @@ for theme, suffix in (("light", ""), ("dark", "-dark")):
         {"file": f"panel-analysis{suffix}", "theme": theme, "panel": "analysis", "width": 1280},
         {"file": f"panel-settings{suffix}", "theme": theme, "panel": "settings", "width": 1280},
         {"file": f"panel-phone{suffix}", "theme": theme, "panel": "recommend", "width": 390, "narrow": True},
+        # On a phone, with the tall header (Settings > Header on phones)
+        {
+            "file": f"phone-tall{suffix}",
+            "theme": theme,
+            "panel": "recommend",
+            "width": 390,
+            "narrow": True,
+            "tall": True,
+        },
         # The cards
         {"file": f"card{suffix}", "theme": theme, "element": "starter-card"},
         {"file": f"mini-card{suffix}", "theme": theme, "element": "starter-mini-card"},
@@ -638,6 +647,8 @@ def mount(context, shot):
     state = json.loads(json.dumps(STATE))
     if shot.get("job"):
         state["job"] = JOB
+    if shot.get("tall"):
+        state["options"]["phone_header"] = "tall"
     page.evaluate(
         """({state, sensors, news, plan, settings, element, tab, view, query, narrow, dark}) => {
           const hass = {states: sensors, themes: {darkMode: dark}, language: "en", locale: {language: "en"}, user: {is_admin: true},
