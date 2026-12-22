@@ -181,7 +181,7 @@ export function starterScene(night, state) {
   var line = STARTER_SCENE_PROJECTS.map(([x, y]) => `${x},${y}`).join(' ');
   var sky = night
     ? `<g class="sun"><circle cx="1170" cy="22" r="9" fill="#e6ecf5"></circle><circle cx="1175" cy="18" r="8" style="fill:${tone(6)}"></circle></g>`
-    : '<g class="sun"><circle cx="1170" cy="24" r="18" fill="#f5b83d" opacity=".18"></circle><circle cx="1170" cy="24" r="11" fill="#f5b83d"></circle></g>';
+    : '<g class="sun"><circle cx="1170" cy="24" r="18" fill="#f5b83d" opacity=".18"></circle><circle cx="1170" cy="24" r="11" fill="#f5b83d"></circle><g transform="translate(1170 24) scale(1.1)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g></g>';
   var gx = 1060;
   var tower = `<g fill="none" style="stroke:${tone(55)}" stroke-width="1.6"><path d="M${gx + 14} 76V36M${gx + 24} 76V36M${gx + 14} 36H${gx + 24}M${gx + 14} 48H${gx + 6}"></path>${[40, 49, 58, 67].map((y) => `<path d="M${gx + 14} ${y}L${gx + 24} ${y + 8}"></path>`).join('')}</g>`;
   // Done: the rocket has reached the projects, tilted towards them
