@@ -229,3 +229,94 @@ test("what's new: items read from the site while it is open join the ones shown"
   p._onState({ ...state(), online: { ok: true, at: 'after' } });
   assert.equal(asked.length, 2, 'the same read is not asked again');
 });
+
+// A part of the panel with just enough DOM: its <img> tags become objects kept from one drawing to the next
+function part() {
+  let imgs = [];
+  let draws = 0;
+  return {
+    get draws() { return draws; },
+    get imgs() { return imgs; },
+    querySelectorAll: () => [...imgs],
+    set innerHTML(html) {
+      draws += 1;
+      imgs = [...html.matchAll(/<img class="([^"]*)" src="([^"]+)" alt="([^"]*)"/g)].map(([, className, src, alt]) => {
+        const img = { className, alt, complete: true, getAttribute: () => src };
+        img.replaceWith = (old) => { imgs[imgs.indexOf(img)] = old; };
+        return img;
+      });
+    },
+  };
+}
+
+test('screenshots: the ones already loaded are kept, an unchanged part is not drawn again', () => {
+  const p = panel();
+  const t = p._t();
+  const el = part();
+  p._paint(el, p._recommend(t));
+  const [before] = el.imgs;
+  assert.ok(before);
+  p._paint(el, p._recommend(t));
+  assert.equal(el.draws, 1, 'same content: nothing drawn');
+  p._sel.delete('ha-light-card');
+  p._paint(el, p._recommend(t));
+  assert.equal(el.draws, 2);
+  assert.equal(el.imgs[0], before, 'the same image element, not a new one');
+});
+
+test('screenshots: one that failed is left out until a new catalogue', () => {
+  const p = panel();
+  p._render = () => {};
+  const t = p._t();
+  p._broken = new Set([p._project('ha-light-card').image]);
+  assert.doesNotMatch(p._recommend(t), /class="thumb"|has-thumb/);
+  p._onState(state());
+  assert.match(p._recommend(t), /class="thumb"/);
+});
+
+// What a tab's header says and shows
+const head = (p, tab) => {
+  p._tab = tab;
+  return p._head(p._t());
+};
+
+test('headers: each tab has its own line and its own scene, by day and by night', () => {
+  const p = panel();
+  p._data.job = null;
+  assert.equal(head(p, 'analysis').sub, '2 areas · 5 devices · 4 integrations');
+  assert.equal(head(p, 'recommend').sub, '3 projects recommended for your home');
+  assert.equal(head(p, 'news').sub, '1 new project · 1 new feature');
+  assert.equal(head(p, 'dashboard').sub, '1 view · 2 cards');
+  assert.match(head(p, 'settings').sub, /^6 projects · Version \d+\.\d+\.\d+$/);
+  const drawn = new Set();
+  for (const dark of [false, true]) {
+    p._hass.themes.darkMode = dark;
+    for (const tab of ['analysis', 'recommend', 'news', 'dashboard', 'settings']) {
+      p._tab = tab;
+      const html = p._banner(p._t());
+      assert.doesNotMatch(html, /undefined|NaN/, tab);
+      assert.equal(html, p._banner(p._t()), 'same state, same drawing: the panel does not draw it again');
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(ids).size, ids.length, 'no id twice');
+      drawn.add(html);
+    }
+  }
+  assert.equal(drawn.size, 10);
+});
+
+test('headers: the scenes follow the state of their tab', () => {
+  const p = panel();
+  assert.deepEqual({ ...head(p, 'recommend').scene }, { active: true, ticks: 1 }, 'installing: 1 of 2 done');
+  p._data.job = null;
+  p._data.status = {};
+  assert.equal(head(p, 'recommend').scene.done, true);
+  p._scanning = true;
+  assert.equal(head(p, 'analysis').pill[0], 'Scanning…');
+  p._news = { projects: [], releases: [] };
+  assert.equal(head(p, 'news').sub, 'Nothing new');
+  assert.equal(head(p, 'news').scene.active, true);
+  p._created = { url_path: 'starter-home', title: 'Starter' };
+  assert.equal(head(p, 'dashboard').scene.active, true);
+  p._dirty = true;
+  assert.equal(head(p, 'settings').pill[0], 'Not saved');
+});

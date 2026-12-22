@@ -52,6 +52,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 - `custom:starter-card`: the counts and the first projects to install, with an *Install* button each (administrators)
 - `custom:starter-mini-card`: a compact header that opens the full card
 - An illustrated header: a village under the projects' constellation, the rocket lifting off while a project installs
+- In the panel, an illustrated header of its own for each tab
 
 ### Integration
 
@@ -250,11 +251,21 @@ The sidebar entry with the count of news:
 
 ### Animations
 
-The header of the cards and of the panel is a small village under the projects' constellation. While a project installs, the rocket lifts off its launch pad by the house; once everything is installed, it has flown to the projects. The animation stops when the system asks for reduced motion.
+The header of the cards is a small village under the projects' constellation. While a project installs, the rocket lifts off its launch pad by the house; once everything is installed, it has flown to the projects. The animation stops when the system asks for reduced motion.
 
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing.gif" alt="installing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing-dark.gif" alt="installing, dark" width="400"> |
+
+Each tab of the panel has its own scene, by day and by night with the theme, that follows what happens there:
+
+| Tab | Light | Dark |
+|---|---|---|
+| **Analysis**: the magnifier sweeps the home while a scan runs | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-analysis.gif" alt="header of Analysis, scanning" width="440"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-analysis-dark.gif" alt="header of Analysis, scanning, dark" width="440"> |
+| **Recommendations**: the rocket lifts off while projects install, each one is ticked in the constellation; it has flown to them once everything is installed | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-recommend.gif" alt="header of Recommendations, installing" width="440"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-recommend-dark.gif" alt="header of Recommendations, installing, dark" width="440"> |
+| **What's new**: parcels come down to the mailbox; with nothing new the sky is empty and the flag is down | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-news.gif" alt="header of What's new" width="440"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-news-dark.gif" alt="header of What's new, dark" width="440"> |
+| **Dashboard**: a crane places the cards on a big screen, full once the dashboard is created | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-dashboard.gif" alt="header of Dashboard" width="440"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-dashboard-dark.gif" alt="header of Dashboard, dark" width="440"> |
+| **Settings**: the gears of the workshop turn while a setting is not saved | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-settings.gif" alt="header of Settings, not saved" width="440"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/header-settings-dark.gif" alt="header of Settings, not saved, dark" width="440"> |
 
 ## How it works
 

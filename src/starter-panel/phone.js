@@ -45,8 +45,8 @@ export const STARTER_PHONE_CSS = `
   @container st-row (max-width: 300px) { .banner .logo { display:none; } }
   :host([ph-tall]) .banner { height:calc(118px + var(--ph-t,0px)); }
   :host([ph-tall]) .banner .row { height:70px; }
-  :host([ph-tall]) .banner .scene:not(.art) { inset:auto 0 0; height:90px; }
-  :host([ph-tall]) .banner { background:color-mix(in srgb, var(--sa) 2%, #fff); }
-  :host([ph-tall][ph-night]) .banner { background:color-mix(in srgb, var(--sa) 6%, #121a26); }
-  :host([ph-tall]) .banner .scene.art { left:auto; top:auto; right:calc(8px + var(--ph-r,0px)); bottom:2px; width:300px; height:58px; -webkit-mask-image:none; mask-image:none; }
+  /* The whole drawing under the title and the button, no fade needed */
+  :host([ph-tall]) .banner .scene.st-art { right:calc(-4px + var(--ph-r,0px)); bottom:3px; width:400px; height:60px; }
+  :host([ph-tall]) .banner .st-fade { display:none; }
+  :host([ph-tall]) .banner .names { max-width:none; }
 `;

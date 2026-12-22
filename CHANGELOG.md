@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 - 2026-12-22
+
+### Features
+- Each tab of the panel has its own illustrated header: the home cut open under a magnifier (Analysis), the rocket on its launch pad (Recommendations), parcels coming down to the mailbox (What's new), a crane placing cards on a big screen (Dashboard), the workshop (Settings), by day and by night.
+- The scenes follow what happens: a scan sweeps the home, the rocket lifts off and the projects are ticked while an installation runs, the sky is empty with nothing new, the screen is full once the dashboard is created, the gears turn while a setting is not saved.
+- The line under the title says what the open tab holds: areas, devices and integrations, new projects and features, views and cards, catalogue and version.
+- The status pill says when a scan runs and when a setting is not saved yet; on a phone or a tablet it is a dot, as in the folded bar, so the scene shows.
+
+### Fixes
+- The screenshots of Recommendations, What's new and the dashboard preview no longer blink when a project is ticked, a filter changes or an installation moves on: the ones already loaded stay in place, and a part of the panel that did not change is not drawn again.
+- A screenshot that cannot be loaded stays hidden, instead of showing and going at every change.
+
 ## 1.5.1 - 2026-12-22
 
 ### Fixes
