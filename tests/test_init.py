@@ -296,6 +296,23 @@ async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
     assert m.news()["projects"] == []
 
 
+async def test_opening_the_panel_reads_the_site_when_stale(hass: HomeAssistant, hass_ws_client, online) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    client = await hass_ws_client(hass)
+    read = len(online.mock_calls)
+    await client.send_json_auto_id({"type": "starter/subscribe"})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(online.mock_calls) == read, "just read: not read again"
+    m.online["at"] = (dt_util.utcnow() - timedelta(hours=1)).isoformat()
+    await client.send_json_auto_id({"type": "starter/scan"})
+    while (await client.receive_json())["type"] != "result":
+        pass
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(online.mock_calls) == read + 2, "catalogue and news read again"
+
+
 async def test_news_back_in_the_list_are_not_news(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     m = entry.runtime_data

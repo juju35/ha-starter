@@ -55,7 +55,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 ### Integration
 
-- **The catalogue lives on the showcase site**: projects, detection rules and news are read from it at start and every 12 hours, so a new project reaches you without a Starter update; the last catalogue is kept for a restart without network
+- **The catalogue lives on the showcase site**: projects, detection rules and news are read from it at start, every 12 hours and when you open the panel, so a new project reaches you without a Starter update; the last catalogue is kept for a restart without network
 - **Projects to install**, **News** and **Updates with new features** sensors, `starter_installed` and `starter_news` events, `starter.scan` and `starter.refresh_catalog` actions
 - Administrators only: the panel, its commands and the actions
 - Diagnostics download with counts and project ids only: no name of a room, device or person
@@ -259,7 +259,7 @@ The header of the cards and of the panel is a small village under the projects' 
 ## How it works
 
 1. At start, then a few seconds after the areas, devices or entities change, Starter reads the registries: rooms, devices (with their manufacturer and model), loaded integrations and visible entities
-2. At start and every 12 hours, it reads the catalogue (`starter/catalog.json`) and the news (`starter/news.json`) of the showcase site; the last ones read are kept for a restart without network
+2. At start, every 12 hours and when the panel is opened (10 minutes after the last read at least), it reads the catalogue (`starter/catalog.json`) and the news (`starter/news.json`) of the showcase site; the last ones read are kept for a restart without network
 3. Each project's rule is matched against the home: integrations, entity domains and device classes, entity ids, manufacturers, a minimum (counted in devices, an entity without a device counting for one) and a country. What it found becomes the reasons shown on the tile
 4. A project already installed (through the Marketplace, as a dashboard resource or as a custom integration) is marked installed; one that replaces an integration you have is optional; one you hid stays hidden
 5. *Install* asks the Marketplace to add and download each project, one after the other; one failing does not stop the others

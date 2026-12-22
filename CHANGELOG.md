@@ -4,6 +4,7 @@
 
 ### Fixes
 - What's new lists every new project of the period again: the list stopped at the 200 latest items, so a few busy days of releases hid the projects added before them, and older releases of the projects you have. They show under 7 and 30 days, without counting as unseen.
+- Opening the panel, or a new scan, reads the site again when the last read is over 10 minutes old: a project published during the day no longer waits for the 12-hour read. What's new adds it to the list on screen.
 
 ## 1.5.0 - 2026-12-22
 

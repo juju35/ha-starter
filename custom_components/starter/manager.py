@@ -32,6 +32,7 @@ from . import catalog as cat
 from . import marketplace as mp
 from .const import (
     CATALOG_INTERVAL,
+    CATALOG_STALE,
     CONF_BADGE,
     CONF_HIDE_HEADER,
     CONF_NEWS_FIT_ONLY,
@@ -94,6 +95,7 @@ class StarterManager:
         self._rescan: CALLBACK_TYPE | None = None
         self._tasks: set[asyncio.Task] = set()
         self._disk_domains: set[str] = set()
+        self._reading: asyncio.Task | None = None
 
     # ── Options ──
     def option(self, key: str, default: Any) -> Any:
@@ -211,6 +213,14 @@ class StarterManager:
         if added:
             self.hass.bus.async_fire(EVENT_NEWS, {"projects": sorted(added)})
         await self._async_notify_news()
+
+    @callback
+    def refresh_if_stale(self) -> None:
+        """The panel was opened: read the site again when the last read is not recent, in the background."""
+        at = dt_util.parse_datetime(self.online.get("at") or "")
+        if (at and dt_util.utcnow() - at < CATALOG_STALE) or (self._reading and not self._reading.done()):
+            return
+        self._reading = self._start(self.async_refresh_catalog())
 
     def _see_uncut(self, cut: list[dict[str, Any]]) -> None:
         """Up to 1.5.0 the list stopped at 200 items: the older ones, back in it, were there at the last visit. They

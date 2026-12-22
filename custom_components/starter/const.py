@@ -23,6 +23,8 @@ PANEL_ELEMENT: Final = "starter-panel"
 CATALOG_URL: Final = "https://juju35.github.io/homeassistant-projects/starter/catalog.json"
 NEWS_URL: Final = "https://juju35.github.io/homeassistant-projects/starter/news.json"
 CATALOG_INTERVAL: Final = timedelta(hours=12)
+# Opening the panel reads them again when the last read is older than this.
+CATALOG_STALE: Final = timedelta(minutes=10)
 CATALOG_TIMEOUT: Final = 20
 # A scan follows the registries: devices or entities added, moved or removed are counted again after this delay.
 RESCAN_DELAY: Final = 10.0

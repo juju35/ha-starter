@@ -250,7 +250,9 @@ export class StarterPanel extends HTMLElement {
     if (!this._sel) this._sel = new Set(this._recommendedSlugs());
     // Projects installed meanwhile leave the selection
     for (const slug of [...this._sel]) if (state.installed?.[slug]) this._sel.delete(slug);
-    if (this._tab === 'news' && !this._news) this._loadNews();
+    // The site was read again while What's new is open: its new items join the ones shown
+    const read = this._data.online?.at;
+    if (this._tab === 'news' && (!this._news || this._newsRead !== read)) this._loadNews(!!this._news);
     if (this._tab === 'dashboard' && !this._plan) this._loadPlan();
     this._render();
   }
@@ -738,12 +740,24 @@ export class StarterPanel extends HTMLElement {
   }
 
   // ── What's new ──
-  _loadNews() {
+  _loadNews(more = false) {
+    this._newsRead = this._data?.online?.at;
     const days = this._period === 'visit' ? undefined : Number(this._period);
     const ask = days ? { type: 'starter/news', days } : { type: 'starter/news' };
     this._hass
       .callWS(ask)
       .then((news) => {
+        const shown = this._news;
+        // What was shown is seen already: « since my last visit » only answers with the rest
+        if (more && shown && !days) {
+          const keys = new Set(news.releases.map((r) => `${r.slug}@${r.version}`));
+          news = {
+            ...news,
+            since: shown.since,
+            projects: [...new Set([...news.projects, ...shown.projects])],
+            releases: [...news.releases, ...shown.releases.filter((r) => !keys.has(`${r.slug}@${r.version}`))],
+          };
+        }
         this._news = news;
         // Seen once shown: the sidebar badge goes, the tab keeps what it showed
         if (this._period === 'visit') this._hass.callWS({ type: 'starter/news/seen' }).catch(() => {});
