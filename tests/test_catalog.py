@@ -48,9 +48,17 @@ def test_rule_matching_nothing_is_dropped() -> None:
     assert cat.clean_rule({"entities": ["Light!"]}) is None
 
 
+def test_releases_do_not_push_new_projects_out() -> None:
+    items = [{"slug": "ha-a", "kind": "release", "date": "2026-12-22", "version": f"1.{i}.0"} for i in range(2000)]
+    items += [{"slug": f"ha-p{i}", "kind": "new", "date": "2026-12-01"} for i in range(180)]
+    out = cat.clean_news({"items": items})
+    assert sum(i["kind"] == "new" for i in out) == 180
+    assert sum(i["kind"] == "release" for i in out) == cat.MAX_NEWS["release"]
+
+
 def test_news_are_sorted_before_the_cap() -> None:
-    items = [{"slug": f"ha-p{i}", "kind": "new", "date": f"2026-01-{i % 28 + 1:02d}"} for i in range(250)]
+    items = [{"slug": f"ha-p{i}", "kind": "new", "date": f"2026-01-{i % 28 + 1:02d}"} for i in range(1100)]
     items.append({"slug": "ha-newest", "kind": "new", "date": "2026-12-20"})
     out = cat.clean_news({"items": items})
-    assert len(out) == cat.MAX_NEWS
+    assert len(out) == cat.MAX_NEWS["new"]
     assert out[0]["slug"] == "ha-newest"

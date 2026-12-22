@@ -250,6 +250,8 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, send)
     connection.send_result(msg["id"])
     send()
+    # What the site published since the last read comes with the next message
+    manager.refresh_if_stale()
 
 
 @websocket_api.require_admin
@@ -258,6 +260,7 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 async def ws_scan(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if manager := _ws_manager(connection, msg, hass):
         await manager.async_scan()
+        manager.refresh_if_stale()
         connection.send_result(msg["id"])
 
 

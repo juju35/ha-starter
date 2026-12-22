@@ -209,3 +209,23 @@ test('dashboard: keep all and leave all out of a view', () => {
   click(p, { keepAll: '' });
   assert.equal(p._drop.size, 0);
 });
+
+test("what's new: items read from the site while it is open join the ones shown", async () => {
+  const p = panel();
+  p._tab = 'news';
+  p._period = 'visit';
+  p._render = () => {};
+  p._newsRead = 'before';
+  const asked = [];
+  p._hass.callWS = async (m) => {
+    asked.push(m.type);
+    return { since: '2026-12-22T00:00:00Z', projects: ['ha-pool-card'], releases: [], features: [], count: 1 };
+  };
+  p._onState({ ...state(), online: { ok: true, at: 'after' } });
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual([...p._news.projects], ['ha-pool-card', 'ha-vacuum-card']);
+  assert.equal(p._news.releases.length, 1);
+  assert.deepEqual(asked, ['starter/news', 'starter/news/seen']);
+  p._onState({ ...state(), online: { ok: true, at: 'after' } });
+  assert.equal(asked.length, 2, 'the same read is not asked again');
+});
