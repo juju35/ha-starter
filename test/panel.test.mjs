@@ -320,3 +320,17 @@ test('headers: the scenes follow the state of their tab', () => {
   p._dirty = true;
   assert.equal(head(p, 'settings').pill[0], 'Not saved');
 });
+
+test('light / dark: the header alone is drawn again', () => {
+  const p = panel();
+  const drawn = [];
+  p._unsub = () => {};
+  p._lang = 'en';
+  p._render = () => drawn.push('page');
+  p._drawBanner = () => drawn.push('header');
+  const hass = (darkMode) => ({ ...hassOf('en'), themes: { darkMode } });
+  p.hass = hass(false);
+  assert.deepEqual(drawn, []);
+  p.hass = hass(true);
+  assert.deepEqual(drawn, ['header']);
+});
