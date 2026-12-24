@@ -184,6 +184,7 @@ export class StarterPanel extends HTMLElement {
 
   set hass(hass) {
     const first = !this._hass;
+    const dark = Boolean(this._hass?.themes?.darkMode);
     this._hass = hass;
     starterContrast(this, hass);
     if (!window.Starter) {
@@ -192,6 +193,8 @@ export class StarterPanel extends HTMLElement {
     }
     if (first || !this._unsub) this._subscribe();
     if (this._lang !== window.Starter.lang(hass)) this._render();
+    // Switched between light and dark: the scene follows, the settings form is left as it is.
+    else if (!first && dark !== Boolean(hass?.themes?.darkMode)) this._drawBanner();
     else this._menu();
   }
 
@@ -502,6 +505,7 @@ export class StarterPanel extends HTMLElement {
 
   // The top bar alone, when only its state changed (a scan, a setting not saved yet)
   _drawBanner() {
+    this.toggleAttribute?.('ph-night', Boolean(this._hass?.themes?.darkMode));
     if (!this._parts || !this._data || this._data.options?.hide_header === 'everyone') return;
     this._paint(this._parts.banner, this._banner(this._t()));
     this._menu();
