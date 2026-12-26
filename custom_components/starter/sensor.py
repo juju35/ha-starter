@@ -82,6 +82,8 @@ class StarterSensor(SensorEntity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    # Steps of an installation: of use while it runs, too many for the history (16 kB of attributes at most)
+    _unrecorded_attributes = frozenset({"installing", "job"})
     entity_description: StarterSensorDescription
 
     def __init__(self, manager: StarterManager, entry: ConfigEntry, description: StarterSensorDescription) -> None:

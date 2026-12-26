@@ -44,9 +44,11 @@ export const STARTER_ART_CSS = `
   .tabl .thumb { display:block; width:100%; height:auto; }
   .noshot { display:flex; align-items:center; gap:6px; height:100%; padding:0 6px; color:var(--primary-text-color); font-size:12px; overflow:hidden; } .noshot b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
   .mk { position:absolute; right:-7px; top:-8px; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; color:#fff; background:#1d4fa8; box-shadow:0 0 0 2px #fff, 0 3px 6px rgb(0 0 0/.3); } .mk.ok { background:#2f8a4c; } .mk.off { background:#fff; color:#1d4fa8; }
-  .pin { position:absolute; z-index:1; left:27%; bottom:24%; width:18px; height:18px; box-sizing:border-box; border-radius:50%; background:#0891b2; border:3px solid #fff; animation:st-pin 2.4s ease-in-out infinite; }
+  .pin { position:absolute; z-index:1; left:27%; bottom:24%; width:18px; height:18px; box-sizing:border-box; border-radius:50%; background:#0891b2; border:3px solid #fff; }
+  /* Transform and opacity only: twenty halos pulse without painting the page again */
+  .pin::after { content:''; position:absolute; inset:-12px; border-radius:50%; background:rgb(25 192 222/.4); z-index:-1; animation:st-pin 2.4s ease-in-out infinite; }
   .cell.wide .pin { left:66%; }
-  @keyframes st-pin { 0%, 100% { box-shadow:0 0 0 3px rgb(25 192 222/.45); } 50% { box-shadow:0 0 0 10px rgb(25 192 222/.12); } }
+  @keyframes st-pin { 0%, 100% { transform:scale(.66); opacity:1; } 50% { transform:scale(1); opacity:.35; } }
   .plate { position:absolute; z-index:2; right:16px; top:18px; padding:7px 14px; border-radius:15px; font-size:13px; font-weight:700; line-height:1; white-space:nowrap; color:#fff; background:var(--out); box-shadow:0 0 0 2px var(--bezel); }
 
   /* The house in its landscape */
@@ -156,5 +158,5 @@ export const STARTER_ART_CSS = `
     .desk { padding:14px 12px 0; } .tray { padding:0 10px 18px; border-width:0 8px 10px; } .soil { padding:0 12px 32px; } .base { border-width:0 8px 8px; } .floors { border-width:0 6px; } .floor { padding:18px 16px 130px; }
     .home .hi h2 { font-size:25px; } .zones .cell { padding:52px 16px 20px; min-height:420px; } .more { padding:0 12px; font-size:14px; } .hang { padding:20px 8px 28px; } .pad { padding:8px; border-radius:18px; } .dbar { padding:14px 12px; } .masonry { padding:12px 10px 2px; } .tabls { gap:12px; }
   }
-  @media (prefers-reduced-motion: reduce) { .pin { animation:none; box-shadow:0 0 0 6px rgb(25 192 222/.35); } .drw button { transition:none; } }
+  @media (prefers-reduced-motion: reduce) { .pin::after { animation:none; transform:scale(.8); } .drw button { transition:none; } }
 `;

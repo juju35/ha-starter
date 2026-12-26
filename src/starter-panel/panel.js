@@ -216,6 +216,8 @@ export class StarterPanel extends HTMLElement {
     this._sizes?.disconnect();
     this._sizes = null;
     window.removeEventListener('popstate', this._onPop);
+    clearTimeout(this._brokenTimer);
+    this._brokenTimer = null;
     this._fold?.detach();
     this._fold = null;
     if (this._unsub) {
@@ -295,6 +297,8 @@ export class StarterPanel extends HTMLElement {
     if (tab === 'dashboard') this._loadPlan();
     if (tab === 'settings') this._loadSettings();
     this._render();
+    // The tabs do not have the same height: a drawer opened at the bottom of the house shows its cards, not their end
+    this._root?.querySelector('.page')?.scrollIntoView?.({ block: 'start' });
   }
 
   // ── Data helpers ──
@@ -330,7 +334,11 @@ export class StarterPanel extends HTMLElement {
         const img = ev.target;
         if (!img?.classList?.contains('thumb')) return;
         this._broken = (this._broken || new Set()).add(img.getAttribute('src'));
-        this._render();
+        // Dozens can fail together (projects without a dark twin): the page is drawn again once for all of them
+        this._brokenTimer = this._brokenTimer || setTimeout(() => {
+          this._brokenTimer = null;
+          this._render();
+        }, 60);
       },
       true,
     );
@@ -351,6 +359,8 @@ export class StarterPanel extends HTMLElement {
     if (!this._hass || !window.Starter) return;
     this._ensureShell();
     const S = window.Starter;
+    // Before the first measure of the observer, so the house is not drawn twice
+    this._width = this._width || Math.round((this.clientWidth || 0) / 40) * 40;
     this._lang = S.lang(this._hass);
     if (!S.langReady(this._hass) && !this._langRetry) {
       this._langRetry = setTimeout(() => {
@@ -362,6 +372,7 @@ export class StarterPanel extends HTMLElement {
     if (this._tab === 'settings' && this._dirty) return;
     const active = this._root.activeElement;
     const focus = active?.dataset?.focus;
+    const back = focus ? null : this._focused(active);
     const caret = focus && typeof active.selectionStart === 'number' ? active.selectionStart : null;
 
     const t = this._t();
@@ -373,9 +384,11 @@ export class StarterPanel extends HTMLElement {
     this._menu();
     this._paint(this._parts.tabbar, this._tabbar(t));
     this._parts.main.classList.toggle('full', this._data ? ['analysis', 'dashboard'].includes(this._tab) : false);
-    // The settings form holds what was typed: always drawn from the saved options
-    this._paint(this._parts.main, this._data ? this._content(t) : this._loading_(t), this._tab === 'settings');
+    // The settings form holds what was typed: drawn from the saved options once they are read, saved or refused
+    this._paint(this._parts.main, this._data ? this._content(t) : this._loading_(t), this._tab === 'settings' && this._resetForm);
+    this._resetForm = false;
     this._paint(this._parts.float, this._floatbar(t));
+    if (back) this._root.querySelectorAll(back.selector)[back.index]?.focus({ preventScroll: true });
     if (focus) {
       const el = this._root.querySelector(`[data-focus="${focus}"]`);
       if (el) {
@@ -388,6 +401,15 @@ export class StarterPanel extends HTMLElement {
       this._fold = null;
     } else if (this._fold) this._fold.sync();
     else this._attachFold();
+  }
+
+  // The button that has the focus, found again after the drawing that its own click causes: by its first data attribute
+  // (what it acts on), and its rank among the same ones (a project hangs in several rooms)
+  _focused(el) {
+    const name = el?.getAttributeNames?.().find((n) => n.startsWith('data-'));
+    if (!name) return null;
+    const selector = `[${name}=${JSON.stringify(el.getAttribute(name))}]`;
+    return { selector, index: [...this._root.querySelectorAll(selector)].indexOf(el) };
   }
 
   // Draws a part only when it changed, and puts the screenshots already there back in place: a new <img> is decoded
@@ -998,6 +1020,7 @@ export class StarterPanel extends HTMLElement {
       .callWS({ type: 'starter/settings' })
       .then((s) => {
         this._settings = s;
+        this._resetForm = true;
         this._dirty = false;
         this._roomTypes = null;
         this._render();
@@ -1104,11 +1127,13 @@ export class StarterPanel extends HTMLElement {
       .then((res) => {
         this._settings = { ...this._settings, options: res.options };
         this._dirty = false;
+        this._resetForm = true;
         this._roomTypes = null;
         this._render();
       })
       .catch(async (err) => {
         this._dirty = false;
+        this._resetForm = true;
         this._error = await window.Starter.errorText(this._hass, err);
         this._render();
       });

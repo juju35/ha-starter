@@ -26,14 +26,14 @@ const STARTER_ROOM_WORDS = [
   ['cellar', /cellar|basement| sklep | cave |sous sol|keller|cantina|sotano|bodega|adega|kelder|piwnic|kaelder|kallare|pivnit|pince |pivnic|podrum| klet |pagrab|подвал|пидвал|подвал| мазе |подрум|υπογει|server| rack |network|chaufferie|boiler|heizungs|technik|local technique|technical|cellier|pantry|storage|trastero|abstell|debarras/],
   ['attic', /attic|grenier|combles|dachboden|dachgeschoss|soffitta|mansard|desvan|buhardilla|sotao|zolder| pod |strych|poddasze| loft | vind |loftsrum|padlas|podkrovi|podkrovie| puda |tavan|podstres|benini|чердак|горищ|таван|поткровл|σοφιτ/],
   ['home_cinema', /cinema| cine |hemmabio|κινηματογραφ|биоскоп|theater|theatre|kino|media room|tv room|salle tv|projection|bioskop|biograf|bioscoop|mozi |кино|σινεμα/],
-  ['game_room', /game| igru |spelu |игру|jeux|spielzimmer|spielraum|gioch|juego|jogos|speelkamer| gier |zabaw|spillerum|spelrum|jocuri|jatekszoba| hern|igraon|igraln|rotal|playroom|bill?iard|hobby|игров|игри|играон|παιχνιδ/],
+  ['game_room', /game| igru |spelu |игру|jeux|spielzimmer|spielraum|gioch|juego|jogos|speelkamer| gier |zabaw|spillerum|spelrum|jocuri|jatekszoba| herna |igraon|igraln|rotal|playroom|bill?iard|hobby|игров|игри|играон|παιχνιδ/],
   ['gym', /gym|fitness|sport|musculation|palestra|gimnasio|ginasio|silown|motionsrum|traning|edzo|posilovn|posilnovn|teretan|telovadn|trenaz|yoga|спорт|тренаж|фитнес|теретан|γυμναστ/],
   ['bathroom', /bath|salle de bain| sdb |salle d eau|douche|shower|badezimmer|bad |badkamer|badrum|badevaerelse|bagno| bano |cuarto de bano|casa de banho|banheiro|lazienk| baie |furdo|kupeln|koupeln|kupatil|kopalnic|vannas|doccia|ducha|ванн| баня |купатил|μπανιο|λουτρο/],
   ['toilet', /toilet|toalet|tualet|sanitario| w ?c | klo |gabinetto| aseo |lavabo|powder room|cloakroom|ustep|stranisc|labierici|zachod|retrete|туалет|тоалет|τουαλετ/],
   ['nursery', /nursery|bebis|bebe|baby|babies|neonat|niemowl|spadbarn|csecsemo|zidain|kojen|dojcat|бебе|малыш|немовл|μωρ/],
   ['teen_room', /teen| ado |adolescen|jugendzimmer|tiener|nastolat|tonar|tizeneves|kamasz|подрост|пидлит|тинеидж|εφηβ/],
-  ['guest_room', /guest|logeer|chambre d ami| amis | invite|gast|ospiti|huesped|invitad|hospede|visitas|goscin|gaest|oaspet|vendeg|hosti|gostinsk|gostinj| goste |viesu istab|гостев|гостинск| гости | госте|για επισκεπτ|ξενων/],
-  ['kids_room', / kids|child|enfant|kinder|bambin|cameretta| ninos? |crianca|infantil|dziec|borne|barnrum|copii|copil|gyerek|detsk|deti|decij|decj|otrosk|bern|детск|дитяч|дечи|παιδ/],
+  ['guest_room', /guest|logeer|chambre d ami| amis | invite| gast |gaste|gastr|ospiti|huesped|invitad|hospede|visitas|goscin|gaest|oaspet|vendeg|hosti|gostinsk|gostinj| goste |viesu istab|гостев|гостинск| гости | госте|για επισκεπτ|ξενων/],
+  ['kids_room', / kids|child|enfant|kinder|bambin|cameretta| ninos? |crianca|infantil|dziec|bornevaer|bornerum|barnrum|copii|copil|gyerek|detsk|deti |decij|decj|otrosk|berni|bernu|детск|дитяч|дечи|παιδ/],
   ['living_dining_room', /sejour|living dining|living and dining|open space|wohn ?ess|salon salle|salon comedor|piece de vie|piece a vivre|great room|salon z jadaln|sala de estar e jantar/],
   ['dining_room', /dining|salle a manger|esszimmer|essbereich|sala da pranzo|comedor|sala de jantar|eetkamer|jadaln|spisestue|matsal|matrum|etkez|ebedlo|jedalen|jidelna|trpezarij|jedilnic|edamistab|трпезар|столов|идальн|трапезар|τραπεζαρ/],
   ['kitchen', /kitchen|cuisine|kuche |kueche|cucina|cocina|cozinha|keuken|kuchni|kokken| kok |koket|bucatar|konyh|kuchyn|kuhinj|virtuv|кухн|кухин|кухињ|κουζιν/],
@@ -41,7 +41,7 @@ const STARTER_ROOM_WORDS = [
   ['entryway', /entry|front door|wejsc| vhod|predsien|entree| entre |entrance|foyer|vestibul|eingang|diele |ingresso|entrada|recibidor|inkom|przedpok|wiatrolap|hall d entree|intrare|eloszob|predsin|zadver|ulaz|predsob|prieksnam|mudroom|прихож|передпок| вхид|вход|антре|предсоб| улаз|εισοδ/],
   ['living_room', /living|salon |lounge|wohnzimmer|wohnbereich|woonkamer|soggiorno|salotto| sala |pokoj dzienny|bawialn| stue|vardagsrum|allrum|sufragerie|nappali|obyva|dnevn|dzivojam|viesistab|family room|sitting|opholdsstue|гостин|витальн|всекидневн|дневн| хол |σαλονι|καθιστικ/],
   ['hallway', / hall |hallway|couloir|corridor|flur | gang |korytarz|corridoio|pasillo|corredor|overloop|palier|landing|escalier|stair|treppe| scale | scala |escalera|escadas| trap |schody|korridor|trappa|degagement| hol |folyos|chodb|hodnik|gaiten|koridor|коридор|сход|лестниц|стълб|степени|διαδρομ|σκαλ| χολ /],
-  ['bedroom', /bedroom|chambre|schlaf|camera |habitacion|dormitor|quarto|slaapkamer|sypialn|sovev|sovrum|halo|spaln|loznic|spavac|gulamistab|master|parents|спальн|спалн|спава|υπνοδωμ|κρεβατοκ| zimmer |pokoj| istaba | soba |szoba| izba |комнат|кимнат| стая | соба |δωματι/],
+  ['bedroom', /bedroom|chambre|schlaf|camera |habitacion|dormitor|quarto|slaapkamer|sypialn|sovev|sovrum|haloszob|spaln|loznic|spavac|gulamistab|master|parents|спальн|спалн|спава|υπνοδωμ|κρεβατοκ| zimmer |pokoj| istaba | soba |szoba| izba |комнат|кимнат| стая | соба |δωματι/],
 ];
 
 const STARTER_ROOM_ICONS = [

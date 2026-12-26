@@ -25,7 +25,7 @@ test('names of real homes', () => {
   const homes = {
     Salon: 'living_room', 'Chambre Léa': 'bedroom', 'Chambre d’amis': 'guest_room', SdB: 'bathroom', WC: 'toilet', 'Cuisine 2': 'kitchen', Extérieur: 'garden', 'Salle de jeux': 'game_room',
     'Kids bathroom': 'bathroom', 'Guest toilet': 'toilet', 'Swimming pool': 'pool', 'Pool house': 'pool', 'Wine cellar': 'cellar', 'Front door': 'entryway', Gästebad: 'bathroom', Waschküche: 'laundry',
-    Гостиная: 'living_room', 'Гостевая комната': 'guest_room', Кухня: 'kitchen', Vardagsrum: 'living_room', Mosókonyha: 'laundry', Łazienka: 'bathroom', Κουζίνα: 'kitchen', Balcon: 'loggia', Allée: 'facade',
+    Гостиная: 'living_room', 'Гостевая комната': 'guest_room', Кухня: 'kitchen', Vardagsrum: 'living_room', Mosókonyha: 'laundry', Łazienka: 'bathroom', Κουζίνα: 'kitchen', Balcon: 'loggia', Allée: 'facade', 'Chambre Gaston': 'bedroom', 'Chambre Bernard': 'bedroom', 'Gäste-WC': 'toilet', Gästezimmer: 'guest_room', Børneværelse: 'kids_room', Hálószoba: 'bedroom',
   };
   for (const [name, kind] of Object.entries(homes)) assert.equal(type(name), kind, name);
 });
@@ -33,6 +33,7 @@ test('names of real homes', () => {
 test('the icon when the name says nothing, a hallway without both, the choice above all', () => {
   assert.equal(type('Zone 4', 'mdi:stove'), 'kitchen');
   assert.equal(type('Zone 4', 'mdi:bed'), 'bedroom');
+  assert.equal(type('Borne de recharge', 'mdi:car-electric'), 'garage');
   assert.deepEqual({ ...starterRoomType({ id: 'a', name: 'Zone 4' }) }, { type: 'hallway', from: 'none' });
   assert.deepEqual({ ...starterRoomType({ id: 'a', name: 'Kitchen' }, { a: 'gym' }) }, { type: 'gym', from: 'user' });
   assert.equal(starterRoomType({ id: 'a', name: 'Kitchen' }, { a: 'spaceship' }).type, 'kitchen');

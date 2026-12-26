@@ -78,7 +78,7 @@ export function starterFloors(panel, t, groups) {
   const S = window.Starter;
   const night = Boolean(panel._hass?.themes?.darkMode);
   const chosen = panel._data.options?.room_types;
-  const shown = panel._allFloors ? groups : groups.slice(0, STARTER_FLOORS_SHOWN);
+  const shown = panel._allFloors || panel._q.trim() ? groups : groups.slice(0, STARTER_FLOORS_SHOWN);
   const rest = groups.slice(shown.length);
   const floors = shown
     .map((g) => {

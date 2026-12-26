@@ -92,6 +92,7 @@ class StarterManager:
         self.online: dict[str, Any] = {"ok": None, "at": None, "error": None}
         self.home: Home | None = None
         self.fits: dict[str, Fit] = {}
+        self._found: dict[str, list[str]] = {}  # area id → what was found in it
         self.installed: dict[str, dict[str, Any]] = {}
         self.job: mp.InstallJob | None = None
         self.scanned_at: datetime | None = None
@@ -252,6 +253,8 @@ class StarterManager:
         if self.home is None:
             return
         self.fits = {p["slug"]: match(self.home, p.get("rule")) for p in self.catalog["projects"]}
+        # Kept: the state is sent at each step of an installation
+        self._found = found_by_area(self.home, self.fits.values())
         market = mp.installed_versions(self.hass)
         resources = mp.resource_slugs(self.hass)
         loaded = set(self.home.integrations)
@@ -367,8 +370,7 @@ class StarterManager:
         """The areas with their floor and what was found in each."""
         if not self.home:
             return []
-        found = found_by_area(self.home, self.fits.values())
-        return [{**area, "found": found.get(area["id"], [])} for area in self.home.areas.values()]
+        return [{**area, "found": self._found.get(area["id"], [])} for area in self.home.areas.values()]
 
     def top(self, n: int = 5) -> list[dict[str, Any]]:
         """The first recommended projects, for the cards and the sensor's attributes."""

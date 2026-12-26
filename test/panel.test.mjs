@@ -414,3 +414,30 @@ test('settings: the house and the illustration of each room', () => {
   click(p, { room: 'x', type: '' });
   assert.deepEqual({ ...p._roomTypes }, {}, 'automatic again');
 });
+
+test('screenshots: many that fail together draw the page once', () => {
+  const p = panel();
+  const listeners = {};
+  let timers = 0;
+  let draws = 0;
+  const later = ctx.setTimeout;
+  ctx.setTimeout = () => { timers += 1; return timers; };
+  p.attachShadow = () => ({ addEventListener: (type, fn) => { listeners[type] = fn; }, querySelector: () => null, adoptedStyleSheets: [] });
+  p._ensureShell();
+  p._render = () => { draws += 1; };
+  for (let i = 0; i < 30; i += 1) listeners.error({ target: { classList: { contains: () => true }, getAttribute: () => `x${i}` } });
+  ctx.setTimeout = later;
+  assert.equal(p._broken.size, 30);
+  assert.equal(timers, 1);
+  assert.equal(draws, 0, 'not one by one');
+});
+
+test('by room: a search shows every room it finds something in', () => {
+  const p = panel();
+  p._view = 'room';
+  p._data.areas = Array.from({ length: 7 }, (_, i) => ({ id: `r${i}`, name: `Room ${i}` }));
+  p._data.fits['ha-light-card'].areas = p._data.areas.map((a) => a.id);
+  assert.match(p._recommend(p._t()), /data-floors/);
+  p._q = 'light';
+  assert.doesNotMatch(p._recommend(p._t()), /data-floors/);
+});

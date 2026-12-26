@@ -408,3 +408,13 @@ async def test_floors_steps_and_settings(hass: HomeAssistant, hass_ws_client) ->
     await client.send_json_auto_id({"type": "starter/settings/update", "options": {"house_style": "castle"}})
     assert not (await client.receive_json())["success"]
     assert area.id not in str(await async_get_config_entry_diagnostics(hass, entry)), "no name of a room"
+
+
+async def test_steps_of_an_installation_stay_out_of_the_history(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    entry.runtime_data.job = InstallJob(slugs=[f"ha-project-{i}" for i in range(200)])
+    entry.runtime_data.changed()
+    await hass.async_block_till_done()
+    state = next(s for s in hass.states.async_all("sensor") if "summary" in s.attributes)
+    assert len(state.attributes["job"]["steps"]) == 200
+    assert {"job", "installing"} <= state.state_info["unrecorded_attributes"]
