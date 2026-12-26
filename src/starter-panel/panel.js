@@ -3,10 +3,11 @@
 // starter/subscribe websocket command (scan, catalogue, fits, installs, news) and is drawn again at each change; a
 // form being filled in and a focused field are never redrawn under the user.
 import { starterBoxArt, starterCabinet, starterFloors } from "./cabinet.js";
-import { STARTER_HOUSES, starterAnalysis, starterMiniHouse, starterMiniRoom } from "./house.js";
-import { STARTER_ROOM_TYPES, STARTER_ROOMS, starterFold, starterRoomArt, starterRoomType } from "./rooms.js";
+import { STARTER_HOUSES, starterAnalysis, starterMiniHouse } from "./house.js";
+import { STARTER_ROOMS, starterFold, starterRoomArt, starterRoomType } from "./rooms.js";
 import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
 import { STARTER_ART_CSS } from "./art-css.js";
+import { starterArranged, starterBeside, starterDragRoom, starterRoomRows, starterRoomsOf } from "./arrange.js";
 import { starterPanelFold } from "./fold.js";
 import { STARTER_PHONE_CSS, starterPanelPhoneWatch } from "./phone.js";
 import { starterQuiet, starterQuietNews } from "./quiet.js";
@@ -349,6 +350,9 @@ export class StarterPanel extends HTMLElement {
     this._root.addEventListener('click', (ev) => this._click(ev));
     this._root.addEventListener('input', (ev) => this._input(ev));
     this._root.addEventListener('change', (ev) => this._change(ev));
+    this._root.addEventListener('pointerdown', (ev) => {
+      this._dragging = starterDragRoom(ev, (ids) => this._dropRoom(ids));
+    });
     this._root.addEventListener('submit', (ev) => ev.preventDefault());
     // A screenshot that no longer exists (renamed in its repository, no dark twin) is left out rather than shown broken
     this._root.addEventListener(
@@ -392,7 +396,7 @@ export class StarterPanel extends HTMLElement {
       }, 400);
     }
     // A form being changed is not redrawn under the user; a focused field gets its focus and caret back
-    if (this._tab === 'settings' && this._dirty) return;
+    if (this._tab === 'settings' && (this._dirty || this._dragging)) return;
     const active = this._root.activeElement;
     const focus = active?.dataset?.focus;
     const back = focus ? null : this._focused(active);
@@ -751,10 +755,20 @@ export class StarterPanel extends HTMLElement {
     return out.filter((g) => g.list.length);
   }
 
+  // The rooms as they are arranged, without the ones left out
+  _rooms() {
+    const o = this._data?.options;
+    return starterRoomsOf(this._data || {}, o?.room_types, starterArranged(o), this._t()).filter((r) => r.zone !== 'hidden');
+  }
+
+  _areasOf(slug) {
+    const hidden = this._data?.options?.room_hidden || [];
+    return (this._data?.fits?.[slug]?.areas || []).filter((id) => !hidden.includes(id));
+  }
+
   _byRoom(list) {
-    const fits = this._data.fits || {};
-    const out = (this._data.areas || []).map((a) => ({ id: a.id, label: a.name, icon: a.icon || 'mdi:door', list: list.filter((p) => (fits[p.slug]?.areas || []).includes(a.id)) }));
-    const home = list.filter((p) => !(fits[p.slug]?.areas || []).length);
+    const out = this._rooms().map((a) => ({ id: a.id, label: a.name, icon: a.icon || 'mdi:door', list: list.filter((p) => this._areasOf(p.slug).includes(a.id)) }));
+    const home = list.filter((p) => !this._areasOf(p.slug).length);
     if (home.length) out.push({ id: '', label: this._t().whole_home, icon: 'mdi:home-outline', list: home });
     return out.filter((g) => g.list.length);
   }
@@ -1079,6 +1093,7 @@ export class StarterPanel extends HTMLElement {
         this._resetForm = true;
         this._dirty = false;
         this._roomTypes = null;
+        this._arranged = null;
         this._render();
       })
       .catch(() => {});
@@ -1129,34 +1144,48 @@ export class StarterPanel extends HTMLElement {
       </div></form>`;
   }
 
-  // Each area with its illustration, how it was found, and the 29 others when it is being changed
+  // The rooms with what is being changed in the settings, not saved yet
+  _roomsDraft(t, more = {}) {
+    const saved = this._settings?.options || {};
+    return starterRoomsOf(this._data || {}, this._roomTypes || saved.room_types, { ...(this._arranged || starterArranged(saved)), ...more }, t);
+  }
+
+  // Every area in order, the ones left out at the place they come back to
+  _roomOrder() {
+    return this._roomsDraft(this._t(), { hidden: [] }).map((r) => r.id);
+  }
+
   _roomRows(t) {
-    const S = window.Starter;
-    const night = Boolean(this._hass?.themes?.darkMode);
-    const chosen = this._roomTypes || this._settings?.options?.room_types || {};
-    const floors = Object.fromEntries((this._data?.floors || []).map((f) => [f.id, f.name]));
-    const how = { user: ['rec', t.room_chosen], none: ['warn', t.room_unknown] };
-    const areas = this._data?.areas || [];
-    if (!areas.length) return `<div class="empty">${S.esc(t.areas_none)}</div>`;
-    return areas
-      .map((a) => {
-        const { type, from } = starterRoomType(a, chosen);
-        const [cls, label] = how[from] || ['ok', t.room_guessed];
-        const open = this._picking === a.id;
-        const pick = (value, on, art, name) => `<button class="pk" type="button" role="radio" aria-checked="${on}" data-room="${S.esc(a.id)}" data-type="${value}">${art}${S.esc(name)}</button>`;
-        const picks = open
-          ? `<div class="picks" role="radiogroup" aria-label="${S.esc(a.name)}"><p>${S.esc(S.format(t.room_which, { name: a.name }))}</p><div>${pick('', from !== 'user', `<span class="auto">${S.svg('autoFix', 28)}</span>`, t.room_auto)}${STARTER_ROOM_TYPES.map((k) => pick(k, from === 'user' && k === type, starterMiniRoom(k, night), t[`room_${k}`])).join('')}</div></div>`
-          : '';
-        return `<div class="rrow"><span class="thumb-room">${starterMiniRoom(type, night)}</span><div class="grow"><b>${S.esc(a.name)}</b><p>${S.esc([floors[a.floor], t[`room_${type}`]].filter(Boolean).join(' · '))}</p></div><span class="chip ${cls}">${S.esc(label)}</span>
-          <button class="btn" type="button" data-pick="${S.esc(a.id)}" aria-expanded="${open}">${S.esc(open ? t.close : t.change)}</button></div>${picks}`;
-      })
-      .join('');
+    return starterRoomRows(this, t, this._roomsDraft(t));
+  }
+
+  // Every change keeps the whole order as it is shown: the dashboard follows it without knowing the kinds of room
+  _arrange(change) {
+    this._arranged = { ...(this._arranged || starterArranged(this._settings?.options)), ...change };
+    this._arranged.order = this._roomOrder();
+    this._setDirty();
+    this._drawRooms();
+  }
+
+  _dropRoom(ids) {
+    this._dragging = false;
+    const all = this._roomOrder();
+    // The places of the group stay the same, its rooms are dealt again in them
+    const next = [...ids];
+    const order = all.map((id) => (ids.includes(id) ? next.shift() : id));
+    if (order.join() !== all.join()) this._arrange({ order });
   }
 
   // The rooms alone: the rest of the form keeps what was typed
   _drawRooms() {
     const box = this._root?.querySelector('.rooms');
-    if (box) this._paint(box, this._roomRows(this._t()));
+    if (!box) return;
+    const back = this._focused(this._root.activeElement);
+    this._paint(box, this._roomRows(this._t()), true);
+    let el = back && this._root.querySelectorAll(back.selector)[back.index];
+    // At the end of its floor, a room only has the other arrow left
+    if (el?.disabled) el = el.parentElement.querySelector('button:not([disabled])');
+    el?.focus({ preventScroll: true });
   }
 
   _setDirty() {
@@ -1169,6 +1198,7 @@ export class StarterPanel extends HTMLElement {
   _saveSettings() {
     const form = this._root.querySelector('[data-form="settings"]');
     if (!form) return;
+    const rooms = this._arranged || starterArranged(this._settings?.options);
     const options = {
       badge: form.querySelector('[name=badge]').checked,
       news_fit_only: form.querySelector('[name=news_fit_only]').checked,
@@ -1177,6 +1207,9 @@ export class StarterPanel extends HTMLElement {
       phone_header: form.querySelector('[name=phone_header]').value,
       house_style: form.querySelector('[name=house_style]:checked')?.value || STARTER_HOUSES[0],
       room_types: this._roomTypes || this._settings?.options?.room_types || {},
+      room_levels: rooms.levels,
+      room_order: rooms.order,
+      room_hidden: rooms.hidden,
     };
     this._hass
       .callWS({ type: 'starter/settings/update', options })
@@ -1185,6 +1218,9 @@ export class StarterPanel extends HTMLElement {
         this._dirty = false;
         this._resetForm = true;
         this._roomTypes = null;
+        this._arranged = null;
+        // The dashboard is planned again with the rooms as they are now
+        this._plan = null;
         this._render();
       })
       .catch(async (err) => {
@@ -1252,6 +1288,21 @@ export class StarterPanel extends HTMLElement {
     if (d.pick) {
       this._picking = this._picking === d.pick ? null : d.pick;
       return this._drawRooms();
+    }
+    if (d.level) {
+      const { levels } = this._arranged || starterArranged(this._settings?.options);
+      // It arrives after the rooms already there
+      return this._arrange({ levels: { ...levels, [d.of]: d.level }, order: [...this._roomOrder().filter((id) => id !== d.of), d.of] });
+    }
+    if (d.up || d.down) {
+      const id = d.up || d.down;
+      const other = starterBeside(this._roomsDraft(this._t()), this._t(), id, d.up ? -1 : 1);
+      return other && this._arrange({ order: this._roomOrder().map((r) => (r === id ? other : r === other ? id : r)) });
+    }
+    if (d.hideRoom || d.showRoom) {
+      const { hidden } = this._arranged || starterArranged(this._settings?.options);
+      this._picking = null;
+      return this._arrange({ hidden: d.hideRoom ? [...hidden, d.hideRoom] : hidden.filter((id) => id !== d.showRoom) });
     }
     if (d.room) {
       const { [d.room]: _old, ...types } = this._roomTypes || this._settings?.options?.room_types || {};

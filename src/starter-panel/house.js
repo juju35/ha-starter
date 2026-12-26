@@ -6,7 +6,7 @@ import { starterDrawers } from "./cabinet.js";
 import { hmHouseSvg } from "./house-art.js";
 import { HA_STYLE } from "./house-art-shells.js";
 import { STARTER_SITE_WALL, starterSiteHouse } from "./house-juju35.js";
-import { STARTER_OUTDOOR, STARTER_ROOMS, starterRoomArt, starterRoomType } from "./rooms.js";
+import { STARTER_ROOMS, starterRoomArt } from "./rooms.js";
 import { starterFound, starterTablet } from "./tablet.js";
 
 export const STARTER_HOUSES = ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin'];
@@ -46,25 +46,13 @@ export function starterHouse({ style, night, rows, width }) {
 /** The areas with their kind of room, what was found in them and their projects, where the house puts them. */
 export function starterHomeRooms(panel) {
   const d = panel._data;
-  const chosen = d.options?.room_types || {};
-  const levels = new Map((d.floors || []).map((f, i) => [f.id, { ...f, i }]));
   const shown = panel._projects().filter((p) => d.fits?.[p.slug]?.fits && d.status?.[p.slug] !== 'hidden');
-  const rooms = (d.areas || []).map((area) => ({
-    id: area.id,
-    name: area.name,
-    found: area.found || [],
-    floor: levels.get(area.floor) || null,
-    ...starterRoomType(area, chosen),
-    list: shown.filter((p) => (d.fits[p.slug].areas || []).includes(area.id)),
-  }));
-  const alone = shown.filter((p) => !(d.fits[p.slug].areas || []).length);
-  const outside = (r) => STARTER_OUTDOOR.includes(r.type);
-  const under = (r) => !outside(r) && (r.floor?.level ?? 0) < 0;
-  const order = (r) => (r.floor ? r.floor.i : levels.size);
+  const rooms = panel._rooms().map((r) => ({ ...r, found: r.found || [], list: shown.filter((p) => panel._areasOf(p.slug).includes(r.id)) }));
+  const alone = shown.filter((p) => !panel._areasOf(p.slug).length);
   return {
-    inside: rooms.filter((r) => !outside(r) && !under(r)).sort((a, b) => order(a) - order(b)),
-    outside: rooms.filter(outside),
-    under: rooms.filter(under),
+    inside: rooms.filter((r) => r.zone === 'inside'),
+    outside: rooms.filter((r) => r.zone === 'outside'),
+    under: rooms.filter((r) => r.zone === 'under'),
     whole: alone.filter((p) => !STARTER_BASEMENT.includes(p.category)),
     basement: alone.filter((p) => STARTER_BASEMENT.includes(p.category)),
   };

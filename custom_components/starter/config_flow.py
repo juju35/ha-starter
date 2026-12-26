@@ -16,6 +16,9 @@ from .const import (
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
     CONF_PHONE_HEADER,
+    CONF_ROOM_HIDDEN,
+    CONF_ROOM_LEVELS,
+    CONF_ROOM_ORDER,
     CONF_ROOM_TYPES,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
@@ -24,6 +27,7 @@ from .const import (
     HOUSE_STYLES,
     NAME,
     PHONE_HEADERS,
+    ROOM_LEVELS,
     ROOM_TYPES,
 )
 
@@ -48,10 +52,14 @@ def clean_options(options: dict[str, Any]) -> dict[str, Any]:
     out[CONF_PHONE_HEADER] = phone if phone in PHONE_HEADERS else "normal"
     style = options.get(CONF_HOUSE_STYLE)
     out[CONF_HOUSE_STYLE] = style if style in HOUSE_STYLES else HOUSE_STYLES[0]
-    rooms = options.get(CONF_ROOM_TYPES)
-    out[CONF_ROOM_TYPES] = {
-        str(area): kind for area, kind in (rooms.items() if isinstance(rooms, dict) else ()) if kind in ROOM_TYPES
-    }
+    for key, choices in ((CONF_ROOM_TYPES, ROOM_TYPES), (CONF_ROOM_LEVELS, ROOM_LEVELS)):
+        rooms = options.get(key)
+        out[key] = {
+            str(area): value for area, value in (rooms.items() if isinstance(rooms, dict) else ()) if value in choices
+        }
+    for key in (CONF_ROOM_ORDER, CONF_ROOM_HIDDEN):
+        areas = options.get(key)
+        out[key] = list(dict.fromkeys(a for a in (areas if isinstance(areas, list) else ()) if isinstance(a, str)))
     return out
 
 

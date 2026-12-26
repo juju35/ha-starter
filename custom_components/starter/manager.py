@@ -40,6 +40,9 @@ from .const import (
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
     CONF_PHONE_HEADER,
+    CONF_ROOM_HIDDEN,
+    CONF_ROOM_LEVELS,
+    CONF_ROOM_ORDER,
     CONF_ROOM_TYPES,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
@@ -363,6 +366,9 @@ class StarterManager:
                 CONF_PHONE_HEADER: self.option(CONF_PHONE_HEADER, "normal"),
                 CONF_HOUSE_STYLE: self.option(CONF_HOUSE_STYLE, HOUSE_STYLES[0]),
                 CONF_ROOM_TYPES: self.option(CONF_ROOM_TYPES, {}),
+                CONF_ROOM_LEVELS: self.option(CONF_ROOM_LEVELS, {}),
+                CONF_ROOM_ORDER: self.option(CONF_ROOM_ORDER, []),
+                CONF_ROOM_HIDDEN: self.option(CONF_ROOM_HIDDEN, []),
             },
         }
         if with_catalog:
@@ -447,7 +453,8 @@ class StarterManager:
     def dashboard_plan(self, slugs: list[str], mode: str) -> dict[str, Any]:
         if self.home is None:
             return {"views": []}
-        return plan(self.home, self.catalog, self.fits, slugs, mode)
+        order, hidden = self.option(CONF_ROOM_ORDER, []), self.option(CONF_ROOM_HIDDEN, [])
+        return plan(self.home, self.catalog, self.fits, slugs, mode, order, hidden)
 
     def install(self, slugs: list[str], on_done: Callable[[], None] | None = None) -> mp.InstallJob:
         """Start installing these projects (raises when a job runs or the Marketplace can't install)."""

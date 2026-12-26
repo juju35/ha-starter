@@ -111,7 +111,7 @@ export const STARTER_ROOMS = {
   game_room: { wall: 'peach' },
   home_cinema: { wall: 'plum', floor: '#4e1f36' },
   gym: { wall: 'cool', floor: '#4b5866' },
-  garage: { art: 'kitchen', wall: 'kitchen', x: 636, w: 456, k: 1.08, left: 20, floor: 'rgb(205 216 212/.8)' },
+  garage: { art: 'kitchen', wall: 'kitchen', x: 641, w: 451, k: 1.08, left: 25, floor: 'rgb(205 216 212/.8)' },
   workshop: { wall: 'workshop', floor: '#98a1ab' },
   server_room: { art: 'cellar', wall: 'cellar', x: 0, w: 580, k: 0.93, full: true, floor: 'rgb(108 118 131/.5)' },
   cellar: { art: 'wine_cellar', wall: 'cellar', floor: 'rgb(139 147 160/.55)', high: 14 },

@@ -10,6 +10,7 @@ changed.
 from __future__ import annotations
 
 import re
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from .scanner import Fit, Home
@@ -30,8 +31,10 @@ def _card(rule_card: dict[str, Any], value: str | None) -> dict[str, Any]:
     return card
 
 
-def cards_of(slug: str, rule: dict[str, Any], fit: Fit) -> list[tuple[str | None, dict[str, Any]]]:
-    """(area id or None, card config) for each card a project puts on the dashboard."""
+def cards_of(
+    slug: str, rule: dict[str, Any], fit: Fit, hidden: Collection[str] = ()
+) -> list[tuple[str | None, dict[str, Any]]]:
+    """(area id or None, card config) for each card a project puts on the dashboard, `hidden` areas left out."""
     rule_card = rule.get("card")
     if not rule_card or not fit.fits:
         return []
@@ -40,8 +43,9 @@ def cards_of(slug: str, rule: dict[str, Any], fit: Fit) -> list[tuple[str | None
     if scope == "home":
         out.append((None, _card(rule_card, None)))
     elif scope == "area":
-        out.extend((area, _card(rule_card, area)) for area in fit.areas)
-        if not fit.areas:
+        areas = [area for area in fit.areas if area not in hidden]
+        out.extend((area, _card(rule_card, area)) for area in areas)
+        if not areas:
             out.append((None, _card({**rule_card, "key": None}, None)))
     elif scope == "entity":
         seen = set()
@@ -56,6 +60,7 @@ def cards_of(slug: str, rule: dict[str, Any], fit: Fit) -> list[tuple[str | None
             if device and device not in seen:
                 seen.add(device)
                 out.append((hit["area_id"], _card(rule_card, device)))
+    out = [(area, card) for area, card in out if area not in hidden]
     for _area, card in out:
         card["_starter"] = slug
     return out
@@ -67,9 +72,11 @@ def plan(
     fits: dict[str, Fit],
     slugs: list[str],
     mode: str = "both",
+    order: Sequence[str] = (),
+    hidden: Collection[str] = (),
 ) -> dict[str, Any]:
     """The views of the starter dashboard for these projects. Each card carries `_starter` (its project), which the
-    panel uses for the preview and removes before saving."""
+    panel uses for the preview and removes before saving. The rooms follow `order` (area ids), then their names."""
     projects = {p["slug"]: p for p in catalog["projects"]}
     categories = {c["id"]: c for c in catalog.get("categories", [])}
     rooms: dict[str, list[dict[str, Any]]] = {}
@@ -78,13 +85,16 @@ def plan(
         project = projects.get(slug)
         if not project or not project.get("rule") or slug not in fits:
             continue
-        for area, card in cards_of(slug, project["rule"], fits[slug]):
+        for area, card in cards_of(slug, project["rule"], fits[slug], hidden):
             if area and area in home.areas and mode in ("rooms", "both"):
                 rooms.setdefault(area, []).append(card)
             elif mode in ("themes", "both") or not area:
                 themes.setdefault(project["category"], []).append(card)
     views = []
-    for area_id, cards in sorted(rooms.items(), key=lambda kv: home.areas[kv[0]]["name"].lower()):
+    rank = {area: i for i, area in enumerate(order)}
+    for area_id, cards in sorted(
+        rooms.items(), key=lambda kv: (rank.get(kv[0], len(rank)), home.areas[kv[0]]["name"].lower())
+    ):
         area = home.areas[area_id]
         views.append(
             {
@@ -95,8 +105,8 @@ def plan(
                 "cards": cards[:MAX_CARDS],
             }
         )
-    order = [c["id"] for c in catalog.get("categories", [])]
-    for cat_id, cards in sorted(themes.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99):
+    ids = [c["id"] for c in catalog.get("categories", [])]
+    for cat_id, cards in sorted(themes.items(), key=lambda kv: ids.index(kv[0]) if kv[0] in ids else 99):
         cat = categories.get(cat_id, {"label": cat_id, "icon": "mdi:shape"})
         views.append(
             {

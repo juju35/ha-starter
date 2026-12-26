@@ -1,0 +1,122 @@
+// ── Your rooms: where each one is ──
+// The areas of Home Assistant as the user arranged them (settings): in the house or in the basement, in which order on
+// their floor, or left out. The Analysis, « By room » and the dashboard follow it; the floors stay those of Home Assistant.
+import { STARTER_OUTDOOR, STARTER_ROOM_TYPES, starterRoomType } from "./rooms.js";
+import { starterMiniRoom } from "./house.js";
+
+/** What is saved about the rooms, each part with its default. */
+export const starterArranged = (options) => ({ levels: options?.room_levels || {}, order: options?.room_order || [], hidden: options?.room_hidden || [] });
+
+const starterUnder = (floor) => (floor?.level ?? 0) < 0;
+
+/** The areas in the order they are shown, each with its kind of room, its floor and its zone (inside, outside, under, hidden). */
+export function starterRoomsOf(data, types, { levels, order, hidden }, t) {
+  const floors = (data.floors || []).map((f, i) => ({ ...f, i }));
+  const home = { id: null, name: '', i: floors.length };
+  // A room moved joins the floor of Home Assistant that is there, when there is one
+  const ground = [...floors].reverse().find((f) => !starterUnder(f)) || home;
+  const basement = floors.find(starterUnder) || { id: ':under', name: t.basement, level: -1, i: floors.length + 1 };
+  const rank = new Map(order.map((id, i) => [id, i]));
+  const zones = ['inside', 'outside', 'under', 'hidden'];
+  return (data.areas || [])
+    .map((area, i) => {
+      const kind = starterRoomType(area, types || {});
+      const own = floors.find((f) => f.id === area.floor) || home;
+      const under = levels[area.id] ? levels[area.id] === 'basement' : starterUnder(own);
+      const zone = hidden.includes(area.id) ? 'hidden' : STARTER_OUTDOOR.includes(kind.type) ? 'outside' : under ? 'under' : 'inside';
+      const floor = zone === 'under' && !starterUnder(own) ? basement : zone === 'inside' && starterUnder(own) ? ground : own;
+      return { ...area, ...kind, zone, floor, at: rank.get(area.id) ?? order.length + i };
+    })
+    .sort((a, b) => zones.indexOf(a.zone) - zones.indexOf(b.zone) || (['inside', 'under'].includes(a.zone) ? a.floor.i - b.floor.i : 0) || a.at - b.at);
+}
+
+/** The rooms in groups with a title: one per floor, then outside, the basement and the ones left out. */
+function starterRoomGroups(rooms, t) {
+  const groups = [];
+  for (const r of rooms) {
+    const id = r.zone === 'inside' || r.zone === 'under' ? `${r.zone}:${r.floor.id}` : r.zone;
+    const title = { outside: t.outdoors, hidden: t.rooms_ignored }[r.zone] || r.floor.name || t.place_house;
+    if (groups[groups.length - 1]?.id !== id) groups.push({ id, title, zone: r.zone, rooms: [] });
+    groups[groups.length - 1].rooms.push(r);
+  }
+  return groups;
+}
+
+/** The list of the settings: a row per room, to drag, to move with its arrows, to put in the basement or to leave out. */
+export function starterRoomRows(panel, t, rooms) {
+  const S = window.Starter;
+  const night = Boolean(panel._hass?.themes?.darkMode);
+  if (!rooms.length) return `<div class="empty">${S.esc(t.areas_none)}</div>`;
+  const lang = panel._hass?.locale?.language || panel._hass?.language;
+  const change = t.change.toLocaleLowerCase(lang);
+  const picks = (r) => {
+    const pick = (value, on, art, name) => `<button class="pk" type="button" role="radio" aria-checked="${on}" data-room="${S.esc(r.id)}" data-type="${value}">${art}${S.esc(name)}</button>`;
+    const all = STARTER_ROOM_TYPES.map((k) => pick(k, r.from === 'user' && k === r.type, starterMiniRoom(k, night), t[`room_${k}`]));
+    return `<div class="picks" role="radiogroup" aria-label="${S.esc(r.name)}"><p>${S.esc(S.format(t.room_which, { name: r.name }))}</p><div>${pick('', r.from !== 'user', `<span class="auto">${S.svg('autoFix', 28)}</span>`, t.room_auto)}${all.join('')}</div></div>`;
+  };
+  const row = (r, i, list) => {
+    const id = S.esc(r.id);
+    const open = panel._picking === r.id;
+    const named = (key) => {
+      const label = S.esc(S.format(t[key], { name: r.name }));
+      return `aria-label="${label}" title="${label}"`;
+    };
+    const off = r.zone === 'hidden';
+    const place = (value, on, label) => `<button type="button" data-level="${value}" data-of="${id}" aria-pressed="${on}">${S.esc(label)}</button>`;
+    const under = r.zone === 'under';
+    const where = r.zone === 'outside' ? '' : `<div class="seg" role="group" ${named('room_where')}>${place('house', !under, t.place_house)}${place('basement', under, t.basement)}</div>`;
+    const tools = off
+      ? `<button class="btn" type="button" data-show-room="${id}">${S.svg('eye')}${S.esc(t.show_room)}</button>`
+      : `${where}<span class="ud"><button class="rb" type="button" data-up="${id}" ${named('move_up')} ${i ? '' : 'disabled'}>${S.svg('chevronUp')}</button><button class="rb" type="button" data-down="${id}" ${named('move_down')} ${i < list.length - 1 ? '' : 'disabled'}>${S.svg('chevronDown')}</button></span><button class="rb" type="button" data-hide-room="${id}" ${named('ignore_room')}>${S.svg('eyeOffOutline')}</button>`;
+    return `<div class="rit" data-id="${id}"><div class="rrow${off ? ' off' : ''}">${off ? '' : `<span class="grip" aria-hidden="true">${S.svg('grip')}</span>`}<span class="thumb-room">${starterMiniRoom(r.type, night)}</span>
+      <div class="grow"><b>${S.esc(r.name)}</b><button class="lnk" type="button" data-pick="${id}" aria-expanded="${open}">${S.esc(t[`room_${r.type}`])} · ${S.esc(open ? t.close.toLocaleLowerCase(lang) : change)}</button>${r.from === 'none' ? `<span class="chip warn">${S.esc(t.room_unknown)}</span>` : ''}</div>${tools}</div>${open ? picks(r) : ''}</div>`;
+  };
+  return starterRoomGroups(rooms, t)
+    .map((g) => `<h3 class="rz">${S.esc(g.title)}${g.zone === 'hidden' ? `<small>${S.esc(t.rooms_ignored_hint)}</small>` : ''}</h3><div class="rzone">${g.rooms.map(row).join('')}</div>`)
+    .join('');
+}
+
+/** The room before (-1) or after (1) this one in its group, none at the end. */
+export function starterBeside(rooms, t, id, by) {
+  const list = starterRoomGroups(rooms, t).find((g) => g.rooms.some((r) => r.id === id))?.rooms.map((r) => r.id) || [];
+  return list[list.indexOf(id) + by];
+}
+
+/** A row dragged by its handle, among the rows of its group: `done` gets the ids of the group in their new order. */
+export function starterDragRoom(ev, done) {
+  const grip = ev.target.closest?.('.grip');
+  const item = grip?.closest('.rit');
+  if (!item || ev.button) return false;
+  ev.preventDefault();
+  const zone = item.parentElement;
+  const grab = ev.clientY - item.getBoundingClientRect().top;
+  let shift = 0;
+  const follow = (y) => {
+    // Where the row is without its shift, whatever the scroll
+    const top = item.getBoundingClientRect().top - shift;
+    shift = y - grab - top;
+    item.style.transform = `translateY(${shift}px)`;
+  };
+  const move = (e) => {
+    follow(e.clientY);
+    const box = item.getBoundingClientRect();
+    const [prev, next] = [item.previousElementSibling, item.nextElementSibling].map((el) => el && { el, box: el.getBoundingClientRect() });
+    if (prev && box.top < prev.box.top + prev.box.height / 2) zone.insertBefore(item, prev.el);
+    else if (next && box.bottom > next.box.top + next.box.height / 2) zone.insertBefore(next.el, item);
+    else return;
+    follow(e.clientY);
+    item.scrollIntoView({ block: 'nearest' });
+  };
+  const end = () => {
+    grip.removeEventListener('pointermove', move);
+    grip.removeEventListener('lostpointercapture', end);
+    item.classList.remove('drag');
+    item.style.transform = '';
+    done([...zone.children].map((el) => el.dataset.id));
+  };
+  item.classList.add('drag');
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('lostpointercapture', end);
+  grip.setPointerCapture(ev.pointerId);
+  return true;
+}
