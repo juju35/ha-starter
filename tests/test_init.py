@@ -379,6 +379,15 @@ def test_house_and_rooms_options() -> None:
     assert options["house_style"] == "juju35"
     assert options["room_types"] == {"a": "gym"}
     assert clean_options({"house_style": "cabin", "room_types": None})["house_style"] == "cabin"
+    assert (options["room_levels"], options["room_order"], options["room_hidden"]) == ({}, [], [])
+    options = clean_options(
+        {"room_levels": {"a": "basement", "b": "moon"}, "room_order": ["b", "a", "b", 3], "room_hidden": "a"}
+    )
+    assert (options["room_levels"], options["room_order"], options["room_hidden"]) == (
+        {"a": "basement"},
+        ["b", "a"],
+        [],
+    )
 
 
 async def test_floors_steps_and_settings(hass: HomeAssistant, hass_ws_client) -> None:
@@ -423,3 +432,31 @@ async def test_steps_of_an_installation_stay_out_of_the_history(hass: HomeAssist
     state = next(s for s in hass.states.async_all("sensor") if "summary" in s.attributes)
     assert len(state.attributes["job"]["steps"]) == 200
     assert {"job", "installing"} <= state.state_info["unrecorded_attributes"]
+
+
+async def test_dashboard_follows_the_rooms(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    attic = ar.async_get(hass).async_create("Attic")
+    entities = er.async_get(hass)
+    beam = entities.async_get_or_create("light", "demo_source", "beam", suggested_object_id="beam").entity_id
+    entities.async_update_entity(beam, area_id=attic.id)
+    hass.states.async_set(beam, "on", {"friendly_name": "Beam"})
+    await m.async_scan()
+    slugs = ["ha-light-card", "ha-room-card"]
+
+    def rooms(mode: str = "rooms") -> list[str]:
+        return [v["title"] for v in m.dashboard_plan(slugs, mode)["views"] if v["kind"] == "room"]
+
+    def choose(**options: list[str]) -> None:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, **options})
+
+    assert rooms() == ["Attic", "Living room"], "by name until they are arranged"
+    living = ar.async_get(hass).async_get_area_by_name("Living room")
+    choose(room_order=[living.id, attic.id])
+    assert rooms() == ["Living room", "Attic"]
+    choose(room_hidden=[attic.id])
+    assert rooms("both") == ["Living room"]
+    for mode in ("rooms", "themes", "both"):
+        assert beam not in str(m.dashboard_plan(slugs, mode)), "no card of the room left out"
+    assert living.id not in str(await async_get_config_entry_diagnostics(hass, entry))

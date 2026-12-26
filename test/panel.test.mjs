@@ -410,7 +410,7 @@ test('settings: the house and the illustration of each room', () => {
   click(p, { room: 'x', type: 'gym' });
   assert.deepEqual({ ...p._roomTypes }, { x: 'gym' });
   assert.ok(p._dirty);
-  assert.match(p._roomRows(t), /Chosen by you/);
+  assert.match(p._roomRows(t), /aria-checked="true" data-room="x" data-type="gym"/);
   click(p, { room: 'x', type: '' });
   assert.deepEqual({ ...p._roomTypes }, {}, 'automatic again');
 });
@@ -512,4 +512,60 @@ test("what's new, with nothing new: the last 7 days, else projects to discover",
   const month = await open(null, '30');
   assert.deepEqual(month.asked, ['news 30']);
   assert.match(month.html, /Nothing new in the last 30 days/);
+});
+
+test('settings: the rooms in the basement, in their order, or left out', async () => {
+  const p = panel();
+  const t = p._t();
+  p._drawBanner = () => {};
+  p._render = () => {};
+  p._data.floors = [{ id: 'up', name: 'Upstairs', level: 1 }, { id: 'down', name: 'Ground', level: 0 }];
+  p._data.areas = [
+    { id: 'garden', name: 'Garden', floor: null }, { id: 'kitchen', name: 'Kitchen', floor: 'down' }, { id: 'living_room', name: 'Living room', floor: 'down' },
+    { id: 'laundry', name: 'Laundry', floor: 'down' }, { id: 'bedroom', name: 'Bedroom', floor: 'up' },
+  ];
+  const zones = () => Object.entries(Object.groupBy(p._roomsDraft(t), (r) => (r.zone === 'inside' ? r.floor.name : r.zone))).map(([k, list]) => `${k}: ${list.map((r) => r.id)}`);
+  assert.deepEqual(zones(), ['Upstairs: bedroom', 'Ground: kitchen,living_room,laundry', 'outside: garden']);
+  click(p, { level: 'basement', of: 'laundry' });
+  click(p, { down: 'kitchen' });
+  assert.deepEqual(zones(), ['Upstairs: bedroom', 'Ground: living_room,kitchen', 'outside: garden', 'under: laundry']);
+  assert.match(p._roomRows(t), />Basement<\/h3>/);
+  click(p, { down: 'kitchen' });
+  assert.deepEqual(zones()[1], 'Ground: living_room,kitchen', 'the last one stays there');
+  // Left out, then back at its place
+  click(p, { hideRoom: 'living_room' });
+  assert.deepEqual(zones(), ['Upstairs: bedroom', 'Ground: kitchen', 'outside: garden', 'under: laundry', 'hidden: living_room']);
+  click(p, { showRoom: 'living_room' });
+  assert.deepEqual(zones()[1], 'Ground: living_room,kitchen');
+  p._dropRoom(['kitchen', 'living_room']);
+  assert.deepEqual(zones()[1], 'Ground: kitchen,living_room');
+  click(p, { hideRoom: 'living_room' });
+
+  let sent;
+  p._root = { querySelector: () => ({ querySelector: () => ({ checked: true, value: 'x' }), querySelectorAll: () => [] }) };
+  p._hass.callWS = async (m) => { sent = m.options; return { options: m.options }; };
+  p._saveSettings();
+  await new Promise((r) => setTimeout(r));
+  assert.deepEqual({ ...sent.room_levels }, { laundry: 'basement' });
+  assert.deepEqual([...sent.room_order], ['bedroom', 'kitchen', 'living_room', 'garden', 'laundry']);
+  assert.deepEqual([...sent.room_hidden], ['living_room']);
+
+  // The Analysis and « By room » follow
+  p._data.options = { ...p._data.options, ...sent };
+  p._data.fits['ha-vacuum-card'].areas = ['living_room'];
+  p._data.fits['ha-light-card'].areas = ['living_room', 'kitchen'];
+  const groups = p._byRoom(['ha-vacuum-card', 'ha-light-card'].map((s) => p._project(s)));
+  assert.deepEqual(groups.map((g) => `${g.id}: ${g.list.map((x) => x.slug)}`), ['kitchen: ha-light-card', ': ha-vacuum-card'], 'the project of the room left out is for the whole home');
+  const home = p._analysis(t);
+  assert.doesNotMatch(home, />Living room</);
+  assert.ok(home.indexOf('>Laundry<') > home.indexOf('>Garden<'), 'under the lawn');
+});
+
+test('rooms moved between the house and the basement join the floor that is there', () => {
+  const p = panel();
+  const t = p._t();
+  p._data.floors = [{ id: 'g', name: 'Ground', level: 0 }, { id: 'c', name: 'Souterrain', level: -1 }];
+  p._data.areas = [{ id: 'a', name: 'Kitchen', floor: 'g' }, { id: 'b', name: 'Gym', floor: 'c' }];
+  p._settings.options.room_levels = { a: 'basement', b: 'house' };
+  assert.deepEqual(p._roomsDraft(t).map((r) => `${r.id} ${r.zone} ${r.floor.name}`), ['b inside Ground', 'a under Souterrain']);
 });

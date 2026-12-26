@@ -34,7 +34,7 @@ export function starterFiche(panel, t, p, wide) {
   const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
   const why = [
     ...(fit.reasons || []).map((r) => `<span class="ok chip flat trunc" title="${S.esc(r)}">${S.esc(r)}</span>`),
-    ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
+    ...panel._areasOf(p.slug).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
   ];
   if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="chip warn">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);
   if (s === 'other') why.push(`<span class="chip mut">${S.esc(t.st_other)}</span>`);

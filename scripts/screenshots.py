@@ -448,6 +448,9 @@ STATE = {
         "hide_header": "never",
         "house_style": "juju35",
         "room_types": {"back_room": "game_room"},
+        "room_levels": {"garage": "basement"},
+        "room_order": [],
+        "room_hidden": ["back_room"],
     },
 }
 JOB = {

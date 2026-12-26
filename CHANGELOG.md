@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 - 2026-12-26
+
+### Features
+- **Your rooms**: arrange them in the settings as they are at home. Each room goes in the house or in the basement, takes its place on its floor by dragging it or with its arrows, or is left out.
+- The Analysis, *By room* and the Starter dashboard follow this order, without the rooms left out; a project found only in one of these is shown for the whole home.
+
+### Fixes
+- **Your rooms**: the garage no longer shows a piece of the pillar beside it.
+
 ## 1.7.1 - 2026-12-26
 
 ### Fixes

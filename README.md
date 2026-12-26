@@ -120,6 +120,9 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
 | House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home* |
 | Your rooms | Automatic | The illustration of each area, among 29 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
+| Where each room is | Home Assistant's floors | *House* or *Basement* for each area: a room in the basement is drawn under the lawn (panel only) |
+| Order of the rooms | Home Assistant's | Drag the rooms, or use their arrows, within their floor: the Analysis, *By room* and the Starter dashboard follow it (panel only) |
+| Rooms left out | none | Areas that are not in the house, in *By room* or on the Starter dashboard; the projects found only there stay recommended, for the whole home (panel only) |
 
 The same options are in the panel's **Settings** tab.
 
