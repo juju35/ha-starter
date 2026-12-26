@@ -7,6 +7,7 @@
 - The Analysis, *By room* and the Starter dashboard follow this order, without the rooms left out; a project found only in one of these is shown for the whole home.
 
 ### Fixes
+- **Panel**: every tab starts from its top and as it was at first, the browser's back button included, instead of staying where you left it; the projects in your box are kept.
 - **Your rooms**: the garage no longer shows a piece of the pillar beside it.
 
 ## 1.7.1 - 2026-12-26

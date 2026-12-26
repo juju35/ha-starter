@@ -569,3 +569,28 @@ test('rooms moved between the house and the basement join the floor that is ther
   p._settings.options.room_levels = { a: 'basement', b: 'house' };
   assert.deepEqual(p._roomsDraft(t).map((r) => `${r.id} ${r.zone} ${r.floor.name}`), ['b inside Ground', 'a under Souterrain']);
 });
+
+test('a tab opened again starts from its top, as it was at first', () => {
+  const p = panel();
+  p._loadNews = () => {};
+  p._loadSettings = () => {};
+  p._tab = 'recommend';
+  click(p, { view: 'room' });
+  click(p, { more: 'kitchen' });
+  p._q = 'light';
+  let tops = 0;
+  p._root = { querySelector: () => ({ scrollIntoView: () => { tops += 1; } }) };
+  p._go('settings');
+  p._arranged = { levels: {}, order: ['a'], hidden: [] };
+  p._dirty = true;
+  p._go('recommend');
+  assert.equal(tops, 2);
+  assert.deepEqual([p._view, p._q, p._opened.size, p._arranged, p._dirty], ['category', '', 0, null, false]);
+  assert.ok(p._sel.has('ha-light-card'), 'the box is kept');
+  p._go('recommend');
+  assert.equal(tops, 3, 'the tab shown: back to its top');
+  // A room of the house still opens on its projects
+  p._tab = 'analysis';
+  p._goRoom('kitchen');
+  assert.deepEqual([p._view, [...p._opened]], ['room', ['kitchen']]);
+});

@@ -197,8 +197,11 @@ export class StarterPanel extends HTMLElement {
 
   connectedCallback() {
     this._onPop = this._onPop || (() => {
-      this._tab = this._tabFromUrl();
-      this._render();
+      const tab = this._tabFromUrl();
+      if (tab === this._tab) return;
+      this._open(tab);
+      // The browser puts the page back where it was after this event
+      requestAnimationFrame(() => this._top());
     });
     window.addEventListener('popstate', this._onPop);
     // The house is drawn for its width: again when it changes for good, not at every pixel
@@ -290,16 +293,8 @@ export class StarterPanel extends HTMLElement {
     return STARTER_PANEL_TABS.includes(tab) ? tab : 'recommend';
   }
 
-  _go(tab) {
-    if (tab === this._tab) return;
-    this._tab = tab;
-    // Searches, filters and the dashboard preview start again on a tab change
-    this._q = '';
-    this._filter = 'all';
-    this._settings = null;
-    this._drawer = null;
-    this._picking = null;
-    this._last = null;
+  _go(tab, state) {
+    if (tab === this._tab && !state) return this._top();
     try {
       const params = new URLSearchParams(window.location.search);
       params.set('tab', tab);
@@ -307,21 +302,47 @@ export class StarterPanel extends HTMLElement {
     } catch (_e) {
       /* no history: the tab still changes */
     }
+    this._open(tab, state);
+  }
+
+  // Every tab starts again from its top, as it was at first: only the box is kept. `state`: what it opens on instead
+  _open(tab, state = {}) {
+    this._tab = tab;
+    Object.assign(this, {
+      _q: '',
+      _filter: 'all',
+      _view: 'category',
+      _scope: 'recommended',
+      _allFloors: false,
+      _allRooms: false,
+      _opened: new Set(),
+      _drawer: null,
+      _last: null,
+      _period: 'visit',
+      _mode: 'both',
+      _dview: 0,
+      _created: null,
+      _settings: null,
+      _picking: null,
+      _roomTypes: null,
+      _arranged: null,
+      _dirty: false,
+      ...state,
+    });
     if (tab === 'news') this._loadNews();
     if (tab === 'dashboard') this._loadPlan();
     if (tab === 'settings') this._loadSettings();
     this._render();
-    // The tabs do not have the same height: a drawer opened at the bottom of the house shows its cards, not their end
+    this._top();
+  }
+
+  _top() {
     this._root?.querySelector('.page')?.scrollIntoView?.({ block: 'start' });
   }
 
   // From a room of the house to all its projects, in the Recommendations by room
   _goRoom(id) {
-    this._view = 'room';
-    this._scope = 'recommended';
-    this._allFloors = true;
-    this._opened.add(id);
-    this._go('recommend');
+    this._go('recommend', { _view: 'room', _allFloors: true, _opened: new Set([id]) });
     this._root?.querySelector(`[data-floor=${JSON.stringify(id)}]`)?.scrollIntoView?.({ block: 'start' });
   }
 
@@ -1267,11 +1288,7 @@ export class StarterPanel extends HTMLElement {
       const again = this._drawer === d.drawer;
       this._drawer = again ? null : d.drawer;
       if (!d.go) return this._render();
-      const id = d.drawer;
-      this._go('recommend');
-      this._view = 'category';
-      this._drawer = id;
-      return this._render();
+      return this._go('recommend', { _drawer: d.drawer });
     }
     if (d.rooms) {
       this._allRooms = d.rooms === '1';
