@@ -90,7 +90,7 @@ export function starterFloors(panel, t, groups) {
         .map((p) => `<div class="big">${starterTablet(panel, t, p, 'lg')}<div class="nb"><span>${S.esc(p.title)}</span></div><div class="act">${panel._data.installed?.[p.slug]?.update ? panel._choice(t, p) : ''}${panel._hideBtn(t, p)}${panel._infoBtn(t, p)}</div></div>`)
         .join('');
       const more = all ? '' : `<button class="txt" data-more="${S.esc(g.id)}">+ ${S.esc(panel._plural('projects', g.list.length - list.length))}</button>`;
-      return `<section class="cell floor w-${STARTER_ROOMS[type].wall}">${starterRoomArt(type, night, 868)}<div class="in"><div class="who"><h2 class="rn">${S.esc(g.label)}</h2><p>${S.esc(panel._plural('projects', g.list.length))}</p>${starterFound(area?.found)}<div class="tail">${starterGroupTail(panel, t, g, t.whole_room)}</div>${more}</div><div class="bigs">${cards}</div></div></section>`;
+      return `<section class="cell floor w-${STARTER_ROOMS[type].wall}" data-floor="${S.esc(g.id)}">${starterRoomArt(type, night, 868)}<div class="in"><div class="who"><h2 class="rn">${S.esc(g.label)}</h2><p>${S.esc(panel._plural('projects', g.list.length))}</p>${starterFound(area?.found)}<div class="tail">${starterGroupTail(panel, t, g, t.whole_room)}</div>${more}</div><div class="bigs">${cards}</div></div></section>`;
     })
     .join('');
   const strip = rest.length

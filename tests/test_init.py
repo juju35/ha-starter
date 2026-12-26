@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
+from pathlib import Path
 from typing import Any, ClassVar
 from unittest.mock import MagicMock, patch
 
@@ -104,7 +106,9 @@ async def test_country(hass: HomeAssistant) -> None:
 async def test_sensors_and_panel(hass: HomeAssistant) -> None:
     hass.config.country = "DE"
     await _setup(hass)
-    assert PANEL_URL_PATH in hass.data.get(frontend.DATA_PANELS, {})
+    panel = hass.data[frontend.DATA_PANELS][PANEL_URL_PATH]
+    manifest = json.loads((Path(__file__).parents[1] / "custom_components/starter/manifest.json").read_text())
+    assert panel.config["version"] == manifest["version"], "as window.Starter.version, compared by the panel"
     states = {s.entity_id: s for s in hass.states.async_all("sensor") if s.entity_id.startswith("sensor.starter")}
     rec = next(s for s in states.values() if "summary" in s.attributes)
     assert rec.state == "3"
@@ -293,6 +297,7 @@ async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
     m.news_items = clean_news({"items": [*m.news_items, {"slug": "ha-room-card", "kind": "new", "date": "2026-01-01"}]})
     m.installed.pop("ha-room-card", None)
     assert "ha-room-card" in m.news()["projects"]
+    assert m.news()["dates"]["ha-room-card"] == "2026-01-01"
     m.news_seen()
     assert m.news()["projects"] == []
 

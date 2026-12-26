@@ -308,6 +308,7 @@ class StarterManager:
         fit_only = self.option(CONF_NEWS_FIT_ONLY, DEFAULT_NEWS_FIT_ONLY)
         slugs = {p["slug"] for p in self.catalog["projects"]}
         projects: list[str] = []
+        dates: dict[str, str] = {}
         releases: list[dict[str, Any]] = []
         badge: set[str] = set()
         unfit = Fit(False, [], [], [])
@@ -318,6 +319,7 @@ class StarterManager:
                 continue
             if item["kind"] == "new" and slug not in self.installed and slug not in projects:
                 projects.append(slug)
+                dates[slug] = item["date"]
                 if not fit_only or self.fits.get(slug, unfit).fits:
                     badge.add(key)
             elif item["kind"] == "release" and slug in self.installed:
@@ -329,6 +331,7 @@ class StarterManager:
         return {
             "since": self._seen().isoformat() if since is None else since.isoformat(),
             "projects": projects,
+            "dates": dates,
             "releases": releases,
             "features": sorted({r["slug"] for r in releases}),
             "count": len({k.split("@")[0].removeprefix("new:") for k in badge}),

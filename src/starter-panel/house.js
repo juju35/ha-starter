@@ -91,7 +91,11 @@ function starterRoomIn(panel, t, room, max) {
   const S = window.Starter;
   const rank = (p) => STARTER_RANK[panel._data.status?.[p.slug]] ?? 3;
   const list = [...room.list].sort((a, b) => rank(a) - rank(b));
-  const tablets = list.slice(0, max).map((p) => starterTablet(panel, t, p)).join('');
+  const rest = list.length - max;
+  // The others are one click away, in the Recommendations of this room
+  const label = rest > 0 ? S.esc(`${room.name} · ${panel._plural('projects', list.length)}`) : '';
+  const more = rest > 0 ? `<button class="tabl plus" data-go-room="${S.esc(room.id || '')}" aria-label="${label}" title="${label}">+${rest}</button>` : '';
+  const tablets = list.slice(0, max).map((p) => starterTablet(panel, t, p)).join('') + more;
   return `<div class="in"><div class="rn">${S.esc(room.name)}<small>${S.esc(panel._plural('projects', list.length))}</small></div>${starterFound(room.found)}<div class="tabls">${tablets}</div></div>`;
 }
 
@@ -172,7 +176,7 @@ export function starterAnalysis(panel, t) {
     .join('');
   const found = [...new Set(home.basement.flatMap((p) => d.fits[p.slug].reasons || []))].slice(0, 4);
   const servers = home.basement.length
-    ? `<div class="level">${starterCell(panel, t, { name: t.cellar_title, type: 'cellar', found, list: home.basement }, { wide: per === 2, night })}</div>`
+    ? `<div class="level">${starterCell(panel, t, { name: t.cellar_title, type: 'server_room', found, list: home.basement }, { wide: per === 2, night })}</div>`
     : '';
 
   return `<div class="home ${night ? 'night' : ''}" style="background:${house.sky}">

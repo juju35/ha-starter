@@ -68,6 +68,7 @@ ROOM_TYPES: Final = (
     "gym",
     "garage",
     "workshop",
+    "server_room",
     "cellar",
     "attic",
     "terrace",

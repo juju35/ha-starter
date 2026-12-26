@@ -405,7 +405,7 @@ test('settings: the house and the illustration of each room', () => {
   assert.match(html, /Not recognised/);
   click(p, { pick: 'x' });
   html = p._roomRows(t);
-  assert.equal((html.match(/data-type="/g) || []).length, 29, 'automatic and the 28 kinds of room');
+  assert.equal((html.match(/data-type="/g) || []).length, 30, 'automatic and the 29 kinds of room');
   p._drawBanner = () => {};
   click(p, { room: 'x', type: 'gym' });
   assert.deepEqual({ ...p._roomTypes }, { x: 'gym' });
@@ -440,4 +440,76 @@ test('by room: a search shows every room it finds something in', () => {
   assert.match(p._recommend(p._t()), /data-floors/);
   p._q = 'light';
   assert.doesNotMatch(p._recommend(p._t()), /data-floors/);
+});
+
+test('analysis: a click on a project says what it did, the others of the room are one click away', () => {
+  const p = panel();
+  const t = p._t();
+  p._data.job = null;
+  p._sel = new Set();
+  assert.equal(p._dock(t), '', 'nothing selected, nothing said');
+  click(p, { sel: 'ha-vacuum-card' });
+  assert.match(p._dock(t), /« Vacuum Card » is in your box/);
+  assert.match(p._dock(t), /data-act="install"/);
+  click(p, { sel: 'ha-vacuum-card' });
+  assert.match(p._dock(t), /« Vacuum Card » is no longer in your box/);
+  assert.doesNotMatch(p._dock(t), /data-act="install"/);
+  p._error = 'No network';
+  assert.match(p._dock(t), /No network/);
+
+  for (const slug of Object.keys(p._data.fits)) p._data.fits[slug] = { ...p._data.fits[slug], fits: true, areas: ['kitchen'] };
+  assert.match(p._analysis(t), /data-go-room="kitchen"[^>]*>\+\d</);
+  click(p, { goRoom: 'kitchen' });
+  assert.equal(p._tab, 'recommend');
+  const html = p._recommend(t).split('data-floor="kitchen"')[1];
+  assert.match(html, /Room Cards/, 'an installed project too');
+  assert.doesNotMatch(html, /data-more/);
+});
+
+test('a page open since before an update reads the helpers of the new version, once', () => {
+  const p = new StarterPanel();
+  const { version } = ctx.window.Starter;
+  assert.ok(p._shared(), 'no version told: the ones there are used');
+  p._panel = { config: { version } };
+  assert.ok(p._shared());
+  p._panel = { config: { version: '99.0.0' } };
+  assert.ok(!p._shared());
+  p._hass = hassOf('en');
+  p._ensureShell = () => assert.fail('drawn with the old helpers');
+  p._render();
+  p._asked = true;
+  assert.ok(p._shared(), 'no endless wait when the file read is still another version');
+});
+
+test("what's new, with nothing new: the last 7 days, else projects to discover", async () => {
+  const none = { since: '2026-12-26T00:00:00Z', projects: [], releases: [], features: [], count: 0 };
+  const open = async (week, period = 'visit') => {
+    const p = panel();
+    p._tab = 'news';
+    p._period = period;
+    p._week = null;
+    p._render = () => {};
+    const asked = [];
+    p._hass.callWS = async (m) => {
+      asked.push(m.type === 'starter/news' ? `news ${m.days || 'visit'}` : 'seen');
+      return m.type === 'starter/news' && m.days && week ? week : none;
+    };
+    p._loadNews();
+    await new Promise((r) => setTimeout(r));
+    return { html: p._newsTab(p._t()), asked };
+  };
+  const recent = { ...none, projects: ['ha-vacuum-card'], dates: { 'ha-vacuum-card': '2026-12-24' }, releases: [{ slug: 'ha-room-card', date: '2026-12-23', version: '3.4.0', features: ['Floors in the overview'], update: true }] };
+  const week = await open(recent);
+  assert.deepEqual(week.asked, ['news visit', 'news 7', 'seen']);
+  assert.match(week.html, /scene-quiet-light/);
+  assert.match(week.html, /Nothing new since/);
+  assert.match(week.html, /The last 7 days/);
+  assert.match(week.html, /data-update="ha-room-card"/);
+  assert.doesNotMatch(week.html, /to discover/);
+  const empty = await open(null);
+  assert.match(empty.html, /Nothing new in the last 7 days/);
+  assert.match(empty.html, /to discover/);
+  const month = await open(null, '30');
+  assert.deepEqual(month.asked, ['news 30']);
+  assert.match(month.html, /Nothing new in the last 30 days/);
 });

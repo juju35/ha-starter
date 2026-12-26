@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.1 - 2026-12-26
+
+### Fixes
+- **Analysis**: a click on a project now says what it did. A bar under the house names the project put in your box or taken out of it, counts the selection and installs it from there, with the progress and the errors.
+- **Analysis**: a room shows its first projects and « +N », which opens all of them; the others, installed ones first, could not be reached from the house.
+- **Your rooms**: the bedroom has a drawing of its own, a double bed between two lamps; the single bed with its teddy bear is the child's room.
+- **Your rooms**: the cellar has its own drawing, with its wine rack and its barrels; the servers are now a 29th kind of room, *Servers and network*. The attic shows its telescope and its trunk, and the living room, the kitchen, the office, the garden and the balcony are no longer cut at the edges.
+- **What's new**: with nothing new since your last visit, the page shows the last 7 days under a cat asleep on the empty mailbox; with nothing there either, two recommended projects to discover.
+- **Panel**: a page left open during an update no longer stays blank when the panel is opened again.
+
 ## 1.7.0 - 2026-12-26
 
 ### Features

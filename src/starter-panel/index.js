@@ -13,5 +13,6 @@ import "./rooms.js";
 import "./tablet.js";
 import "./cabinet.js";
 import "./house.js";
+import "./quiet.js";
 import "./art-css.js";
 import "./panel.js";
