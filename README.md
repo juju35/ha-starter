@@ -220,6 +220,7 @@ What's new:
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news.png" alt="what's new" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news-dark.png" alt="what's new, dark" width="480"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news-quiet.png" alt="nothing new: the last 7 days" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-news-quiet-dark.png" alt="nothing new: the last 7 days, dark" width="480"> |
 
 The Starter dashboard, previewed before it is created:
 

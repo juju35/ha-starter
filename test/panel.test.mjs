@@ -480,3 +480,36 @@ test('a page open since before an update reads the helpers of the new version, o
   p._asked = true;
   assert.ok(p._shared(), 'no endless wait when the file read is still another version');
 });
+
+test("what's new, with nothing new: the last 7 days, else projects to discover", async () => {
+  const none = { since: '2026-12-26T00:00:00Z', projects: [], releases: [], features: [], count: 0 };
+  const open = async (week, period = 'visit') => {
+    const p = panel();
+    p._tab = 'news';
+    p._period = period;
+    p._week = null;
+    p._render = () => {};
+    const asked = [];
+    p._hass.callWS = async (m) => {
+      asked.push(m.type === 'starter/news' ? `news ${m.days || 'visit'}` : 'seen');
+      return m.type === 'starter/news' && m.days && week ? week : none;
+    };
+    p._loadNews();
+    await new Promise((r) => setTimeout(r));
+    return { html: p._newsTab(p._t()), asked };
+  };
+  const recent = { ...none, projects: ['ha-vacuum-card'], dates: { 'ha-vacuum-card': '2026-12-24' }, releases: [{ slug: 'ha-room-card', date: '2026-12-23', version: '3.4.0', features: ['Floors in the overview'], update: true }] };
+  const week = await open(recent);
+  assert.deepEqual(week.asked, ['news visit', 'news 7', 'seen']);
+  assert.match(week.html, /scene-quiet-light/);
+  assert.match(week.html, /Nothing new since/);
+  assert.match(week.html, /The last 7 days/);
+  assert.match(week.html, /data-update="ha-room-card"/);
+  assert.doesNotMatch(week.html, /to discover/);
+  const empty = await open(null);
+  assert.match(empty.html, /Nothing new in the last 7 days/);
+  assert.match(empty.html, /to discover/);
+  const month = await open(null, '30');
+  assert.deepEqual(month.asked, ['news 30']);
+  assert.match(month.html, /Nothing new in the last 30 days/);
+});

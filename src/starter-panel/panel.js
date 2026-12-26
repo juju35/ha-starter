@@ -9,6 +9,7 @@ import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.
 import { STARTER_ART_CSS } from "./art-css.js";
 import { starterPanelFold } from "./fold.js";
 import { STARTER_PHONE_CSS, starterPanelPhoneWatch } from "./phone.js";
+import { starterQuiet, starterQuietNews } from "./quiet.js";
 
 // Contrast (ha-* charter « Scène vivante »): cards that stand out from the page, rows from the cards, in a light theme
 // (deeper soft shadow) as in a dark one (cards raised with a thin edge).
@@ -119,7 +120,7 @@ const STARTER_PANEL_CSS = `
   figure .shot .mk { top:auto; right:8px; bottom:8px; width:34px; height:34px; }
   figcaption { display:flex; gap:6px 8px; align-items:center; font-size:13px; flex-wrap:wrap; }
   figcaption code { color:var(--secondary-text-color); font-size:12px; }
-  .empty { font-size:14px; color:var(--secondary-text-color); padding:8px 0; }
+  .empty { font-size:14px; color:var(--secondary-text-color); padding:8px 0; } .box.empty { padding:16px 18px; }
   .floatbar { position:fixed; left:12px; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 12px;
               background:var(--card-background-color, #fff); border:1px solid var(--divider-color, #e1e4e8); border-radius:14px; box-shadow:0 8px 24px -12px rgba(0,0,0,.35); }
   .float.dock { position:sticky; bottom:12px; z-index:5; display:flex; justify-content:center; margin-top:-76px; padding:0 12px 12px; pointer-events:none; }
@@ -148,6 +149,7 @@ export class StarterPanel extends HTMLElement {
     this._drop = new Set();
     this._period = 'visit';
     this._news = null;
+    this._week = null;
     this._settings = null;
     this._error = '';
     this._drawer = null; // Category of the drawer pulled out
@@ -858,6 +860,8 @@ export class StarterPanel extends HTMLElement {
           };
         }
         this._news = news;
+        this._week = null;
+        if (this._period === 'visit' && starterQuiet(news)) this._loadWeek();
         // Seen once shown: the sidebar badge goes, the tab keeps what it showed
         if (this._period === 'visit') this._hass.callWS({ type: 'starter/news/seen' }).catch(() => {});
         this._render();
@@ -866,6 +870,17 @@ export class StarterPanel extends HTMLElement {
         this._error = String(err?.message || err || '');
         this._render();
       });
+  }
+
+  // Nothing since the last visit: the last 7 days are shown instead (quiet.js)
+  _loadWeek() {
+    const news = this._news;
+    const keep = (week) => {
+      if (this._news !== news) return;
+      this._week = week;
+      this._render();
+    };
+    this._hass.callWS({ type: 'starter/news', days: 7 }).then(keep, () => keep({ projects: [], releases: [] }));
   }
 
   _newsTab(t) {
@@ -877,7 +892,8 @@ export class StarterPanel extends HTMLElement {
     if (!news) return `<section class="box"><div class="pills">${per}</div></section><div class="box empty">${S.esc(t.loading)}</div>`;
     const fits = this._data.fits || {};
     const night = Boolean(this._hass?.themes?.darkMode);
-    const newProjects = news.projects.map((slug) => this._project(slug)).filter(Boolean);
+    const quiet = starterQuiet(news);
+    const newProjects = ((quiet && this._week) || news).projects.map((slug) => this._project(slug)).filter(Boolean);
     const newPool = this._selectable(newProjects);
     const parcels = newProjects
       .map((p) => {
@@ -914,14 +930,15 @@ export class StarterPanel extends HTMLElement {
     const opts = this._data.options || {};
     const sel = this._selected();
     const all = updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : '';
-    return `<div class="cols"><div class="col-main">
-        <section class="box just"><div class="post"><img loading="lazy" src="${S.art('scene-post', night)}" alt=""><div class="ti">${S.projectIcon('mdi:new-box', '#7c3aed', 42)}<div><h2>${S.esc(t.just_arrived)}</h2><p>${S.esc(newProjects.length ? this._plural('n_new_projects', newProjects.length) : t.no_new_projects)}</p></div></div></div><div class="grass"></div>
+    const main = quiet
+      ? starterQuietNews(this, t, per, news, this._week, night)
+      : `<section class="box just"><div class="post"><img loading="lazy" src="${S.art('scene-post', night)}" alt=""><div class="ti">${S.projectIcon('mdi:new-box', '#7c3aed', 42)}<div><h2>${S.esc(t.just_arrived)}</h2><p>${S.esc(newProjects.length ? this._plural('n_new_projects', newProjects.length) : t.no_new_projects)}</p></div></div></div><div class="grass"></div>
           <div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span>${this._groupBox(t, t.new_projects, newPool)}</div>
           <div class="news">${parcels}</div></section>
         <div class="gh" style="padding:6px 0 0"><h2>${S.esc(t.new_features)}</h2>${all}</div>
         ${byDay || `<div class="box empty">${S.esc(t.no_new_features)}</div>`}
-        <p class="sub" style="margin:0">${S.esc(t.fixes_left_out)}</p>
-      </div><div class="col-side">
+        <p class="sub" style="margin:0">${S.esc(t.fixes_left_out)}</p>`;
+    return `<div class="cols"><div class="col-main">${main}</div><div class="col-side">
         <section class="box pack"><h2 class="h2">${S.esc(t.your_box)}<span class="grow"></span>${this._selectToggle(t, this._selectable(newProjects, true))}</h2>${starterBoxArt(sel.map((slug) => this._project(slug)))}
           <p class="big-n">${S.esc(this._plural('projects', sel.length))}</p>
           ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>

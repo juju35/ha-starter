@@ -297,6 +297,7 @@ async def test_news_seen_by_item_not_by_day(hass: HomeAssistant) -> None:
     m.news_items = clean_news({"items": [*m.news_items, {"slug": "ha-room-card", "kind": "new", "date": "2026-01-01"}]})
     m.installed.pop("ha-room-card", None)
     assert "ha-room-card" in m.news()["projects"]
+    assert m.news()["dates"]["ha-room-card"] == "2026-01-01"
     m.news_seen()
     assert m.news()["projects"] == []
 

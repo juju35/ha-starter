@@ -580,6 +580,7 @@ for theme, suffix in (("light", ""), ("dark", "-dark")):
         {"file": f"panel-room{suffix}", "theme": theme, "panel": "recommend", "width": 1280, "view": "room"},
         {"file": f"panel-search{suffix}", "theme": theme, "panel": "recommend", "width": 1280, "query": "pool"},
         {"file": f"panel-news{suffix}", "theme": theme, "panel": "news", "width": 1280},
+        {"file": f"panel-news-quiet{suffix}", "theme": theme, "panel": "news", "width": 1280, "quiet": True},
         {"file": f"panel-dashboard{suffix}", "theme": theme, "panel": "dashboard", "width": 1280},
         {"file": f"panel-analysis{suffix}", "theme": theme, "panel": "analysis", "width": 1280},
         # The other houses of the settings, the juju35 house being the one above
@@ -704,10 +705,10 @@ def mount(context, shot):
     if shot.get("tall"):
         state["options"]["phone_header"] = "tall"
     page.evaluate(
-        """({state, sensors, news, plan, settings, element, tab, view, query, narrow, dark}) => {
+        """({state, sensors, news, week, plan, settings, element, tab, view, query, narrow, dark}) => {
           const hass = {states: sensors, themes: {darkMode: dark}, language: "en", locale: {language: "en"}, user: {is_admin: true},
             connection: {subscribeMessage: (cb) => { setTimeout(() => cb(state), 0); return Promise.resolve(() => {}); }},
-            callWS: (msg) => Promise.resolve(msg.type === "starter/news" ? news : msg.type === "starter/dashboard/plan" ? plan
+            callWS: (msg) => Promise.resolve(msg.type === "starter/news" ? (msg.days ? week : news) : msg.type === "starter/dashboard/plan" ? plan
               : msg.type === "starter/settings" ? settings : {})};
           const el = document.createElement(element);
           if (tab) {
@@ -724,7 +725,17 @@ def mount(context, shot):
         {
             "state": state,
             "sensors": SENSORS,
-            "news": NEWS,
+            "news": {
+                **NEWS,
+                "projects": [],
+                "releases": [],
+                "features": [],
+                "count": 0,
+                "since": "2026-12-19T09:00:00+01:00",
+            }
+            if shot.get("quiet")
+            else NEWS,
+            "week": {**NEWS, "dates": {"ha-garage-card": "2026-12-18", "ha-pool-card": "2026-12-15"}},
             "plan": PLAN,
             "settings": SETTINGS,
             "element": "starter-panel" if shot.get("panel") else shot.get("element", "starter-card"),
