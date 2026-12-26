@@ -246,6 +246,7 @@ export default {
   room_gym: 'Trenažieru zāle',
   room_garage: 'Garāža',
   room_workshop: 'Darbnīca',
+  room_server_room: 'Serveri un tīkls',
   room_cellar: 'Pagrabs',
   room_attic: 'Bēniņi',
   room_terrace: 'Terase',

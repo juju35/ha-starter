@@ -246,6 +246,7 @@ export default {
   room_gym: 'Теретана',
   room_garage: 'Гаража',
   room_workshop: 'Радионица',
+  room_server_room: 'Сервери и мрежа',
   room_cellar: 'Подрум',
   room_attic: 'Таван',
   room_terrace: 'Тераса',

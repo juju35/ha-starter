@@ -261,6 +261,7 @@ export default {
   room_gym: 'Posilovna',
   room_garage: 'Garáž',
   room_workshop: 'Dílna',
+  room_server_room: 'Servery a síť',
   room_cellar: 'Sklep',
   room_attic: 'Půda',
   room_terrace: 'Terasa',

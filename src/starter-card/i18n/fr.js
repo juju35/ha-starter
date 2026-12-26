@@ -231,6 +231,7 @@ export default {
   room_gym: 'Salle de sport',
   room_garage: 'Garage',
   room_workshop: 'Atelier',
+  room_server_room: 'Serveurs et réseau',
   room_cellar: 'Cave',
   room_attic: 'Grenier',
   room_terrace: 'Terrasse',

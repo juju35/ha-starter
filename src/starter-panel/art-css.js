@@ -31,6 +31,7 @@ export const STARTER_ART_CSS = `
   .art { position:absolute; inset:0; display:block; pointer-events:none; }
   .art .fl { position:absolute; left:0; right:0; bottom:0; } :host([ph-night]) .art .fl { filter:brightness(.9); }
   .art .crop { position:absolute; bottom:0; overflow:hidden; display:block; }
+  .art .above { box-shadow:0 -60px #ece3d6, 0 -120px #ece3d6, 0 -180px #ece3d6, 0 -240px #ece3d6; } :host([ph-night]) .art .above { box-shadow:0 -60px #374165, 0 -120px #374165, 0 -180px #374165, 0 -240px #374165; }
   .art img { position:absolute; bottom:0; display:block; max-width:none; height:auto; aspect-ratio:1092/310; }
   .rn { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:0; font-size:20px; font-weight:700; line-height:1.2; } .rn small { font-size:14px; font-weight:500; color:var(--rs); }
   .found { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; max-height:58px; overflow:hidden; }

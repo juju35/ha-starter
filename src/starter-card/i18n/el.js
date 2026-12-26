@@ -231,6 +231,7 @@ export default {
   room_gym: 'Γυμναστήριο',
   room_garage: 'Γκαράζ',
   room_workshop: 'Εργαστήριο',
+  room_server_room: 'Διακομιστές και δίκτυο',
   room_cellar: 'Υπόγειο',
   room_attic: 'Σοφίτα',
   room_terrace: 'Βεράντα',

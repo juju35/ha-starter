@@ -1112,7 +1112,7 @@ export class StarterPanel extends HTMLElement {
       </div></form>`;
   }
 
-  // Each area with its illustration, how it was found, and the 28 others when it is being changed
+  // Each area with its illustration, how it was found, and the 29 others when it is being changed
   _roomRows(t) {
     const S = window.Starter;
     const night = Boolean(this._hass?.themes?.darkMode);

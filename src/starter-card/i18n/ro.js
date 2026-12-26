@@ -246,6 +246,7 @@ export default {
   room_gym: 'Sală de sport',
   room_garage: 'Garaj',
   room_workshop: 'Atelier',
+  room_server_room: 'Servere și rețea',
   room_cellar: 'Pivniță',
   room_attic: 'Pod',
   room_terrace: 'Terasă',

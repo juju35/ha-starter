@@ -261,6 +261,7 @@ export default {
   room_gym: 'Telovadnica',
   room_garage: 'Garaža',
   room_workshop: 'Delavnica',
+  room_server_room: 'Strežniki in omrežje',
   room_cellar: 'Klet',
   room_attic: 'Podstrešje',
   room_terrace: 'Terasa',

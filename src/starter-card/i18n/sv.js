@@ -231,6 +231,7 @@ export default {
   room_gym: 'Gym',
   room_garage: 'Garage',
   room_workshop: 'Verkstad',
+  room_server_room: 'Servrar och nätverk',
   room_cellar: 'Källare',
   room_attic: 'Vind',
   room_terrace: 'Terrass',

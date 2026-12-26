@@ -231,6 +231,7 @@ export default {
   room_gym: 'Gimnasio',
   room_garage: 'Garaje',
   room_workshop: 'Taller',
+  room_server_room: 'Servidores y red',
   room_cellar: 'Sótano',
   room_attic: 'Desván',
   room_terrace: 'Terraza',

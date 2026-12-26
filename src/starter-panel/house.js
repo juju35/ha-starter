@@ -176,7 +176,7 @@ export function starterAnalysis(panel, t) {
     .join('');
   const found = [...new Set(home.basement.flatMap((p) => d.fits[p.slug].reasons || []))].slice(0, 4);
   const servers = home.basement.length
-    ? `<div class="level">${starterCell(panel, t, { name: t.cellar_title, type: 'cellar', found, list: home.basement }, { wide: per === 2, night })}</div>`
+    ? `<div class="level">${starterCell(panel, t, { name: t.cellar_title, type: 'server_room', found, list: home.basement }, { wide: per === 2, night })}</div>`
     : '';
 
   return `<div class="home ${night ? 'night' : ''}" style="background:${house.sky}">

@@ -231,6 +231,7 @@ export default {
   room_gym: 'Edzőterem',
   room_garage: 'Garázs',
   room_workshop: 'Műhely',
+  room_server_room: 'Szerverek és hálózat',
   room_cellar: 'Pince',
   room_attic: 'Padlás',
   room_terrace: 'Terasz',

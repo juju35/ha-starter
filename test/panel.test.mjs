@@ -405,7 +405,7 @@ test('settings: the house and the illustration of each room', () => {
   assert.match(html, /Not recognised/);
   click(p, { pick: 'x' });
   html = p._roomRows(t);
-  assert.equal((html.match(/data-type="/g) || []).length, 29, 'automatic and the 28 kinds of room');
+  assert.equal((html.match(/data-type="/g) || []).length, 30, 'automatic and the 29 kinds of room');
   p._drawBanner = () => {};
   click(p, { room: 'x', type: 'gym' });
   assert.deepEqual({ ...p._roomTypes }, { x: 'gym' });

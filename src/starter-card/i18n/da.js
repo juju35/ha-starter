@@ -231,6 +231,7 @@ export default {
   room_gym: 'Motionsrum',
   room_garage: 'Garage',
   room_workshop: 'Værksted',
+  room_server_room: 'Servere og netværk',
   room_cellar: 'Kælder',
   room_attic: 'Loft',
   room_terrace: 'Terrasse',

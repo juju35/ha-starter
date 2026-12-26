@@ -27,7 +27,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 ### Analysis
 
-- **Your home cut open**: your areas on their floors, each one drawn for what it is (28 kinds of room, from the nursery to the workshop), with the devices found in it and the projects that fit hung on its wall — tick them there; terrace, garden and pool are outside, on the grass, servers and network in the basement
+- **Your home cut open**: your areas on their floors, each one drawn for what it is (29 kinds of room, from the nursery to the workshop), with the devices found in it and the projects that fit hung on its wall — tick them there; terrace, garden and pool are outside, on the grass, servers and network in the basement
 - **Seven houses to choose from**: the red-roofed juju35 house, country, modern, apartment, chalet, seaside or mobile home, by day and by night with the theme
 - **The illustration of a room is yours to correct**: guessed from its name and its icon, changed in the settings
 - Areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
@@ -119,7 +119,7 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
 | Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
 | House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home* |
-| Your rooms | Automatic | The illustration of each area, among 28 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
+| Your rooms | Automatic | The illustration of each area, among 29 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
 
 The same options are in the panel's **Settings** tab.
 

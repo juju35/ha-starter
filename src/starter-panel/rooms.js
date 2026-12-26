@@ -23,7 +23,8 @@ const STARTER_ROOM_WORDS = [
   ['garage', /garage|garaz|garaj|carport|car port|parking|cochera|box auto|гараж|γκαραζ/],
   ['garden', /garden|jardin|giardin|jardim|garten| tuin |achtertuin|voortuin|ogrod|gradin| have |tradgard|basta | vrt |zahrad|darzs| kert |udvar| yard |backyard|pelouse| lawn |potager| cour |outside|outdoor|exterieur|aussen|draussen|esterno|exterior| buiten |utomhus|udendors|venku|двор| сад |градина|башта|зовн|улица|κηπο|αυλη/],
   ['laundry', /laundry|utility|buanderie|lingerie|waschkuche|waschraum|hauswirtschaft|lavand|lavadero|wasruimte|washok|wasplaats|bijkeuken|pralni|vaskerum|bryggers|tvattstug|spalator|mosokonyha|pradeln|perionic|vesernic|velas mazg|прачечн|пральн|перал|перионица|вешерниц|πλυσταρι|πλυντηρ/],
-  ['cellar', /cellar|basement| sklep | cave |sous sol|keller|cantina|sotano|bodega|adega|kelder|piwnic|kaelder|kallare|pivnit|pince |pivnic|podrum| klet |pagrab|подвал|пидвал|подвал| мазе |подрум|υπογει|server| rack |network|chaufferie|boiler|heizungs|technik|local technique|technical|cellier|pantry|storage|trastero|abstell|debarras/],
+  ['server_room', /server|serveur|сървър|servid|servr|serwer|szerver|streznik|сервер|διακομιστ| rack | nas |network|chaufferie|boiler|heizungs|technik|local technique|technical/],
+  ['cellar', /cellar|basement| sklep | cave |sous sol|keller|cantina|sotano|bodega|adega|kelder|piwnic|kaelder|kallare|pivnit|pince |pivnic|podrum| klet |pagrab|подвал|пидвал|подвал| мазе |подрум|υπογει|cellier|pantry|storage|trastero|abstell|debarras/],
   ['attic', /attic|grenier|combles|dachboden|dachgeschoss|soffitta|mansard|desvan|buhardilla|sotao|zolder| pod |strych|poddasze| loft | vind |loftsrum|padlas|podkrovi|podkrovie| puda |tavan|podstres|benini|чердак|горищ|таван|поткровл|σοφιτ/],
   ['home_cinema', /cinema| cine |hemmabio|κινηματογραφ|биоскоп|theater|theatre|kino|media room|tv room|salle tv|projection|bioskop|biograf|bioscoop|mozi |кино|σινεμα/],
   ['game_room', /game| igru |spelu |игру|jeux|spielzimmer|spielraum|gioch|juego|jogos|speelkamer| gier |zabaw|spillerum|spelrum|jocuri|jatekszoba| herna |igraon|igraln|rotal|playroom|bill?iard|hobby|игров|игри|играон|παιχνιδ/],
@@ -60,7 +61,8 @@ const STARTER_ROOM_ICONS = [
   ['gym', /dumbbell|weight-lifter|yoga|treadmill|run/],
   ['garage', /garage|\bcar\b|car-/],
   ['workshop', /hammer|tools?\b|saw|wrench/],
-  ['cellar', /server|\bnas\b|bottle-wine|barrel|home-floor-b/],
+  ['server_room', /server|\bnas\b|router|water-boiler/],
+  ['cellar', /bottle-wine|barrel|home-floor-b/],
   ['attic', /home-roof/],
   ['hallway', /stairs|walk/],
   ['pool', /pool|hot-tub|swim/],
@@ -88,13 +90,14 @@ export function starterRoomType(area, chosen) {
 // Each kind of room: `art` its file, `wall` its wallpaper (art-css.js), then the part of the drawing shown in a room
 // 539 px wide: from `x` over `w`, scaled by `k`, `left` px from the wall. `floor`: the skirting (12 px of the drawing) or
 // ground, `high` units, drawn on when the room is wider than its furniture. Every other room fills 626 of the 1092.
+// `above`: its wall goes on over the drawing, up to the ceiling.
 const STARTER_CARPET = 'rgb(255 255 255/.55)';
 export const STARTER_ROOMS = {
-  living_room: { art: 'living', wall: 'living', x: 180, w: 709, k: 0.76, full: true },
+  living_room: { art: 'living', wall: 'living', x: 0, w: 798, k: 0.675, full: true },
   living_dining_room: { wall: 'living' },
-  kitchen: { art: 'kitchen', wall: 'kitchen', x: 0, w: 606, k: 0.88, left: 4, floor: 'rgb(205 216 212/.8)' },
+  kitchen: { art: 'kitchen', wall: 'kitchen', x: 0, w: 602, k: 0.88, left: 4, floor: 'rgb(205 216 212/.8)' },
   dining_room: { wall: 'peach' },
-  office: { art: 'desk', wall: 'attic', x: 345, w: 455, k: 0.86, left: 60, top: 54, floor: 'rgb(51 80 126/.55)' },
+  office: { art: 'desk', wall: 'attic', x: 345, w: 455, k: 0.86, left: 60, top: 82, floor: 'rgb(51 80 126/.55)' },
   bedroom: { wall: 'upstairs' },
   nursery: { wall: 'mint' },
   kids_room: { art: 'upstairs', wall: 'upstairs', full: true },
@@ -110,13 +113,14 @@ export const STARTER_ROOMS = {
   gym: { wall: 'cool', floor: '#4b5866' },
   garage: { art: 'kitchen', wall: 'kitchen', x: 636, w: 456, k: 1.08, left: 20, floor: 'rgb(205 216 212/.8)' },
   workshop: { wall: 'workshop', floor: '#98a1ab' },
-  cellar: { art: 'cellar', wall: 'cellar', full: true, floor: 'rgb(108 118 131/.5)' },
-  attic: { art: 'attic', wall: 'attic', x: 440, full: true, floor: 'rgb(140 85 38/.7)' },
+  server_room: { art: 'cellar', wall: 'cellar', x: 0, w: 580, k: 0.93, full: true, floor: 'rgb(108 118 131/.5)' },
+  cellar: { art: 'wine_cellar', wall: 'cellar', floor: 'rgb(139 147 160/.55)', high: 14 },
+  attic: { art: 'attic', wall: 'attic', x: 0, w: 555, k: 0.972, full: true, floor: 'rgb(140 85 38/.7)' },
   terrace: { wall: 'out', floor: '#a97039', high: 22 },
   facade: { wall: 'out', floor: '#5aa53a', high: 16 },
-  garden: { wall: 'out', floor: '#5aa53a' },
+  garden: { wall: 'out', w: 640, k: 0.843, floor: '#5aa53a' },
   pool: { wall: 'out', floor: '#e6d3b0', high: 36 },
-  loggia: { wall: 'out', floor: '#b9a88e' },
+  loggia: { wall: 'out', floor: '#b9a88e', above: true },
   veranda: { wall: 'out', floor: '#9a6a40', high: 16 },
 };
 export const STARTER_ROOM_TYPES = Object.keys(STARTER_ROOMS);
@@ -131,12 +135,12 @@ export function starterRoomArt(type, night, ref = STARTER_ROOM_W) {
   const spec = STARTER_ROOMS[type] || STARTER_ROOMS.hallway;
   const whole = spec.full && ref > 800;
   const { x = 0, w = 626, k = 0.86, left = 0, top = 0 } = whole ? { w: 1092, k: ref / 1092 } : spec;
-  const at = ref > STARTER_ROOM_W ? (ref - STARTER_ROOM_W) * 0.62 + left : left;
+  const at = whole ? 0 : ref > STARTER_ROOM_W ? (ref - STARTER_ROOM_W) * 0.62 + left : left;
   const src = window.Starter.art(spec.art || type, night);
   const [from, to] = [(at / ref) * 100, ((at + w * k) / ref) * 100].map(starterPct);
   const ground = spec.floor || STARTER_CARPET;
   const floor = whole || (ref <= STARTER_ROOM_W && !left)
     ? ''
     : `<span class="fl" style="aspect-ratio:${+(ref / ((spec.high || 12) * k)).toFixed(3)};background:linear-gradient(90deg, ${ground} ${from}, transparent ${from} ${to}, ${ground} ${to})"></span>`;
-  return `<span class="art" aria-hidden="true">${floor}<span class="crop" style="left:${starterPct((at / ref) * 100)};width:${starterPct(((w * k) / ref) * 100)};aspect-ratio:${w}/${310 - top}"><img loading="lazy" src="${src}" alt="" style="width:${starterPct((1092 / w) * 100)};left:${starterPct((-x / w) * 100)}"></span></span>`;
+  return `<span class="art" aria-hidden="true">${floor}<span class="crop${spec.above ? ' above' : ''}" style="left:${starterPct((at / ref) * 100)};width:${starterPct(((w * k) / ref) * 100)};aspect-ratio:${w}/${310 - top}"><img loading="lazy" src="${src}" alt="" style="width:${starterPct((1092 / w) * 100)};left:${starterPct((-x / w) * 100)}"></span></span>`;
 }
