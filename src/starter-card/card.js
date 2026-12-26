@@ -181,7 +181,11 @@ export class StarterCard extends HTMLElement {
     var t = starterT(this._hass, this._config);
     if (!starterLangReady(this._hass, this._config)) setTimeout(() => this._render(), 300);
     var s = starterSensors(this._hass);
-    this._root.innerHTML = `<style>${STARTER_CARD_CSS}${this._css ? this._css() : ''}</style><ha-card>${this._content(t, s)}</ha-card>`;
+    // The same <ha-card> from one draw to the next: a new one stays empty until its own first render, a moment later,
+    // and another card measuring the page meanwhile would move its scroll position.
+    var card = this._root.querySelector?.('ha-card');
+    if (card) card.innerHTML = this._content(t, s);
+    else this._root.innerHTML = `<style>${STARTER_CARD_CSS}${this._css ? this._css() : ''}</style><ha-card>${this._content(t, s)}</ha-card>`;
   }
 
   _click(ev) {

@@ -132,3 +132,25 @@ test('a job started elsewhere disables the buttons too', () => {
   card.hass = h;
   assert.match(card.shadowRoot.innerHTML, /data-install="ha-light-card" disabled/);
 });
+
+test('a redraw keeps the same <ha-card>, never empty in between', () => {
+  for (const Card of [C.StarterCard, C.StarterMiniCard]) {
+    const card = new Card();
+    let drawn = null;
+    let writes = 0;
+    card.attachShadow = () => ({
+      addEventListener() {},
+      querySelector: (selector) => (selector === 'ha-card' ? drawn : null),
+      set innerHTML(html) {
+        writes += 1;
+        drawn = { innerHTML: '' };
+      },
+    });
+    card._config = {};
+    card._hass = hassOf('en');
+    card._render();
+    card._render();
+    assert.equal(writes, 1, Card.name);
+    assert.match(drawn.innerHTML, /class="/, Card.name);
+  }
+});
