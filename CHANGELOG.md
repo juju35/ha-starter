@@ -5,6 +5,7 @@
 ### Fixes
 - **Analysis**: a click on a project now says what it did. A bar under the house names the project put in your box or taken out of it, counts the selection and installs it from there, with the progress and the errors.
 - **Analysis**: a room shows its first projects and « +N », which opens all of them; the others, installed ones first, could not be reached from the house.
+- **Your rooms**: the bedroom has a drawing of its own, a double bed between two lamps; the single bed with its teddy bear is the child's room.
 - **Panel**: a page left open during an update no longer stays blank when the panel is opened again.
 
 ## 1.7.0 - 2026-12-26
