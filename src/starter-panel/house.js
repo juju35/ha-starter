@@ -118,7 +118,7 @@ function starterYards(panel, t, rooms, { night, per, sky }) {
       const [a, b] = lands[i % 2];
       const cells = row.map((r) => starterCell(panel, t, r, { wide: per === 2 && row.length === 1, night, max: 3 })).join('');
       return `<div class="yard" style="background:linear-gradient(${sky}, ${night ? '#35466f' : '#eef8fd'})"><svg class="land" viewBox="0 0 1280 230" preserveAspectRatio="none" aria-hidden="true"><path d="${a}" fill="${far}"/><path d="${b}" fill="${near}"/></svg>
-        <div class="zones">${cells}${row.length > 1 ? `<img class="seam" src="${tree}" alt="">` : ''}</div>${i ? '' : starterPlate(t.outdoors)}</div><div class="grass"></div>`;
+        <div class="zones">${cells}${row.length > 1 ? `<img class="seam" loading="lazy" src="${tree}" alt="">` : ''}</div>${i ? '' : starterPlate(t.outdoors)}</div><div class="grass"></div>`;
     })
     .join('');
 }

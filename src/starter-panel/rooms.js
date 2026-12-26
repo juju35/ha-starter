@@ -138,5 +138,5 @@ export function starterRoomArt(type, night, ref = STARTER_ROOM_W) {
   const floor = whole || (ref <= STARTER_ROOM_W && !left)
     ? ''
     : `<span class="fl" style="aspect-ratio:${+(ref / ((spec.high || 12) * k)).toFixed(3)};background:linear-gradient(90deg, ${ground} ${from}, transparent ${from} ${to}, ${ground} ${to})"></span>`;
-  return `<span class="art" aria-hidden="true">${floor}<span class="crop" style="left:${starterPct((at / ref) * 100)};width:${starterPct(((w * k) / ref) * 100)};aspect-ratio:${w}/${310 - top}"><img src="${src}" alt="" style="width:${starterPct((1092 / w) * 100)};left:${starterPct((-x / w) * 100)}"></span></span>`;
+  return `<span class="art" aria-hidden="true">${floor}<span class="crop" style="left:${starterPct((at / ref) * 100)};width:${starterPct(((w * k) / ref) * 100)};aspect-ratio:${w}/${310 - top}"><img loading="lazy" src="${src}" alt="" style="width:${starterPct((1092 / w) * 100)};left:${starterPct((-x / w) * 100)}"></span></span>`;
 }

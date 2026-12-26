@@ -11,6 +11,7 @@
 - **Dashboard**: the preview on a wall tablet, hung in the room of the view.
 - **Cards**: the rocket on its launch pad stands out of the header; it lifts off while projects install, with their progress and their steps, and each project shows its screenshot.
 - The screenshots follow the dark theme when a project has a dark one.
+- The illustrations load as they come into view: the browser only keeps the ones your home uses, until they change.
 - The recommendations sensor has the steps of the installation (`job`) and the screenshot of each project as attributes.
 
 ## 1.6.2 - 2026-12-26

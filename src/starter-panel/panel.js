@@ -876,7 +876,7 @@ export class StarterPanel extends HTMLElement {
     const sel = this._selected();
     const all = updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : '';
     return `<div class="cols"><div class="col-main">
-        <section class="box just"><div class="post"><img src="${S.art('scene-post', night)}" alt=""><div class="ti">${S.projectIcon('mdi:new-box', '#7c3aed', 42)}<div><h2>${S.esc(t.just_arrived)}</h2><p>${S.esc(newProjects.length ? this._plural('n_new_projects', newProjects.length) : t.no_new_projects)}</p></div></div></div><div class="grass"></div>
+        <section class="box just"><div class="post"><img loading="lazy" src="${S.art('scene-post', night)}" alt=""><div class="ti">${S.projectIcon('mdi:new-box', '#7c3aed', 42)}<div><h2>${S.esc(t.just_arrived)}</h2><p>${S.esc(newProjects.length ? this._plural('n_new_projects', newProjects.length) : t.no_new_projects)}</p></div></div></div><div class="grass"></div>
           <div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span>${this._groupBox(t, t.new_projects, newPool)}</div>
           <div class="news">${parcels}</div></section>
         <div class="gh" style="padding:6px 0 0"><h2>${S.esc(t.new_features)}</h2>${all}</div>

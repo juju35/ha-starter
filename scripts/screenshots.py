@@ -749,6 +749,10 @@ def mount(context, shot):
             " return Math.ceil(Math.max(...[...r.querySelectorAll('main, .float')].map((e) => e.getBoundingClientRect().bottom))); }"
         )
         page.set_viewport_size({"width": shot["width"], "height": bottom + 24})
+        # The drawings load as they come into view: all of them are, now that the window is as high as the page
+        page.wait_for_function(
+            "() => [...document.querySelector('starter-panel').shadowRoot.querySelectorAll('img')].every((i) => i.complete)"
+        )
         page.wait_for_timeout(200)
     return page
 

@@ -16,7 +16,7 @@ export function starterDrawers(panel, groups, { open = null, go = false } = {}) 
     .map((g) => {
       const files = Array.from({ length: Math.min(6, g.list.length * 2) }, (_, i) => `<i style="--c:${S.esc(g.list[i % g.list.length].accent)}"></i>`).join('');
       const focus = STARTER_DRAWER_FOCUS[g.id];
-      const scene = focus ? `<img src="${S.art(`scene-${g.id}`, night)}" alt="" style="left:calc(50% - ${Math.round(focus * 0.8)}px)">` : S.projectIcon(g.icon, S.accent, 44);
+      const scene = focus ? `<img loading="lazy" src="${S.art(`scene-${g.id}`, night)}" alt="" style="left:calc(50% - ${Math.round(focus * 0.8)}px)">` : S.projectIcon(g.icon, S.accent, 44);
       return `<div class="drw ${open === g.id ? 'open' : ''}"><span class="ins" aria-hidden="true">${files}</span><button data-drawer="${S.esc(g.id)}" ${go ? 'data-go="1"' : `aria-expanded="${open === g.id}"`}>
         <span class="pc" style="background:${starterDrawerSky(g.id, night)}">${scene}</span><span class="lb">${S.esc(g.label)}<small>${g.list.length}</small></span><span class="pull"></span></button></div>`;
     })
