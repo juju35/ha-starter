@@ -190,6 +190,8 @@ export default {
   st_selected: 'Vald',
   choose: 'Välj',
   your_box: 'Din kartong',
+  in_box: '« {name} » ligger i din kartong',
+  out_of_box: '« {name} » ligger inte längre i din kartong',
   just_arrived: 'Nyss anlänt',
   set_house: 'Ditt hus',
   set_house_hint: 'Det som är ritat på fliken Analys.',

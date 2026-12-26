@@ -205,6 +205,8 @@ export default {
   st_selected: 'Selectat',
   choose: 'Selectează',
   your_box: 'Cutia ta',
+  in_box: '« {name} » este în cutia ta',
+  out_of_box: '« {name} » nu mai este în cutia ta',
   just_arrived: 'Abia sosite',
   set_house: 'Casa ta',
   set_house_hint: 'Cea desenată în fila Analiză.',

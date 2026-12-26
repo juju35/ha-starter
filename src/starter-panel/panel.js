@@ -122,6 +122,8 @@ const STARTER_PANEL_CSS = `
   .empty { font-size:14px; color:var(--secondary-text-color); padding:8px 0; }
   .floatbar { position:fixed; left:12px; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 12px;
               background:var(--card-background-color, #fff); border:1px solid var(--divider-color, #e1e4e8); border-radius:14px; box-shadow:0 8px 24px -12px rgba(0,0,0,.35); }
+  .float.dock { position:sticky; bottom:12px; z-index:5; display:flex; justify-content:center; margin-top:-76px; padding:0 12px 12px; pointer-events:none; }
+  .dock .floatbar { position:static; flex:0 1 600px; min-width:0; flex-wrap:wrap; box-sizing:border-box; pointer-events:auto; }
   .floatbar .grow { flex:1; min-width:0; }
   .done-box { text-align:center; }
   @media (max-width: 600px) {
@@ -168,7 +170,7 @@ export class StarterPanel extends HTMLElement {
     const dark = Boolean(this._hass?.themes?.darkMode);
     this._hass = hass;
     starterContrast(this, hass);
-    if (!window.Starter) {
+    if (!this._shared()) {
       this._loadShared();
       return;
     }
@@ -206,7 +208,7 @@ export class StarterPanel extends HTMLElement {
       });
       this._sizes.observe(this);
     }
-    if (this._hass && window.Starter) {
+    if (this._hass && this._shared()) {
       this._subscribe();
       this._render();
     }
@@ -226,14 +228,22 @@ export class StarterPanel extends HTMLElement {
     }
   }
 
+  // The helpers and translations of the card file. After an update, a page still open has those of the previous version,
+  // without what this panel needs: the new file is read then, once
+  _shared() {
+    const version = this._panel?.config?.version;
+    return Boolean(window.Starter) && (!version || this._asked || window.Starter.version === version);
+  }
+
   _loadShared() {
-    if (window.Starter || this._loading) return;
+    if (this._shared() || this._loading) return;
     const url = this._panel?.config?.card_url || '/starter_frontend/starter-card.js';
     this._loading = import(url)
       .catch(() => null)
       .then(() => {
         this._loading = null;
-        if (this._hass && window.Starter) {
+        this._asked = true;
+        if (this._hass && this._shared()) {
           this._subscribe();
           this._render();
         }
@@ -286,6 +296,7 @@ export class StarterPanel extends HTMLElement {
     this._settings = null;
     this._drawer = null;
     this._picking = null;
+    this._last = null;
     try {
       const params = new URLSearchParams(window.location.search);
       params.set('tab', tab);
@@ -299,6 +310,16 @@ export class StarterPanel extends HTMLElement {
     this._render();
     // The tabs do not have the same height: a drawer opened at the bottom of the house shows its cards, not their end
     this._root?.querySelector('.page')?.scrollIntoView?.({ block: 'start' });
+  }
+
+  // From a room of the house to all its projects, in the Recommendations by room
+  _goRoom(id) {
+    this._view = 'room';
+    this._scope = 'recommended';
+    this._allFloors = true;
+    this._opened.add(id);
+    this._go('recommend');
+    this._root?.querySelector(`[data-floor=${JSON.stringify(id)}]`)?.scrollIntoView?.({ block: 'start' });
   }
 
   // ── Data helpers ──
@@ -356,7 +377,7 @@ export class StarterPanel extends HTMLElement {
   }
 
   _render() {
-    if (!this._hass || !window.Starter) return;
+    if (!this._hass || !this._shared()) return;
     this._ensureShell();
     const S = window.Starter;
     // Before the first measure of the observer, so the house is not drawn twice
@@ -387,7 +408,8 @@ export class StarterPanel extends HTMLElement {
     // The settings form holds what was typed: drawn from the saved options once they are read, saved or refused
     this._paint(this._parts.main, this._data ? this._content(t) : this._loading_(t), this._tab === 'settings' && this._resetForm);
     this._resetForm = false;
-    this._paint(this._parts.float, this._floatbar(t));
+    this._parts.float.classList.toggle('dock', this._tab === 'analysis');
+    this._paint(this._parts.float, this._tab === 'analysis' ? this._dock(t) : this._floatbar(t));
     if (back) this._root.querySelectorAll(back.selector)[back.index]?.focus({ preventScroll: true });
     if (focus) {
       const el = this._root.querySelector(`[data-focus="${focus}"]`);
@@ -799,6 +821,23 @@ export class StarterPanel extends HTMLElement {
       <button class="btn acc" data-act="install" ${this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(t.install)}</button></div>`;
   }
 
+  // Under the house, always in view: what a click on a project just did, the box and its installation
+  _dock(t) {
+    const d = this._data;
+    if (!d) return '';
+    const S = window.Starter;
+    const sel = this._selected();
+    const job = d.job?.running ? d.job : null;
+    const last = this._last && this._project(this._last);
+    if (!sel.length && !last && !job && !this._error) return '';
+    const said = last ? S.format(sel.includes(this._last) ? t.in_box : t.out_of_box, { name: last.title }) : '';
+    const title = job ? S.format(t.installing_n, { done: job.done.length + Object.keys(job.failed).length, total: job.slugs.length }) : `${t.your_box} · ${this._plural('projects', sel.length)}`;
+    const install = d.marketplace && sel.length && !job ? `<button class="btn acc" data-act="install">${S.svg('download')}${S.esc(t.install)}</button>` : '';
+    return `<div class="floatbar"><span class="grow" role="status"><span class="nm" style="display:block">${S.esc(title)}</span>
+      ${this._error ? `<span class="sub" style="color:var(--error-color, #c53030)">${S.esc(this._error)}</span>` : said ? `<span class="sub">${S.esc(said)}</span>` : ''}</span>
+      <button class="btn" data-tab-go="recommend">${S.esc(t.see_them)}</button>${install}</div>`;
+  }
+
   // ── What's new ──
   _loadNews(more = false) {
     this._newsRead = this._data?.online?.at;
@@ -1161,9 +1200,11 @@ export class StarterPanel extends HTMLElement {
       if (!this._sel) this._sel = new Set();
       if (this._sel.has(d.sel)) this._sel.delete(d.sel);
       else this._sel.add(d.sel);
+      this._last = d.sel;
       this._plan = null;
       return this._render();
     }
+    if (d.goRoom !== undefined) return this._goRoom(d.goRoom);
     if (d.hide) {
       const hidden = this._data.status?.[d.hide] !== 'hidden';
       if (hidden) this._sel?.delete(d.hide);

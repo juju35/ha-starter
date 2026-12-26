@@ -190,6 +190,8 @@ export default {
   st_selected: 'Selezionato',
   choose: 'Seleziona',
   your_box: 'La tua scatola',
+  in_box: '« {name} » è nella tua scatola',
+  out_of_box: '« {name} » non è più nella tua scatola',
   just_arrived: 'Appena arrivati',
   set_house: 'La tua casa',
   set_house_hint: 'Quella disegnata nella scheda Analisi.',

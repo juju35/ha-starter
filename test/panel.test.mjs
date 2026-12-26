@@ -441,3 +441,42 @@ test('by room: a search shows every room it finds something in', () => {
   p._q = 'light';
   assert.doesNotMatch(p._recommend(p._t()), /data-floors/);
 });
+
+test('analysis: a click on a project says what it did, the others of the room are one click away', () => {
+  const p = panel();
+  const t = p._t();
+  p._data.job = null;
+  p._sel = new Set();
+  assert.equal(p._dock(t), '', 'nothing selected, nothing said');
+  click(p, { sel: 'ha-vacuum-card' });
+  assert.match(p._dock(t), /« Vacuum Card » is in your box/);
+  assert.match(p._dock(t), /data-act="install"/);
+  click(p, { sel: 'ha-vacuum-card' });
+  assert.match(p._dock(t), /« Vacuum Card » is no longer in your box/);
+  assert.doesNotMatch(p._dock(t), /data-act="install"/);
+  p._error = 'No network';
+  assert.match(p._dock(t), /No network/);
+
+  for (const slug of Object.keys(p._data.fits)) p._data.fits[slug] = { ...p._data.fits[slug], fits: true, areas: ['kitchen'] };
+  assert.match(p._analysis(t), /data-go-room="kitchen"[^>]*>\+\d</);
+  click(p, { goRoom: 'kitchen' });
+  assert.equal(p._tab, 'recommend');
+  const html = p._recommend(t).split('data-floor="kitchen"')[1];
+  assert.match(html, /Room Cards/, 'an installed project too');
+  assert.doesNotMatch(html, /data-more/);
+});
+
+test('a page open since before an update reads the helpers of the new version, once', () => {
+  const p = new StarterPanel();
+  const { version } = ctx.window.Starter;
+  assert.ok(p._shared(), 'no version told: the ones there are used');
+  p._panel = { config: { version } };
+  assert.ok(p._shared());
+  p._panel = { config: { version: '99.0.0' } };
+  assert.ok(!p._shared());
+  p._hass = hassOf('en');
+  p._ensureShell = () => assert.fail('drawn with the old helpers');
+  p._render();
+  p._asked = true;
+  assert.ok(p._shared(), 'no endless wait when the file read is still another version');
+});

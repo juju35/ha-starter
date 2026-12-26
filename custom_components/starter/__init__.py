@@ -21,6 +21,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .config_flow import clean_options, notify_choices
@@ -173,7 +174,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         module_url=url,
         # Installing projects and creating dashboards: administrators only
         require_admin=True,
-        config={"card_url": card_url},
+        # The version tells a page opened before an update that its helpers are the ones of the previous version
+        config={"card_url": card_url, "version": str((await async_get_integration(hass, DOMAIN)).version or "")},
     )
 
 

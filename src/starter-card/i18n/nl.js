@@ -190,6 +190,8 @@ export default {
   st_selected: 'Geselecteerd',
   choose: 'Selecteren',
   your_box: 'Je doos',
+  in_box: '« {name} » zit in je doos',
+  out_of_box: '« {name} » zit niet meer in je doos',
   just_arrived: 'Net binnen',
   set_house: 'Je huis',
   set_house_hint: 'Het huis dat op het tabblad Analyse is getekend.',

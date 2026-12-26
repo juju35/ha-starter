@@ -91,7 +91,11 @@ function starterRoomIn(panel, t, room, max) {
   const S = window.Starter;
   const rank = (p) => STARTER_RANK[panel._data.status?.[p.slug]] ?? 3;
   const list = [...room.list].sort((a, b) => rank(a) - rank(b));
-  const tablets = list.slice(0, max).map((p) => starterTablet(panel, t, p)).join('');
+  const rest = list.length - max;
+  // The others are one click away, in the Recommendations of this room
+  const label = rest > 0 ? S.esc(`${room.name} · ${panel._plural('projects', list.length)}`) : '';
+  const more = rest > 0 ? `<button class="tabl plus" data-go-room="${S.esc(room.id || '')}" aria-label="${label}" title="${label}">+${rest}</button>` : '';
+  const tablets = list.slice(0, max).map((p) => starterTablet(panel, t, p)).join('') + more;
   return `<div class="in"><div class="rn">${S.esc(room.name)}<small>${S.esc(panel._plural('projects', list.length))}</small></div>${starterFound(room.found)}<div class="tabls">${tablets}</div></div>`;
 }
 

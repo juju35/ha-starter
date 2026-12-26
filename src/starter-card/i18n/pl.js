@@ -220,6 +220,8 @@ export default {
   st_selected: 'Wybrany',
   choose: 'Wybierz',
   your_box: 'Twój karton',
+  in_box: '« {name} » jest w Twoim kartonie',
+  out_of_box: '« {name} » nie jest już w Twoim kartonie',
   just_arrived: 'Właśnie dotarły',
   set_house: 'Twój dom',
   set_house_hint: 'Ten narysowany na karcie Analiza.',

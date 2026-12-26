@@ -738,8 +738,10 @@ def mount(context, shot):
     )
     page.wait_for_timeout(400)
     if shot.get("house"):
-        # The house alone, without the rocket flying over it
-        page.evaluate("() => document.querySelector('starter-panel').shadowRoot.querySelector('.see')?.remove()")
+        # The house alone, without the rocket flying over it nor the box under it
+        page.evaluate(
+            "() => document.querySelector('starter-panel').shadowRoot.querySelectorAll('.see, .float').forEach((e) => e.remove())"
+        )
     if shot.get("narrow"):
         page.evaluate("() => { const el = document.querySelector('starter-panel'); el._render(); }")
     elif shot.get("panel"):

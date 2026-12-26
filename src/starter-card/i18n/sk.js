@@ -220,6 +220,8 @@ export default {
   st_selected: 'Vybrané',
   choose: 'Vybrať',
   your_box: 'Vaša škatuľa',
+  in_box: '« {name} » je vo vašej škatuli',
+  out_of_box: '« {name} » už nie je vo vašej škatuli',
   just_arrived: 'Práve dorazili',
   set_house: 'Váš dom',
   set_house_hint: 'Ten, ktorý je nakreslený na karte Analýza.',

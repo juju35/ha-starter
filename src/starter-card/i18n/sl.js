@@ -220,6 +220,8 @@ export default {
   st_selected: 'Izbrano',
   choose: 'Izberi',
   your_box: 'Vaša škatla',
+  in_box: '« {name} » je v vaši škatli',
+  out_of_box: '« {name} » ni več v vaši škatli',
   just_arrived: 'Pravkar prispelo',
   set_house: 'Vaša hiša',
   set_house_hint: 'Tista, ki je narisana na zavihku Analiza.',

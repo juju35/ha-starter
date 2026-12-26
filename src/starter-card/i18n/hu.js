@@ -190,6 +190,8 @@ export default {
   st_selected: 'Kiválasztva',
   choose: 'Kiválasztás',
   your_box: 'A dobozod',
+  in_box: '« {name} » a dobozodban van',
+  out_of_box: '« {name} » már nincs a dobozodban',
   just_arrived: 'Most érkezett',
   set_house: 'A házad',
   set_house_hint: 'Az Elemzés lapon rajzolt ház.',

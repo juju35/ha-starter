@@ -205,6 +205,8 @@ export default {
   st_selected: 'Atlasīts',
   choose: 'Atlasīt',
   your_box: 'Jūsu kaste',
+  in_box: '« {name} » ir jūsu kastē',
+  out_of_box: '« {name} » vairs nav jūsu kastē',
   just_arrived: 'Tikko saņemti',
   set_house: 'Jūsu māja',
   set_house_hint: 'Tā, kas uzzīmēta cilnē Analīze.',

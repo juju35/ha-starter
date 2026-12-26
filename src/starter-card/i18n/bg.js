@@ -190,6 +190,8 @@ export default {
   st_selected: 'Избран',
   choose: 'Избери',
   your_box: 'Вашият кашон',
+  in_box: '« {name} » е във вашия кашон',
+  out_of_box: '« {name} » вече не е във вашия кашон',
   just_arrived: 'Току-що пристигнали',
   set_house: 'Вашата къща',
   set_house_hint: 'Тази, която е нарисувана в раздел Анализ.',

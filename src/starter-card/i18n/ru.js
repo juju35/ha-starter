@@ -220,6 +220,8 @@ export default {
   st_selected: 'Выбран',
   choose: 'Выбрать',
   your_box: 'Ваша коробка',
+  in_box: '« {name} » в вашей коробке',
+  out_of_box: '« {name} » больше не в вашей коробке',
   just_arrived: 'Только что прибыли',
   set_house: 'Ваш дом',
   set_house_hint: 'Тот, что нарисован на вкладке «Анализ».',

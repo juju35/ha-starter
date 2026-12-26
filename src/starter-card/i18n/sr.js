@@ -205,6 +205,8 @@ export default {
   st_selected: 'Изабрано',
   choose: 'Изабери',
   your_box: 'Ваша кутија',
+  in_box: '« {name} » је у вашој кутији',
+  out_of_box: '« {name} » више није у вашој кутији',
   just_arrived: 'Управо стигло',
   set_house: 'Ваша кућа',
   set_house_hint: 'Она која је нацртана на картици Анализа.',

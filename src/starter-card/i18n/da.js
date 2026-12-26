@@ -190,6 +190,8 @@ export default {
   st_selected: 'Valgt',
   choose: 'Vælg',
   your_box: 'Din kasse',
+  in_box: '« {name} » er i din kasse',
+  out_of_box: '« {name} » er ikke længere i din kasse',
   just_arrived: 'Lige ankommet',
   set_house: 'Dit hus',
   set_house_hint: 'Det, der er tegnet på fanen Analyse.',

@@ -190,6 +190,8 @@ export default {
   st_selected: 'Επιλεγμένο',
   choose: 'Επιλογή',
   your_box: 'Το κουτί σας',
+  in_box: '« {name} » είναι στο κουτί σας',
+  out_of_box: '« {name} » δεν είναι πια στο κουτί σας',
   just_arrived: 'Μόλις έφτασαν',
   set_house: 'Το σπίτι σας',
   set_house_hint: 'Αυτό που σχεδιάζεται στην καρτέλα Ανάλυση.',
