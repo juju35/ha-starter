@@ -19,7 +19,8 @@
           "news_fit_only": "Újdonságok: csak az otthonomhoz illő projektek",
           "notify": "Az újdonságokról értesített telefonok (legfeljebb hetente)",
           "hide_header": "Felső sáv elrejtése",
-          "phone_header": "Fejléc telefonon"
+          "phone_header": "Fejléc telefonon",
+          "house_style": "A ház stílusa"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normál",
         "tall": "Magas"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "juju35 ház",
+        "country": "Vidéki ház",
+        "modern": "Modern ház",
+        "apartment": "Lakás",
+        "chalet": "Hegyi ház",
+        "coastal": "Tengerparti ház",
+        "cabin": "Mobilház"
       }
     }
   },

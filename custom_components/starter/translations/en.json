@@ -19,7 +19,8 @@
           "news_fit_only": "News: only projects that fit my home",
           "notify": "Phones told about the news (weekly at most)",
           "hide_header": "Hide the top bar",
-          "phone_header": "Header on phones"
+          "phone_header": "Header on phones",
+          "house_style": "House style"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Tall"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "juju35 house",
+        "country": "Country house",
+        "modern": "Modern house",
+        "apartment": "Apartment",
+        "chalet": "Chalet",
+        "coastal": "Seaside house",
+        "cabin": "Mobile home"
       }
     }
   },

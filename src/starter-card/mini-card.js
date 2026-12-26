@@ -1,8 +1,8 @@
 // ── starter-mini-card: Starter in one line ──────────────────────────────────────────
-// The illustrated header alone, the first recommended projects named in its line; the button at the top right
-// unfolds the full card (counts, projects, Install), a click elsewhere or leaving the page folds it again.
+// The illustrated header alone, the rocket at its height: on its pad, lifting off, or in flight once everything is
+// installed; the button at the top right unfolds the full card (counts, projects, Install), a click elsewhere or leaving the page folds it again.
 import { StarterCard } from "./card.js";
-import { starterEsc, starterPlural, starterSensors, starterSvg } from "./helpers.js";
+import { starterEsc, starterSvg } from "./helpers.js";
 
 export class StarterMiniCard extends StarterCard {
   static getConfigElement() {
@@ -31,13 +31,8 @@ export class StarterMiniCard extends StarterCard {
     this._open = false;
   }
 
-  _subtitle(t, a, _areas, locale) {
-    var names = (a.projects || []).map((p) => p.title);
-    var total = Number(starterSensors(this._hass).recommended?.state) || 0;
-    if (!names.length) return t.card_all_set;
-    var shown = names.slice(0, 2);
-    var more = total - shown.length;
-    return more > 0 ? `${shown.join(', ')} ${starterPlural(t, 'and_more', more, locale)}` : shown.join(', ');
+  _tall() {
+    return this._open;
   }
 
   _content(t, s) {

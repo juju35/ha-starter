@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.0 - 2026-12-26
+
+### Features
+- **Analysis**: your home cut open. Your areas are on their floors, each one drawn for what it is, with the devices found in it and the projects that fit hung on its wall, to tick there; the terrace, the garden and the pool are outside on the grass, the servers and the network in the basement.
+- **Your house**: the red-roofed juju35 house, a country house, a modern one, an apartment, a chalet, a seaside house or a mobile home, chosen in the settings, by day and by night.
+- **Your rooms**: 28 illustrations, guessed from the name (in the 22 languages) and the icon of each area; the settings show the guess and let you change it.
+- **Recommendations**: a filing cabinet with a drawer per category and a card per project, its screenshot in full; by room, the projects hang on the wall of the room; what you select goes in a box, the installation shows the rocket and its steps.
+- **What's new**: the projects that just arrived in large, the updates day by day with their screenshot.
+- **Dashboard**: the preview on a wall tablet, hung in the room of the view.
+- **Cards**: the rocket on its launch pad stands out of the header; it lifts off while projects install, with their progress and their steps, and each project shows its screenshot.
+- The screenshots follow the dark theme when a project has a dark one.
+- The recommendations sensor has the steps of the installation (`job`) and the screenshot of each project as attributes.
+
 ## 1.6.2 - 2026-12-26
 
 ### Fixes

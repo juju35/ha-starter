@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.starter.scanner import Device, Home, Item, match
+from custom_components.starter.scanner import Device, Home, Item, found_by_area, match
 
 
 def _home(cameras: int, entities: int) -> Home:
@@ -49,3 +49,21 @@ def test_device_label_drops_repeated_manufacturer() -> None:
     assert _device_label(None, "C200") == "C200"
     assert _device_label("TP", "TPC200") == "TP TPC200", "a prefix that is not a whole word is kept"
     assert _device_label("Aqara", "aqara") == "aqara"
+
+
+def test_found_by_area_names_the_devices_of_each_area() -> None:
+    home = Home(
+        {"living": {"id": "living", "name": "Living"}, "hall": {"id": "hall", "name": "Hall"}},
+        {"d": Device("d", "Cam", "TP-Link", "C200", "living", {"tapo_control"})},
+        [
+            Item("camera.cam", "camera", None, "tapo_control", "Cam", "living", "d"),
+            Item("light.hall", "light", None, None, "Hall lamp", "hall", None),
+        ],
+        {"tapo_control": "Tapo"},
+        None,
+    )
+    fits = [match(home, {"integrations": ["tapo_control"]}), match(home, {"entities": ["light"]})]
+    fits.append(match(home, {"entities": ["light"], "min": 5}))
+    found = found_by_area(home, fits)
+    assert found["living"] == ["TP-Link C200"]
+    assert list(found) == ["living", "hall"]

@@ -19,7 +19,8 @@
           "news_fit_only": "Novosti: samo projekti, ki ustrezajo mojemu domu",
           "notify": "Telefoni, obveščeni o novostih (največ tedensko)",
           "hide_header": "Skrij zgornjo vrstico",
-          "phone_header": "Glava na telefonu"
+          "phone_header": "Glava na telefonu",
+          "house_style": "Slog hiše"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Običajna",
         "tall": "Visoka"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Hiša juju35",
+        "country": "Podeželska hiša",
+        "modern": "Sodobna hiša",
+        "apartment": "Stanovanje",
+        "chalet": "Planinska hiša",
+        "coastal": "Hiša ob morju",
+        "cabin": "Mobilna hišica"
       }
     }
   },

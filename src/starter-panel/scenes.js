@@ -47,11 +47,8 @@ const dots=(d,c,w=1.8)=>L(d,c,w,'stroke-dasharray=".1 5"');
 const spark=(x,y,r,c)=>P(`M${x} ${y-r}Q${x+r*.15} ${y-r*.15} ${x+r} ${y}Q${x+r*.15} ${y+r*.15} ${x} ${y+r}Q${x-r*.15} ${y+r*.15} ${x-r} ${y}Q${x-r*.15} ${y-r*.15} ${x} ${y-r}Z`,c);
 const gear=(x,y,r,c,hole,t=9,cls="")=>{let d="";for(let i=0;i<t;i++){const a=i/t*2*Math.PI,s=Math.PI/t;for(const [q,k] of [[-.62,.78],[-.36,1],[.36,1],[.62,.78]])d+=(d?"L":"M")+(Math.cos(a+q*s)*r*k).toFixed(2)+" "+(Math.sin(a+q*s)*r*k).toFixed(2)}
  return `<g transform="translate(${x} ${y})"><g class="${cls}">${P(d+"Z",c)}${O(0,0,r*.34,hole)}</g></g>`};
-// The rocket standing, its foot at (x, y), 54·s high
-const rocket=(x,y,s,n,o={})=>{const [d,g]=G(n?"#dfe8f3":"#ffffff",n?"#8fa3bd":"#c9d8e6",1),[e,h]=G("#14b3d4","#0b7f9d");
- return `<g transform="translate(${x} ${y}) scale(${s})" class="${o.cls??""}">${d+e}${o.fire?P("M-6 -5Q-9 8 0 20Q9 8 6 -5Z","#ff9f1a")+P("M-3.400 -5Q-5 4 0 11Q5 4 3.400 -5Z","#ffe27a"):""}
- ${P("M-9 -24Q-19 -15 -18 -2L-8 -8ZM9 -24Q19 -15 18 -2L8 -8Z",h)}${P("M0 -56Q13 -44 11 -20L8 -5H-8L-11 -20Q-13 -44 0 -56Z",g)}${P("M0 -56Q7.500 -49.500 10 -40H-10Q-7.500 -49.500 0 -56Z",h)}
- ${o.open?"":O(0,-29,5.4,"#0b7f9d")+O(0,-29,3.7,n?"#ffe27a":"#bfeaf6")+L("M-1.800 -30.500a2.500 2.500 0 0 1 2 -1.300","#fff",.9)}${R(-9.2,-15,18.4,2.6,"#f2602c")}${P("M-7 -5H7L5 0H-5Z",n?"#4a5a72":"#5f7186")}</g>`};
+// The rocket of the cards (window.Starter), standing, its foot at (x, y), 54·s high
+const rocket=(x,y,s,n,o={})=>`<g transform="translate(${x} ${y}) scale(${(s*.2755).toFixed(4)})" class="${o.cls??""}"${n?' style="filter:brightness(.92)"':""}>${window.Starter.rocketBody(o.fire)}</g>`;
 const smoke=(x,y,n,k=1)=>`<g fill="${n?"#5a6f92":"#fff"}" opacity=".95">${[[-26,-3,6],[-15,-6,8],[0,-5,8],[14,-6,8],[26,-3,6.5],[-36,-1.5,4],[36,-1.5,4]].map(([a,b,r])=>O(x+a*k,y+b*k,r*k,n?"#5a6f92":"#fff")).join("")}</g>`;
 const hills=(a,b)=>{const [d,g]=G(...a),[e,h]=G(...b);return d+e+P("M0 72Q160 56 330 66T640 58T930 62T1280 52V90H0Z",g)+P("M0 80Q220 70 430 76T820 70T1280 73V90H0Z",h)};
 const edge=n=>R(0,80,1280,1.2,"#fff",0,`opacity="${n?.08:.25}"`);

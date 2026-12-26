@@ -19,7 +19,8 @@
           "news_fit_only": "Nouveautés : seulement les projets qui conviennent à ma maison",
           "notify": "Téléphones prévenus des nouveautés (une fois par semaine au plus)",
           "hide_header": "Masquer la barre du haut",
-          "phone_header": "En-tête sur téléphone"
+          "phone_header": "En-tête sur téléphone",
+          "house_style": "Style de la maison"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Haut"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Maison juju35",
+        "country": "Maison de campagne",
+        "modern": "Maison moderne",
+        "apartment": "Appartement",
+        "chalet": "Chalet",
+        "coastal": "Maison de bord de mer",
+        "cabin": "Mobil-home"
       }
     }
   },

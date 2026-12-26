@@ -19,7 +19,8 @@
           "news_fit_only": "Noutăți: doar proiectele potrivite locuinței mele",
           "notify": "Telefoane anunțate despre noutăți (cel mult săptămânal)",
           "hide_header": "Ascunde bara de sus",
-          "phone_header": "Antet pe telefon"
+          "phone_header": "Antet pe telefon",
+          "house_style": "Stilul casei"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Înalt"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Casa juju35",
+        "country": "Casă la țară",
+        "modern": "Casă modernă",
+        "apartment": "Apartament",
+        "chalet": "Cabană montană",
+        "coastal": "Casă la mare",
+        "cabin": "Casă mobilă"
       }
     }
   },

@@ -10,6 +10,7 @@ leave them out.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -19,6 +20,7 @@ from homeassistant.core import HomeAssistant, split_entity_id
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
 
 # Domains that never make a project fit on their own: they exist in every installation.
 IGNORED_DOMAINS = frozenset(
@@ -62,6 +64,7 @@ class Home:
     items: list[Item]
     integrations: dict[str, str]  # loaded integration domain → title of its first entry
     country: str | None
+    floors: list[dict[str, Any]] = field(default_factory=list)  # from the top of the house down
 
     def summary(self) -> dict[str, int]:
         return {
@@ -78,7 +81,14 @@ def scan(hass: HomeAssistant) -> Home:
     devices_reg = dr.async_get(hass)
     entities_reg = er.async_get(hass)
 
-    areas = {a.id: {"id": a.id, "name": a.name, "icon": a.icon} for a in areas_reg.async_list_areas()}
+    areas = {
+        a.id: {"id": a.id, "name": a.name, "icon": a.icon, "floor": a.floor_id} for a in areas_reg.async_list_areas()
+    }
+    # The house is drawn from the top down; a floor without a level counts as the ground one
+    floors = [
+        {"id": f.floor_id, "name": f.name, "level": f.level}
+        for f in sorted(fr.async_get(hass).async_list_floors(), key=lambda f: -(f.level or 0))
+    ]
 
     integrations: dict[str, str] = {}
     devices: dict[str, Device] = {}
@@ -127,7 +137,14 @@ def scan(hass: HomeAssistant) -> Home:
                 device_id=entry.device_id if entry else None,
             )
         )
-    return Home(areas=areas, devices=devices, items=items, integrations=integrations, country=hass.config.country)
+    return Home(
+        areas=areas,
+        devices=devices,
+        items=items,
+        integrations=integrations,
+        country=hass.config.country,
+        floors=floors,
+    )
 
 
 @dataclass(slots=True)
@@ -236,4 +253,20 @@ def reasons(home: Home, hits: list[dict[str, Any]]) -> list[str]:
     out = [f"{label} ×{n}" if n > 1 else label for label, n in ordered[:REASON_NAMES]]
     if len(ordered) > REASON_NAMES:
         out.append(f"+{len(ordered) - REASON_NAMES}")
+    return out
+
+
+def found_by_area(home: Home, fits: Iterable[Fit]) -> dict[str, list[str]]:
+    """What was found in each area, among what makes a project fit: devices, or entities where there is no device."""
+    hits: dict[str, dict[str, dict[str, Any]]] = {}
+    for fit in fits:
+        if not fit.fits:
+            continue
+        for hit in fit.hits:
+            if hit["area_id"]:
+                hits.setdefault(hit["area_id"], {})[hit["id"]] = hit
+    out = {}
+    for area, found in hits.items():
+        devices = [h for h in found.values() if h.get("device_id")]
+        out[area] = reasons(home, devices or list(found.values()))
     return out

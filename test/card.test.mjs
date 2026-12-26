@@ -67,12 +67,12 @@ test('no Install button nor panel link for a user who is not an administrator', 
   assert.doesNotMatch(html, /Home Camera/, 'max_items');
 });
 
-test('the mini card names the first projects and unfolds', () => {
+test('the mini card says what the home is and unfolds', () => {
   const card = new C.StarterMiniCard();
   card.setConfig({});
   card.hass = hassOf('fr');
   let html = card.shadowRoot.innerHTML;
-  assert.match(html, /Light Card, Vacuum Card et 7 autres/);
+  assert.match(html, /6 zones · 38 appareils|6 pièces · 38 appareils/);
   assert.doesNotMatch(html, /data-install/);
   card._open = true;
   card._render();
@@ -101,7 +101,7 @@ test('cards are registered for the card picker', () => {
   assert.deepEqual(types, ['starter-card', 'starter-mini-card']);
 });
 
-test('Install stays busy while the job lists the project, then comes back', () => {
+test('the card shows the installation while the job lists the project, then Install comes back', () => {
   const withJob = (installing, n) => {
     const h = hassOf('en', true);
     const rec = h.states['sensor.starter_projects_to_install'];
@@ -113,24 +113,29 @@ test('Install stays busy while the job lists the project, then comes back', () =
   card.hass = withJob([], 1);
   card._installing = 'ha-light-card';
   card.hass = withJob(['ha-light-card', 'ha-camera'], 2);
-  assert.match(card.shadowRoot.innerHTML, /data-install="ha-vacuum-card" disabled/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-install/, 'no second installation meanwhile');
+  assert.match(card.shadowRoot.innerHTML, /Installing/);
   // Long after the 8 seconds of old: still busy while the job holds it
   card.hass = withJob(['ha-light-card'], 3);
   assert.equal(card._installing, 'ha-light-card');
   card.hass = withJob([], 4);
   assert.equal(card._installing, null);
-  assert.doesNotMatch(card.shadowRoot.innerHTML, /data-install="[^"]+" disabled/);
+  assert.match(card.shadowRoot.innerHTML, /data-install="ha-light-card"/);
   clearTimeout(card._installTimer);
 });
 
-test('a job started elsewhere disables the buttons too', () => {
+test('a job started elsewhere is shown step by step', () => {
   const h = hassOf('en', true);
   const rec = h.states['sensor.starter_projects_to_install'];
-  h.states = { ...h.states, 'sensor.starter_projects_to_install': { ...rec, last_updated: '9', attributes: { ...rec.attributes, installing: ['ha-camera'] } } };
+  h.states = { ...h.states, 'sensor.starter_projects_to_install': { ...rec, last_updated: '9', attributes: { ...rec.attributes, installing: ['ha-camera'], job: { done: 1, steps: [{ slug: 'ha-light-card', title: 'Light Card', state: 'done' }, { slug: 'ha-camera', title: 'Home Camera', state: 'installing' }] } } } };
   const card = new C.StarterCard();
   card.setConfig({});
   card.hass = h;
-  assert.match(card.shadowRoot.innerHTML, /data-install="ha-light-card" disabled/);
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /1 of 2/);
+  assert.match(html, /50 %/);
+  assert.match(html, /Home Camera/);
+  assert.doesNotMatch(html, /data-install|undefined|NaN/);
 });
 
 test('a redraw keeps the same <ha-card>, never empty in between', () => {

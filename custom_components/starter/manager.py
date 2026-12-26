@@ -23,6 +23,7 @@ from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.storage import Store
@@ -35,14 +36,17 @@ from .const import (
     CATALOG_STALE,
     CONF_BADGE,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_STYLE,
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
     CONF_PHONE_HEADER,
+    CONF_ROOM_TYPES,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
     DOMAIN,
     EVENT_INSTALLED,
     EVENT_NEWS,
+    HOUSE_STYLES,
     NEWS_DEFAULT_DAYS,
     RESCAN_DELAY,
     SIGNAL_UPDATE,
@@ -50,7 +54,7 @@ from .const import (
     STORAGE_VERSION,
 )
 from .dashboard import plan
-from .scanner import Fit, Home, match, scan
+from .scanner import Fit, Home, found_by_area, match, scan
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,6 +126,7 @@ class StarterManager:
             er.EVENT_ENTITY_REGISTRY_UPDATED,
             dr.EVENT_DEVICE_REGISTRY_UPDATED,
             ar.EVENT_AREA_REGISTRY_UPDATED,
+            fr.EVENT_FLOOR_REGISTRY_UPDATED,
         ):
             self._unsubs.append(self.hass.bus.async_listen(event, self._schedule_rescan))
         self._unsubs.append(async_track_time_interval(self.hass, self._interval_refresh, CATALOG_INTERVAL))
@@ -336,7 +341,8 @@ class StarterManager:
             "online": self.online,
             "scanned_at": self.scanned_at.isoformat() if self.scanned_at else None,
             "summary": self.home.summary() if self.home else {},
-            "areas": list(self.home.areas.values()) if self.home else [],
+            "areas": self._areas(),
+            "floors": self.home.floors if self.home else [],
             "fits": {slug: fit.as_dict() for slug, fit in self.fits.items()},
             "status": statuses,
             "installed": self.installed,
@@ -349,11 +355,20 @@ class StarterManager:
                 CONF_NOTIFY: self.option(CONF_NOTIFY, []),
                 CONF_HIDE_HEADER: self.option(CONF_HIDE_HEADER, "never"),
                 CONF_PHONE_HEADER: self.option(CONF_PHONE_HEADER, "normal"),
+                CONF_HOUSE_STYLE: self.option(CONF_HOUSE_STYLE, HOUSE_STYLES[0]),
+                CONF_ROOM_TYPES: self.option(CONF_ROOM_TYPES, {}),
             },
         }
         if with_catalog:
             out["catalog"] = self.catalog
         return out
+
+    def _areas(self) -> list[dict[str, Any]]:
+        """The areas with their floor and what was found in each."""
+        if not self.home:
+            return []
+        found = found_by_area(self.home, self.fits.values())
+        return [{**area, "found": found.get(area["id"], [])} for area in self.home.areas.values()]
 
     def top(self, n: int = 5) -> list[dict[str, Any]]:
         """The first recommended projects, for the cards and the sensor's attributes."""
@@ -367,6 +382,7 @@ class StarterManager:
                     "kind": p["kind"],
                     "icon": p["icon"],
                     "accent": p["accent"],
+                    "image": p.get("image"),
                     "reasons": self.fits[slug].reasons,
                 }
             )
@@ -377,6 +393,33 @@ class StarterManager:
         if not job or not job.running:
             return []
         return [s for s in job.slugs if s not in job.done and s not in job.failed]
+
+    def job_steps(self) -> dict[str, Any] | None:
+        """The installation under way, project by project, for the cards."""
+        job = self.job
+        if not job or not job.running:
+            return None
+        projects = {p["slug"]: p for p in self.catalog["projects"]}
+        steps = []
+        for slug in job.slugs:
+            p = projects.get(slug, {})
+            state = "waiting"
+            if slug in job.done:
+                state = "done"
+            elif slug in job.failed:
+                state = "failed"
+            elif slug == job.current:
+                state = "installing"
+            steps.append(
+                {
+                    "slug": slug,
+                    "title": p.get("title", slug),
+                    "icon": p.get("icon"),
+                    "accent": p.get("accent"),
+                    "state": state,
+                }
+            )
+        return {"done": len(job.done) + len(job.failed), "steps": steps}
 
     # ── Actions ──
     def set_hidden(self, slug: str, hidden: bool) -> None:

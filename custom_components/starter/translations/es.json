@@ -19,7 +19,8 @@
           "news_fit_only": "Novedades: solo proyectos que encajan con mi hogar",
           "notify": "Teléfonos avisados de las novedades (como mucho cada semana)",
           "hide_header": "Ocultar la barra superior",
-          "phone_header": "Encabezado en el móvil"
+          "phone_header": "Encabezado en el móvil",
+          "house_style": "Estilo de la casa"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Alto"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Casa juju35",
+        "country": "Casa de campo",
+        "modern": "Casa moderna",
+        "apartment": "Apartamento",
+        "chalet": "Chalet",
+        "coastal": "Casa junto al mar",
+        "cabin": "Casa móvil"
       }
     }
   },

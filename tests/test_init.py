@@ -14,6 +14,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import floor_registry as fr
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -363,3 +364,47 @@ def test_phone_header_option() -> None:
     assert clean_options({})["phone_header"] == "normal"
     assert clean_options({"phone_header": "tall"})["phone_header"] == "tall"
     assert clean_options({"phone_header": "huge"})["phone_header"] == "normal"
+
+
+def test_house_and_rooms_options() -> None:
+    options = clean_options({})
+    assert options["house_style"] == "juju35"
+    assert options["room_types"] == {}
+    options = clean_options({"house_style": "castle", "room_types": {"a": "gym", "b": "spaceship"}})
+    assert options["house_style"] == "juju35"
+    assert options["room_types"] == {"a": "gym"}
+    assert clean_options({"house_style": "cabin", "room_types": None})["house_style"] == "cabin"
+
+
+async def test_floors_steps_and_settings(hass: HomeAssistant, hass_ws_client) -> None:
+    floor = fr.async_get(hass).async_create("Upstairs", level=1)
+    fr.async_get(hass).async_create("Ground floor", level=0)
+    entry = await _setup(hass)
+    m = entry.runtime_data
+    areas = ar.async_get(hass)
+    area = areas.async_get_area_by_name("Living room")
+    areas.async_update(area.id, floor_id=floor.floor_id)
+    await m.async_scan()
+    state = m.state()
+    assert [f["name"] for f in state["floors"]] == ["Upstairs", "Ground floor"], "from the top down"
+    living = next(a for a in state["areas"] if a["id"] == area.id)
+    assert living["floor"] == floor.floor_id
+    assert living["found"], "what makes projects fit in this area"
+
+    m.job = InstallJob(slugs=["ha-light-card", "ha-camera", "ha-tapo"], done=["ha-light-card"], current="ha-tapo")
+    m.job.failed["ha-camera"] = "no"
+    job = m.job_steps()
+    assert job["done"] == 2
+    assert [s["state"] for s in job["steps"]] == ["done", "failed", "installing"]
+    m.job.running = False
+    assert m.job_steps() is None
+
+    client = await hass_ws_client(hass)
+    options = {"house_style": "chalet", "room_types": {area.id: "home_cinema"}}
+    await client.send_json_auto_id({"type": "starter/settings/update", "options": options})
+    assert (await client.receive_json())["success"]
+    assert m.state()["options"]["house_style"] == "chalet"
+    assert m.state()["options"]["room_types"] == {area.id: "home_cinema"}
+    await client.send_json_auto_id({"type": "starter/settings/update", "options": {"house_style": "castle"}})
+    assert not (await client.receive_json())["success"]
+    assert area.id not in str(await async_get_config_entry_diagnostics(hass, entry)), "no name of a room"

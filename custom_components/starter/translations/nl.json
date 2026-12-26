@@ -19,7 +19,8 @@
           "news_fit_only": "Nieuws: alleen projecten die bij mijn huis passen",
           "notify": "Telefoons die over nieuws horen (hooguit wekelijks)",
           "hide_header": "Bovenbalk verbergen",
-          "phone_header": "Koptekst op telefoons"
+          "phone_header": "Koptekst op telefoons",
+          "house_style": "Stijl van het huis"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normaal",
         "tall": "Hoog"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "juju35-huis",
+        "country": "Landhuis",
+        "modern": "Modern huis",
+        "apartment": "Appartement",
+        "chalet": "Chalet",
+        "coastal": "Huis aan zee",
+        "cabin": "Stacaravan"
       }
     }
   },

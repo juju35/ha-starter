@@ -32,6 +32,7 @@ def _recommended_attrs(m: StarterManager) -> dict[str, Any]:
         "scanned_at": m.scanned_at.isoformat() if m.scanned_at else None,
         # Projects of the installation under way still to install: the cards keep their buttons busy until then
         "installing": m.installing(),
+        "job": m.job_steps(),
     }
 
 

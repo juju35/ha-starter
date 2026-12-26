@@ -2,7 +2,11 @@
 // One page per tab, under a full-width illustrated top bar that folds on scroll (fold.js). The state comes from the
 // starter/subscribe websocket command (scan, catalogue, fits, installs, news) and is drawn again at each change; a
 // form being filled in and a focused field are never redrawn under the user.
+import { starterBoxArt, starterCabinet, starterFloors } from "./cabinet.js";
+import { STARTER_HOUSES, starterAnalysis, starterMiniHouse, starterMiniRoom } from "./house.js";
+import { STARTER_ROOM_TYPES, STARTER_ROOMS, starterFold, starterRoomArt, starterRoomType } from "./rooms.js";
 import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
+import { STARTER_ART_CSS } from "./art-css.js";
 import { starterPanelFold } from "./fold.js";
 import { STARTER_PHONE_CSS, starterPanelPhoneWatch } from "./phone.js";
 
@@ -68,7 +72,6 @@ const STARTER_PANEL_CSS = `
   .box { background:var(--card-background-color, #fff); border-radius:var(--ha-card-border-radius, 14px); padding:16px; border:1px solid var(--divider-color, #e1e4e8); }
   .h2 { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:500; margin:0 0 12px; }
   .h2 .grow { flex:1; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
   .list { display:flex; flex-direction:column; gap:8px; }
   .bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .bar .grow { flex:1; }
@@ -84,28 +87,11 @@ const STARTER_PANEL_CSS = `
   .search:focus-within { border-color:var(--sa); }
   .search input { all:unset; flex:1; font-size:14px; min-width:0; }
   .search svg { width:18px; height:18px; color:var(--secondary-text-color); flex:none; }
-  .tile .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-  .tile .line { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-  .tile .why { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; align-items:center; }
-  .tile .why .chip.trunc { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-  .tile .acts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; }
-  .h2 .grp { margin-right:-6px; }
   .lnk { all:unset; white-space:nowrap; cursor:pointer; font-size:13px; font-weight:500; padding:4px 8px; border-radius:8px; color:color-mix(in srgb, var(--sa), var(--primary-text-color) 30%); }
   .lnk:hover { background:color-mix(in srgb, var(--sa) 8%, transparent); }
   .lnk:focus-visible { outline:2px solid var(--sa); outline-offset:2px; }
-  .tile .acts a.rb { color:var(--secondary-text-color); text-decoration:none; }
-  .tile .tagline { font-size:13px; color:var(--secondary-text-color); }
-  .tile.has-thumb { flex-wrap:wrap; }
-  .tile .thumb { display:block; flex:1 0 100%; width:100%; height:160px; object-fit:cover; object-position:top; margin-top:8px; border-radius:10px; }
-  .tile.other { background:var(--card-background-color); border:1px solid var(--divider-color, #e1e4e8); }
-  .tile.hiddenp { opacity:.6; }
   .ok-line { display:inline-flex; gap:4px; align-items:center; font-size:13px; color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); }
   .ok-line svg { width:18px; height:18px; color:var(--success-color, #2f8a4c); }
-  .counts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; text-align:center; }
-  .counts.four { grid-template-columns:repeat(4, minmax(0,1fr)); }
-  .counts .tile { flex-direction:column; align-items:center; gap:2px; }
-  .counts b { font-size:24px; font-weight:500; }
-  .counts span { font-size:13px; color:var(--secondary-text-color); }
   .note { display:flex; gap:8px; align-items:flex-start; padding:10px; border-radius:10px; font-size:13px; margin:12px 0; }
   .note svg { width:18px; height:18px; flex:none; }
   .note.warn { background:color-mix(in srgb, var(--warning-color, #b7791f) 12%, transparent); color:color-mix(in srgb, var(--warning-color, #b7791f), var(--primary-text-color) 45%); }
@@ -120,20 +106,19 @@ const STARTER_PANEL_CSS = `
   .kv { display:grid; grid-template-columns:1fr auto; gap:6px 12px; font-size:13px; }
   .feat { margin:6px 0 0; padding-left:18px; font-size:13px; }
   .feat li { margin:2px 0; }
-  .shots { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; align-items:start; }
-  figure { margin:0; display:flex; flex-direction:column; gap:6px; }
-  figure .shot { position:relative; border-radius:14px; }
-  figure .shot.on { outline:2px solid var(--sa); outline-offset:2px; }
-  figure .shot.off { opacity:.45; }
-  figure img { width:100%; display:block; border-radius:14px; background:var(--secondary-background-color); min-height:80px; }
-  figure .ph { height:120px; border-radius:14px; display:grid; place-items:center; background:var(--secondary-background-color); }
-  figure .rb { position:absolute; top:10px; right:10px; background:color-mix(in srgb, var(--card-background-color, #fff) 85%, transparent); backdrop-filter:blur(6px); }
-  figcaption { display:flex; gap:8px; align-items:center; font-size:13px; flex-wrap:wrap; }
-  figcaption code { color:var(--secondary-text-color); font-size:12px; }
   .settings label.sw { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--divider-color, #e1e4e8); font-size:14px; }
   .settings label.sw:last-of-type { border-bottom:none; }
   .settings input[type=checkbox] { width:18px; height:18px; accent-color:var(--sa); }
   .settings select { font:inherit; padding:6px 8px; border-radius:8px; border:1px solid var(--divider-color, #e1e4e8); background:var(--card-background-color); color:var(--primary-text-color); }
+  figure { margin:0; display:flex; flex-direction:column; gap:6px; }
+  figure .shot { all:unset; box-sizing:border-box; display:block; width:100%; position:relative; border-radius:12px; overflow:hidden; cursor:pointer; }
+  figure .shot.on { box-shadow:0 0 0 3px #2563eb; } figure .shot.off img, figure .shot.off .ph { opacity:.4; }
+  figure .shot:focus-visible { outline:3px solid var(--sa); outline-offset:4px; }
+  figure img { width:100%; display:block; background:var(--secondary-background-color); min-height:60px; }
+  figure .ph { height:110px; display:grid; place-items:center; background:var(--card-background-color, #fff); }
+  figure .shot .mk { top:auto; right:8px; bottom:8px; width:34px; height:34px; }
+  figcaption { display:flex; gap:6px 8px; align-items:center; font-size:13px; flex-wrap:wrap; }
+  figcaption code { color:var(--secondary-text-color); font-size:12px; }
   .empty { font-size:14px; color:var(--secondary-text-color); padding:8px 0; }
   .floatbar { position:fixed; left:12px; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 12px;
               background:var(--card-background-color, #fff); border:1px solid var(--divider-color, #e1e4e8); border-radius:14px; box-shadow:0 8px 24px -12px rgba(0,0,0,.35); }
@@ -143,15 +128,8 @@ const STARTER_PANEL_CSS = `
     .banner .row { padding:0 12px; }
     main { padding:12px 12px 96px; }
     .tabbar { padding:0 12px; gap:16px; }
-    .grid { grid-template-columns:1fr; }
-    .counts.four { grid-template-columns:repeat(2, minmax(0,1fr)); }
   }
 `;
-
-// Accents and folds of names for the search: « énergie » finds « energie », « Énergie » and « energy »'s keywords.
-function starterFold(text) {
-  return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
 
 export class StarterPanel extends HTMLElement {
   constructor() {
@@ -170,6 +148,9 @@ export class StarterPanel extends HTMLElement {
     this._news = null;
     this._settings = null;
     this._error = '';
+    this._drawer = null; // Category of the drawer pulled out
+    this._opened = new Set(); // Rooms showing all their projects
+    this._picking = null; // Area whose illustration is being chosen (settings)
   }
 
   set panel(panel) {
@@ -193,8 +174,11 @@ export class StarterPanel extends HTMLElement {
     }
     if (first || !this._unsub) this._subscribe();
     if (this._lang !== window.Starter.lang(hass)) this._render();
-    // Switched between light and dark: the scene follows, the settings form is left as it is.
-    else if (!first && dark !== Boolean(hass?.themes?.darkMode)) this._drawBanner();
+    // Switched between light and dark: every drawing has its night, a form being changed is left as it is.
+    else if (!first && dark !== Boolean(hass?.themes?.darkMode)) {
+      this._drawBanner();
+      this._render();
+    }
     else this._menu();
   }
 
@@ -212,6 +196,16 @@ export class StarterPanel extends HTMLElement {
       this._render();
     });
     window.addEventListener('popstate', this._onPop);
+    // The house is drawn for its width: again when it changes for good, not at every pixel
+    if (typeof ResizeObserver !== 'undefined' && !this._sizes) {
+      this._sizes = new ResizeObserver(() => {
+        const width = Math.round(this.clientWidth / 40) * 40;
+        if (!width || width === this._width) return;
+        this._width = width;
+        if (this._tab === 'analysis') this._render();
+      });
+      this._sizes.observe(this);
+    }
     if (this._hass && window.Starter) {
       this._subscribe();
       this._render();
@@ -219,6 +213,8 @@ export class StarterPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._sizes?.disconnect();
+    this._sizes = null;
     window.removeEventListener('popstate', this._onPop);
     this._fold?.detach();
     this._fold = null;
@@ -286,6 +282,8 @@ export class StarterPanel extends HTMLElement {
     this._q = '';
     this._filter = 'all';
     this._settings = null;
+    this._drawer = null;
+    this._picking = null;
     try {
       const params = new URLSearchParams(window.location.search);
       params.set('tab', tab);
@@ -325,22 +323,20 @@ export class StarterPanel extends HTMLElement {
     this._root.addEventListener('input', (ev) => this._input(ev));
     this._root.addEventListener('change', (ev) => this._change(ev));
     this._root.addEventListener('submit', (ev) => ev.preventDefault());
-    // A screenshot that no longer exists (renamed in its repository) is dropped rather than shown broken
+    // A screenshot that no longer exists (renamed in its repository, no dark twin) is left out rather than shown broken
     this._root.addEventListener(
       'error',
       (ev) => {
         const img = ev.target;
-        if (img?.classList?.contains('thumb')) {
-          this._broken = (this._broken || new Set()).add(img.getAttribute('src'));
-          img.closest('.tile')?.classList.remove('has-thumb');
-          img.remove();
-        }
+        if (!img?.classList?.contains('thumb')) return;
+        this._broken = (this._broken || new Set()).add(img.getAttribute('src'));
+        this._render();
       },
       true,
     );
     const S = window.Starter;
     // The parts are drawn again in place: the folded bar (fold.js) keeps following the same top bar and tabs
-    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}${STARTER_SCENE_CSS}${STARTER_PHONE_CSS}</style>
+    this._root.innerHTML = `<style>${S.css}${STARTER_PANEL_CSS}${STARTER_SCENE_CSS}${STARTER_ART_CSS}${STARTER_PHONE_CSS}</style>
       <div class="page" style="--sa:${S.accent}"><header class="banner"></header><nav class="tabbar" role="tablist"></nav><main></main><div class="float"></div></div>`;
     this._parts = {
       banner: this._root.querySelector('.banner'),
@@ -376,6 +372,7 @@ export class StarterPanel extends HTMLElement {
     this._paint(this._parts.banner, hide ? '' : this._banner(t));
     this._menu();
     this._paint(this._parts.tabbar, this._tabbar(t));
+    this._parts.main.classList.toggle('full', this._data ? ['analysis', 'dashboard'].includes(this._tab) : false);
     // The settings form holds what was typed: always drawn from the saved options
     this._paint(this._parts.main, this._data ? this._content(t) : this._loading_(t), this._tab === 'settings');
     this._paint(this._parts.float, this._floatbar(t));
@@ -410,6 +407,9 @@ export class StarterPanel extends HTMLElement {
       if (!old) continue;
       old.className = img.className;
       old.alt = img.alt;
+      // The same drawing serves several rooms, each showing its own part of it
+      const style = img.getAttribute('style');
+      if (style !== old.getAttribute('style')) old.setAttribute('style', style || '');
       // Loaded already: painted with the rest of the part, not a frame later
       if (old.complete) old.decoding = 'sync';
       img.replaceWith(old);
@@ -418,7 +418,8 @@ export class StarterPanel extends HTMLElement {
 
   // A project's screenshot, unless it failed to load: drawn again, it would show and go at every render
   _image(p) {
-    return p.image && !this._broken?.has(p.image) ? p.image : '';
+    const night = this._hass?.themes?.darkMode && window.Starter.darkShot(p.image);
+    return [night, p.image].find((src) => src && !this._broken?.has(src)) || '';
   }
 
   _attachFold() {
@@ -549,49 +550,15 @@ export class StarterPanel extends HTMLElement {
 
   // ── Analysis ──
   _analysis(t) {
+    return starterAnalysis(this, t);
+  }
+
+  // What the catalogue is: how many projects, read when
+  _catalogLine(t) {
     const S = window.Starter;
-    const d = this._data;
-    const sum = d.summary || {};
-    const fits = d.fits || {};
-    const cats = d.catalog?.categories || [];
-    const byCat = cats
-      .map((c) => ({ c, list: this._projects().filter((p) => p.category === c.id && fits[p.slug]?.fits) }))
-      .filter((x) => x.list.length);
-    const counts = `<div class="counts four">${[
-      ['areas', sum.areas],
-      ['devices', sum.devices],
-      ['entities', sum.entities],
-      ['integrations', sum.integrations],
-    ].map(([k, n]) => `<div class="tile"><b>${Number(n) || 0}</b><span>${S.esc(t[`sum_${k}`])}</span></div>`).join('')}</div>`;
-    const rows = byCat
-      .map(({ c, list }) => `<div class="tile" style="align-items:center">${S.projectIcon(c.icon, S.accent, 36)}<div class="grow"><span class="nm">${S.esc(c.label)}</span>
-        <span class="tagline">${S.esc(list.map((p) => p.title).join(', '))}</span></div><span class="chip rec">${list.length}</span></div>`)
-      .join('');
-    const areas = (d.areas || [])
-      .map((a) => {
-        const n = this._projects().filter((p) => fits[p.slug]?.fits && (fits[p.slug].areas || []).includes(a.id)).length;
-        return `<div class="tile" style="align-items:center">${S.projectIcon(a.icon || 'mdi:door', '#5f646c', 32)}<span class="grow nm">${S.esc(a.name)}</span><span class="chip mut">${S.esc(this._plural('projects', n))}</span></div>`;
-      })
-      .join('');
-    const online = d.online || {};
-    const cat = online.ok
-      ? S.format(t.catalog_read, { n: this._projects().length, when: S.ago(this._hass, online.at) })
-      : online.ok === false
-        ? S.format(t.catalog_failed_short, { error: online.error || '?' })
-        : t.catalog_waiting;
-    return `<div class="cols"><div class="col-main">
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:magnify-scan', S.accent, 32)}${S.esc(t.found_title)}<span class="grow"></span>
-          <button class="btn" data-act="scan">${S.svg('refresh')}${S.esc(t.scan_again)}</button></h2>${counts}
-          <p class="sub" style="margin:12px 0 0">${S.esc(S.format(t.scanned, { when: S.ago(this._hass, d.scanned_at) || '…' }))}</p></section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:star-four-points-outline', S.accent, 32)}${S.esc(t.fits_title)}</h2>
-          <div class="list">${rows || `<div class="empty">${S.esc(t.fits_none)}</div>`}</div></section>
-      </div><div class="col-side">
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:floor-plan', S.accent, 32)}${S.esc(t.areas_title)}</h2>
-          <div class="list">${areas || `<div class="empty">${S.esc(t.areas_none)}</div>`}</div></section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:book-open-variant', S.accent, 32)}${S.esc(t.catalog_title)}</h2>
-          <p class="sub" style="margin:0 0 12px">${S.esc(cat)}</p>
-          <button class="btn" data-act="refresh">${S.svg('refresh')}${S.esc(t.catalog_refresh)}</button></section>
-      </div></div>`;
+    const online = this._data.online || {};
+    if (online.ok) return S.format(t.catalog_read, { n: this._projects().length, when: S.ago(this._hass, online.at) });
+    return online.ok === false ? S.format(t.catalog_failed_short, { error: online.error || '?' }) : t.catalog_waiting;
   }
 
   // ── Recommendations ──
@@ -619,41 +586,25 @@ export class StarterPanel extends HTMLElement {
     });
   }
 
-  _tile(t, p, wide) {
+  // What can be done with a project: tick it, update it, or nothing left to do
+  _choice(t, p) {
     const S = window.Starter;
-    const d = this._data;
-    const s = d.status?.[p.slug];
-    const fit = d.fits?.[p.slug] || {};
-    const isNew = (d.news?.projects || []).includes(p.slug);
-    const sel = this._sel?.has(p.slug);
-    const areas = Object.fromEntries((d.areas || []).map((a) => [a.id, a.name]));
-    const why = [
-      ...(fit.reasons || []).map((r) => `<span class="chip flat trunc" title="${S.esc(r)}">${S.esc(r)}</span>`),
-      ...(fit.areas || []).slice(0, 2).map((a) => (areas[a] ? `<span class="chip mut">${S.esc(areas[a])}</span>` : '')),
-    ];
-    if (p.kind === 'integration' && s !== 'installed') why.push(`<span class="sub" style="display:inline-flex;gap:4px;align-items:center">${S.svg('restart', 14)}${S.esc(t.restart_short)}</span>`);
-    if (s === 'other') why.push(`<span class="chip mut">${S.esc(t.st_other)}</span>`);
-    if (s === 'optional') why.push(`<span class="chip warn">${S.esc(t.st_optional)}</span>`);
-    if (fit.country_mismatch) why.push(`<span class="chip mut">${S.esc(t.country_only)}</span>`);
-    const inst = d.installed?.[p.slug];
-    let right;
-    if (s === 'installed') {
-      right = inst?.update
+    const inst = this._data.installed?.[p.slug];
+    if (this._data.status?.[p.slug] === 'installed') {
+      return inst?.update
         ? `<button class="btn" data-update="${S.esc(p.slug)}">${S.svg('update')}${S.esc(t.update)}</button>`
         : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.st_installed)}</span>`;
-    } else {
-      right = `<button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>`;
     }
-    const hideBtn = s === 'installed'
-      ? ''
-      : `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}" title="${S.esc(s === 'hidden' ? t.show_again : t.not_for_me)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
-    const cls = ['tile', this._image(p) ? 'has-thumb' : '', sel && s !== 'installed' ? 'sel' : '', s === 'other' ? 'other' : '', s === 'hidden' ? 'hiddenp' : ''].join(' ');
-    return `<div class="${cls}" style="--c:${S.esc(p.accent)}">${S.projectIcon(p.icon, p.accent, 40)}
-      <div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${isNew ? `<span class="chip new">${S.esc(t.new)}</span>` : ''}</div>
-        <span class="kind">${S.esc(S.kind(t, p))}</span>
-        ${wide || s === 'other' || !(fit.reasons || []).length ? `<span class="tagline">${S.esc(p.tagline)}</span>` : ''}
-        <div class="why">${why.join('')}</div></div>
-      <div class="acts">${right}${hideBtn}${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
+    const sel = this._sel?.has(p.slug);
+    return `<button class="chk" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline')}${S.esc(sel ? t.st_selected : t.choose)}</button>`;
+  }
+
+  _hideBtn(t, p) {
+    const S = window.Starter;
+    const s = this._data.status?.[p.slug];
+    if (s === 'installed') return '';
+    const label = s === 'hidden' ? t.show_again : t.not_for_me;
+    return `<button class="rb flat" data-hide="${S.esc(p.slug)}" aria-label="${S.esc(label)}" title="${S.esc(label)}">${S.svg(s === 'hidden' ? 'eye' : 'eyeOffOutline', 18)}</button>`;
   }
 
   // A round button that opens the project's page on the showcase site
@@ -663,7 +614,7 @@ export class StarterPanel extends HTMLElement {
     return `<a class="rb flat" href="${S.esc(S.siteUrl(p))}" target="_blank" rel="noopener" aria-label="${S.esc(label)}" title="${S.esc(label)}">${S.svg('informationOutline', 20)}</a>`;
   }
 
-  // The project's screenshot, under the tile's text, so the card can be seen before it is chosen
+  // The project's screenshot, so the card can be seen before it is chosen
   _thumb(t, p) {
     const S = window.Starter;
     const src = this._image(p);
@@ -679,7 +630,7 @@ export class StarterPanel extends HTMLElement {
   }
 
   // A group's box with three states, beside its tiles' boxes: ticks the whole group, or unticks it once full
-  _groupBox(t, label, slugs) {
+  _groupBox(t, label, slugs, text) {
     if (!slugs.length) return '';
     const S = window.Starter;
     const on = slugs.filter((s) => this._sel?.has(s)).length;
@@ -687,7 +638,7 @@ export class StarterPanel extends HTMLElement {
     const icon = full ? 'checkboxMarked' : on ? 'minusBox' : 'checkboxBlankOutline';
     // A checkbox keeps its name, aria-checked says its state
     const aria = S.format(t.group_select, { group: label });
-    return `<button class="rb flat grp" data-many="${S.esc(slugs.join(','))}" data-on="${full ? '0' : '1'}" role="checkbox" aria-checked="${full ? 'true' : on ? 'mixed' : 'false'}" aria-label="${S.esc(aria)}" title="${S.esc(aria)}">${S.svg(icon, 24)}</button>`;
+    return `<button class="chk" data-many="${S.esc(slugs.join(','))}" data-on="${full ? '0' : '1'}" role="checkbox" aria-checked="${full ? 'true' : on ? 'mixed' : 'false'}" aria-label="${S.esc(aria)}" title="${S.esc(aria)}">${S.svg(icon)}${S.esc(text || t.select_all)}</button>`;
   }
 
   // One link that switches: Unselect all once everything on screen is ticked, else Select all (what the
@@ -721,31 +672,24 @@ export class StarterPanel extends HTMLElement {
       .join('');
     const seg = (name, value, items) =>
       `<div class="seg" role="group">${items.map(([v, label]) => `<button data-${name}="${v}" aria-pressed="${value === v}">${S.esc(label)}</button>`).join('')}</div>`;
-    const top = `<section class="box"><div class="bar">
+    const filters = `<div class="bar">
         ${seg('view', this._view, [['category', t.by_category], ['room', t.by_room]])}
         <label class="search">${S.svg('magnify')}<input data-focus="q" type="search" value="${S.esc(this._q)}" placeholder="${S.esc(S.format(t.search_all, { n: this._projects().length }))}" aria-label="${S.esc(t.search)}"></label>
         ${seg('scope', searching ? 'all' : this._scope, [['recommended', t.scope_rec], ['all', this._plural('scope_all', this._projects().length)]])}
-      </div><div class="pills" style="margin-top:12px">${pills}</div></section>`;
+      </div><div class="pills" style="margin-top:12px">${pills}</div>`;
     const list = this._visible();
     const wide = this._scope === 'all' || searching;
-    const groups = this._view === 'room' ? this._byRoom(list) : this._byCategory(list);
-    const sections = groups.length
-      ? groups
-          .map((g) => {
-            const sel = g.list.filter((p) => this._sel?.has(p.slug) && st[p.slug] !== 'installed').length;
-            const tail = g.list.every((p) => st[p.slug] === 'installed')
-              ? `<span class="sub" style="color:var(--success-color)">${S.esc(t.all_set)}</span>`
-              : sel
-                ? `<span class="sub">${S.esc(this._plural('n_selected', sel))}</span>`
-                : '';
-            return `<section class="box"><h2 class="h2">${S.projectIcon(g.icon, S.accent, 32)}${S.esc(g.label)}<span class="chip mut">${g.list.length}</span><span class="grow"></span>${tail}${this._groupBox(t, g.label, this._selectable(g.list))}</h2>
-              <div class="grid">${g.list.map((p) => this._tile(t, p, wide)).join('')}</div></section>`;
-          })
-          .join('')
-      : `<section class="box empty">${S.esc(searching ? S.format(t.no_match, { q: this._q }) : t.nothing_to_show)}</section>`;
-    return `<div class="cols"><div class="col-main">${top}${sections}
-        <p class="sub" style="margin:0;display:flex;gap:6px;align-items:center">${S.svg('bookOpenVariant', 16)}${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>
-      </div><div class="col-side">${this._selection(t, this._selectable(list, true))}${this._job(t)}
+    const rooms = this._view === 'room';
+    const groups = rooms ? this._byRoom(list) : this._byCategory(list);
+    const line = `<p class="note-line">${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>`;
+    let body;
+    if (!groups.length) body = `<div class="desk flat">${filters}</div><section class="box empty">${S.esc(searching ? S.format(t.no_match, { q: this._q }) : t.nothing_to_show)}</section>`;
+    else if (rooms) body = `<div class="desk flat">${filters}</div>${starterFloors(this, t, groups)}<p class="sub" style="margin:0">${S.esc(S.format(t.catalog_line, { n: this._projects().length }))}</p>`;
+    else {
+      const { cabinet, sections } = starterCabinet(this, t, groups, wide);
+      body = `<div><div class="desk">${filters}${cabinet}</div><div class="tray">${sections}${line}</div></div>`;
+    }
+    return `<div class="cols"><div class="col-main">${body}</div><div class="col-side">${this._selection(t, this._selectable(list, true))}${this._job(t)}
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:view-dashboard-outline', S.accent, 32)}${S.esc(t.then_dashboard)}</h2>
           <p class="sub" style="margin:0 0 12px">${S.esc(t.then_dashboard_text)}</p>
           <button class="btn wide" data-tab-go="dashboard">${S.esc(t.preview_dashboard)}${S.svg('arrowRight')}</button></section>
@@ -754,18 +698,18 @@ export class StarterPanel extends HTMLElement {
 
   _byCategory(list) {
     const cats = this._data.catalog?.categories || [];
-    const out = cats.map((c) => ({ label: c.label, icon: c.icon, list: list.filter((p) => p.category === c.id) }));
+    const out = cats.map((c) => ({ id: c.id, label: c.label, icon: c.icon, list: list.filter((p) => p.category === c.id) }));
     const known = new Set(cats.map((c) => c.id));
     const rest = list.filter((p) => !known.has(p.category));
-    if (rest.length) out.push({ label: this._t().other_projects, icon: 'mdi:shape', list: rest });
+    if (rest.length) out.push({ id: 'other', label: this._t().other_projects, icon: 'mdi:shape', list: rest });
     return out.filter((g) => g.list.length);
   }
 
   _byRoom(list) {
     const fits = this._data.fits || {};
-    const out = (this._data.areas || []).map((a) => ({ label: a.name, icon: a.icon || 'mdi:door', list: list.filter((p) => (fits[p.slug]?.areas || []).includes(a.id)) }));
+    const out = (this._data.areas || []).map((a) => ({ id: a.id, label: a.name, icon: a.icon || 'mdi:door', list: list.filter((p) => (fits[p.slug]?.areas || []).includes(a.id)) }));
     const home = list.filter((p) => !(fits[p.slug]?.areas || []).length);
-    if (home.length) out.push({ label: this._t().whole_home, icon: 'mdi:home-outline', list: home });
+    if (home.length) out.push({ id: '', label: this._t().whole_home, icon: 'mdi:home-outline', list: home });
     return out.filter((g) => g.list.length);
   }
 
@@ -782,19 +726,17 @@ export class StarterPanel extends HTMLElement {
     const integrations = projects.filter((p) => p.kind === 'integration').length;
     const running = Boolean(d.job?.running);
     const market = d.marketplace;
-    const counts = `<div class="counts">
-      <div class="tile"><b>${sel.length}</b><span>${S.esc(t.c_selected)}</span></div>
-      <div class="tile"><b>${projects.length - integrations}</b><span>${S.esc(t.c_cards)}</span></div>
-      <div class="tile"><b>${integrations}</b><span>${S.esc(t.c_integrations)}</span></div></div>`;
+    const inside = [this._plural('n_cards', projects.length - integrations), this._plural('integrations', integrations)];
     const restart = integrations
       ? `<div class="note warn">${S.svg('restart')}<span>${S.esc(this._plural('restart_note', integrations))}</span></div>`
-      : `<p class="sub" style="margin:12px 0">${S.esc(t.install_note)}</p>`;
+      : `<p class="sub" style="margin:0">${S.esc(t.install_note)}</p>`;
     const action = market
       ? `<button class="btn acc wide" data-act="install" ${!sel.length || running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>`
       : `<div class="note info">${S.svg('alertCircleOutline')}<span>${S.esc(t.no_marketplace)}</span></div>
          <div class="list">${projects.map((p) => `<a class="btn" href="${S.esc(S.marketplaceUrl(p))}" target="_blank" rel="noopener">${S.esc(p.title)}${S.svg('openInNew')}</a>`).join('')}</div>`;
     const err = this._error ? `<div class="note err" role="alert">${S.svg('alertCircleOutline')}<span>${S.esc(this._error)}</span></div>` : '';
-    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}<span class="grow"></span>${this._selectToggle(t, pool)}</h2>${counts}${restart}${action}${err}</section>`;
+    return `<section class="box pack"><h2 class="h2">${S.esc(t.your_box)}<span class="grow"></span>${this._selectToggle(t, pool)}</h2>${starterBoxArt(projects)}
+      <p class="big-n">${S.esc(this._plural('projects', sel.length))}</p><p class="sub">${S.esc(inside.join(' · '))}</p>${restart}${action}${err}</section>`;
   }
 
   _job(t) {
@@ -820,8 +762,8 @@ export class StarterPanel extends HTMLElement {
          <button class="btn acc wide" data-act="restart">${S.svg('restart')}${S.esc(this._confirmRestart ? t.restart_confirm_btn : t.restart_now)}</button>`
       : '';
     const title = job.running ? S.format(t.installing_n, { done: over, total: job.slugs.length }) : t.install_over;
-    return `<section class="box"><h2 class="h2">${S.projectIcon('mdi:progress-download', S.accent, 32)}${S.esc(title)}<span class="grow"></span><span class="chip rec">${pct} %</span></h2>
-      <div class="prog"><i style="width:${pct}%"></i></div>${rows}${restart}</section>`;
+    return `<section class="box job"><div class="up">${S.rocketFlying(150)}<span class="pct"><b>${pct} %</b>${S.esc(S.format(t.n_of, { done: over, total: job.slugs.length }))}</span></div><div class="grass"></div>
+      <div class="rows"><h2 class="h2">${S.esc(title)}</h2><div class="prog"><i style="width:${pct}%"></i></div>${rows}${restart}</div></section>`;
   }
 
   _floatbar(t) {
@@ -873,56 +815,61 @@ export class StarterPanel extends HTMLElement {
       .join('');
     if (!news) return `<section class="box"><div class="pills">${per}</div></section><div class="box empty">${S.esc(t.loading)}</div>`;
     const fits = this._data.fits || {};
-    const newTiles = news.projects
-      .map((slug) => this._project(slug))
-      .filter(Boolean)
-      .map((p) => {
-        const sel = this._sel?.has(p.slug);
-        const fit = fits[p.slug];
-        const fitChip = fit?.fits
-          ? `<span class="chip ok">${S.svg('check', 14)}${S.esc(S.format(t.fits_reason, { why: (fit.reasons || []).slice(0, 2).join(', ') }))}</span>`
-          : `<span class="chip mut">${S.esc(t.st_other)}</span>`;
-        return `<div class="tile ${sel ? 'sel' : ''} ${this._image(p) ? 'has-thumb' : ''}">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span><span class="chip new">${S.esc(t.new)}</span></div>
-          <span class="tagline">${S.esc(p.tagline)}</span><div class="why">${fitChip}</div></div>
-          <div class="acts"><button class="rb flat" data-sel="${S.esc(p.slug)}" role="checkbox" aria-checked="${sel ? 'true' : 'false'}" aria-label="${S.esc(S.format(sel ? t.unselect : t.select, { name: p.title }))}">${S.svg(sel ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button>${this._infoBtn(t, p)}</div>${this._thumb(t, p)}</div>`;
-      })
-      .join('');
+    const night = Boolean(this._hass?.themes?.darkMode);
     const newProjects = news.projects.map((slug) => this._project(slug)).filter(Boolean);
     const newPool = this._selectable(newProjects);
-    const updates = news.releases.filter((r) => r.update).map((r) => r.slug);
-    const relTiles = news.releases
-      .map((r) => {
-        const p = this._project(r.slug);
-        if (!p) return '';
-        const feats = (r.features || []).map((f) => `<li>${S.esc(f)}</li>`).join('');
-        const act = r.update
-          ? `<button class="btn acc" data-update="${S.esc(r.slug)}">${S.svg('update')}${S.esc(S.format(t.update_to, { version: r.version }))}</button>`
-          : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.up_to_date)}</span>`;
-        return `<div class="tile">${S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><span class="nm">${S.esc(p.title)}</span>${r.version ? `<span class="chip rec">${S.esc(r.version)}</span>` : ''}<span class="sub">${S.esc(S.date(this._hass, r.date))}</span></div>
-          ${feats ? `<ul class="feat">${feats}</ul>` : ''}<a class="sub" href="${S.esc(S.siteUrl(p))}#changelog" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center;margin-top:6px">${S.esc(t.changelog)}${S.svg('openInNew', 14)}</a></div><div class="acts">${act}${this._infoBtn(t, p)}</div></div>`;
+    const parcels = newProjects
+      .map((p) => {
+        const fit = fits[p.slug];
+        const chip = fit?.fits
+          ? `<span class="chip ok">${S.svg('check', 14)}${S.esc(S.format(t.fits_reason, { why: (fit.reasons || []).slice(0, 2).join(', ') }))}</span>`
+          : `<span class="chip mut">${S.esc(t.st_other)}</span>`;
+        const shot = this._thumb(t, p);
+        return `<article class="parcel" style="--c:${S.esc(p.accent)}">${shot ? `<div class="show">${shot}</div>` : ''}<div class="body"><div class="top">${S.projectIcon(p.icon, p.accent, 40)}<h3 class="grow">${S.esc(p.title)}</h3></div>
+          <p>${S.esc(p.tagline)}</p>${chip}<div class="ft" style="margin-top:12px">${this._choice(t, p)}<span class="grow"></span>${this._infoBtn(t, p)}</div></div></article>`;
+      })
+      .join('');
+    const releases = news.releases.filter((r) => this._project(r.slug));
+    const updates = releases.filter((r) => r.update).map((r) => r.slug);
+    const update = (r) => {
+      const p = this._project(r.slug);
+      const feats = (r.features || []).map((f) => `<li>${S.esc(f)}</li>`).join('');
+      const act = r.update
+        ? `<button class="btn acc" data-update="${S.esc(r.slug)}">${S.svg('update')}${S.esc(S.format(t.update_to, { version: r.version }))}</button>`
+        : `<span class="ok-line">${S.svg('checkCircle')}${S.esc(t.up_to_date)}</span>`;
+      const shot = this._thumb(t, p);
+      return `<article class="box upd">${shot ? `<span class="tabl"><span class="f">${shot}</span></span>` : S.projectIcon(p.icon, p.accent, 40)}<div class="grow"><div class="line"><h3>${S.esc(p.title)}</h3>${r.version ? `<span class="chip rec">${S.esc(r.version)}</span>` : ''}</div>
+          ${feats ? `<ul class="feat">${feats}</ul>` : ''}<div class="line" style="margin-top:10px">${act}<a class="sub" href="${S.esc(S.siteUrl(p))}#changelog" target="_blank" rel="noopener" style="display:inline-flex;gap:4px;align-items:center">${S.esc(t.changelog)}${S.svg('openInNew', 14)}</a>${this._infoBtn(t, p)}</div></div></article>`;
+    };
+    // Day by day, the latest first
+    const days = [...new Set(releases.map((r) => r.date))].sort().reverse();
+    const byDay = days
+      .map((day) => {
+        const list = releases.filter((r) => r.date === day);
+        return `<h2 class="day">${S.esc(S.date(this._hass, day))}<small>${S.esc(this._plural('projects', list.length))}</small></h2>${list.map(update).join('')}`;
       })
       .join('');
     const since = news.since ? S.date(this._hass, news.since.slice(0, 10)) : '';
     const opts = this._data.options || {};
     const sel = this._selected();
+    const all = updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : '';
     return `<div class="cols"><div class="col-main">
-        <section class="box"><div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span></div></section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:new-box', '#7c3aed', 32)}${S.esc(t.new_projects)}<span class="chip mut">${news.projects.length}</span><span class="grow"></span>${this._groupBox(t, t.new_projects, newPool)}</h2>
-          ${newTiles ? `<div class="grid">${newTiles}</div>` : `<div class="empty">${S.esc(t.no_new_projects)}</div>`}</section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:star-four-points', S.accent, 32)}${S.esc(t.new_features)}<span class="chip mut">${news.releases.length}</span><span class="grow"></span>
-          ${updates.length > 1 && this._data.marketplace ? `<button class="btn acc" data-update-all>${S.svg('update')}${S.esc(this._plural('update_all', updates.length))}</button>` : ''}</h2>
-          ${relTiles ? `<div class="list">${relTiles}</div>` : `<div class="empty">${S.esc(t.no_new_features)}</div>`}
-          <p class="sub" style="margin:12px 0 0">${S.esc(t.fixes_left_out)}</p></section>
+        <section class="box just"><div class="post"><img src="${S.art('scene-post', night)}" alt=""><div class="ti">${S.projectIcon('mdi:new-box', '#7c3aed', 42)}<div><h2>${S.esc(t.just_arrived)}</h2><p>${S.esc(newProjects.length ? this._plural('n_new_projects', newProjects.length) : t.no_new_projects)}</p></div></div></div><div class="grass"></div>
+          <div class="bar"><div class="pills">${per}</div><span class="grow"></span><span class="sub">${S.esc(S.format(t.news_since, { date: since }))}</span>${this._groupBox(t, t.new_projects, newPool)}</div>
+          <div class="news">${parcels}</div></section>
+        <div class="gh" style="padding:6px 0 0"><h2>${S.esc(t.new_features)}</h2>${all}</div>
+        ${byDay || `<div class="box empty">${S.esc(t.no_new_features)}</div>`}
+        <p class="sub" style="margin:0">${S.esc(t.fixes_left_out)}</p>
       </div><div class="col-side">
+        <section class="box pack"><h2 class="h2">${S.esc(t.your_box)}<span class="grow"></span>${this._selectToggle(t, this._selectable(newProjects, true))}</h2>${starterBoxArt(sel.map((slug) => this._project(slug)))}
+          <p class="big-n">${S.esc(this._plural('projects', sel.length))}</p>
+          ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>
+        ${this._job(t)}
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:bell-outline', S.accent, 32)}${S.esc(t.be_told)}</h2>
           <div class="kv"><span>${S.esc(t.opt_badge)}</span><span class="chip ${opts.badge ? 'ok' : 'mut'}">${S.esc(opts.badge ? t.on : t.off)}</span>
           <span>${S.esc(t.opt_fit_only)}</span><span class="chip ${opts.news_fit_only ? 'ok' : 'mut'}">${S.esc(opts.news_fit_only ? t.on : t.off)}</span>
           <span>${S.esc(t.opt_notify)}</span><span class="chip ${(opts.notify || []).length ? 'ok' : 'mut'}">${(opts.notify || []).length || S.esc(t.off)}</span></div>
           <button class="btn wide" style="margin-top:12px" data-tab-go="settings">${S.svg('cog')}${S.esc(t.tab_settings)}</button></section>
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:download', S.accent, 32)}${S.esc(t.selection)}<span class="grow"></span>${this._selectToggle(t, this._selectable(newProjects, true))}</h2>
-          <p class="sub" style="margin:0 0 12px">${S.esc(this._plural('n_selected', sel.length))}</p>
-          ${this._data.marketplace ? `<button class="btn acc wide" data-act="install" ${!sel.length || this._data.job?.running ? 'disabled' : ''}>${S.svg('download')}${S.esc(this._plural('install_n', sel.length))}</button>` : ''}</section>
-        ${this._job(t)}
       </div></div>`;
   }
 
@@ -959,14 +906,20 @@ export class StarterPanel extends HTMLElement {
     const created = this._created
       ? `<section class="box note info done-box">${S.svg('checkCircle')}<span>${S.esc(S.format(t.dash_created, { title: this._created.title }))} <a href="/${S.esc(this._created.url_path)}">${S.esc(t.dash_open)}</a></span></section>`
       : '';
-    const top = `<section class="box"><div class="bar">${seg}<span class="grow"></span>
+    const top = `<div class="dbar">${seg}<span class="grow"></span>
         <span class="sub" style="display:inline-flex;gap:6px;align-items:center">${S.svg('lock', 16)}${S.esc(t.dash_safe)}</span>
-        <button class="btn acc" data-act="create" ${!plan?.views?.length || this._creating ? 'disabled' : ''}>${S.svg('viewDashboardOutline')}${S.esc(t.dash_create)}</button></div></section>`;
-    if (!plan) return `${created}${top}<div class="box empty">${S.esc(t.loading)}</div>`;
-    if (!plan.views.length) return `${created}${top}<div class="box empty">${S.esc(t.dash_empty)}</div>`;
-    const view = plan.views[this._dview] || plan.views[0];
-    const chips = plan.views
-      .map((v, i) => `<button class="fp" data-dview="${i}" aria-pressed="${i === this._dview}">${S.esc(v.title)}</button>`)
+        <button class="btn acc" data-act="create" ${!plan?.views?.length || this._creating ? 'disabled' : ''}>${S.svg('viewDashboardOutline')}${S.esc(t.dash_create)}</button></div>`;
+    const err = this._error ? `<div class="box note err" role="alert">${S.svg('alertCircleOutline')}<span>${S.esc(this._error)}</span></div>` : '';
+    const night = Boolean(this._hass?.themes?.darkMode);
+    const view = plan?.views?.[this._dview] || plan?.views?.[0];
+    // The tablet hangs in the room of its view: the area of that name, else the living room
+    const area = view?.kind === 'room' && (this._data.areas || []).find((a) => a.name === view.title);
+    const { type } = area ? starterRoomType(area, this._data.options?.room_types) : { type: 'living_room' };
+    const hung = (inner, note = '') => `${created}${top}${err}<div class="hang w-${STARTER_ROOMS[type].wall}">${starterRoomArt(type, night, 1092)}<div class="pad"><div class="screen">${inner}</div></div>${note}</div>`;
+    if (!plan) return hung(`<div class="empty" style="padding:32px">${S.esc(t.loading)}</div>`);
+    if (!plan.views.length) return hung(`<div class="empty" style="padding:32px">${S.esc(t.dash_empty)}</div>`);
+    const tabs = plan.views
+      .map((v, i) => `<button class="vt" data-dview="${i}" aria-pressed="${i === this._dview}">${/^mdi:[a-z0-9-]+$/.test(v.icon || '') ? `<ha-icon icon="${v.icon}"></ha-icon>` : ''}${S.esc(v.title)}</button>`)
       .join('');
     const installed = this._data.installed || {};
     const shots = view.cards
@@ -974,21 +927,19 @@ export class StarterPanel extends HTMLElement {
         const key = `${this._dview}:${i}`;
         const p = this._project(card._starter) || {};
         const on = !this._drop.has(key);
-        const img = p.image
-          ? `<img src="${S.esc(p.image)}" alt="${S.esc(S.format(t.preview_of, { name: p.title || card.type }))}" loading="lazy">`
-          : `<div class="ph">${S.projectIcon(p.icon, p.accent, 48)}</div>`;
+        const img = this._thumb(t, { ...p, title: p.title || card.type }) || `<div class="ph">${S.projectIcon(p.icon, p.accent, 48)}</div>`;
         const pending = installed[card._starter] ? '' : `<span class="chip warn">${S.esc(t.not_installed_yet)}</span>`;
-        return `<figure><div class="shot ${on ? 'on' : 'off'}">${img}
-          <button class="rb" data-drop="${key}" role="checkbox" aria-checked="${on}" aria-label="${S.esc(S.format(on ? t.leave_out : t.keep, { name: p.title || card.type }))}">${S.svg(on ? 'checkboxMarked' : 'checkboxBlankOutline', 24)}</button></div>
+        return `<figure><button class="shot ${on ? 'on' : 'off'}" data-drop="${key}" role="checkbox" aria-checked="${on}" aria-label="${S.esc(S.format(t.keep, { name: p.title || card.type }))}">${img}<span class="mk ${on ? 'on' : 'off'}">${S.svg(on ? 'check' : 'plus', 22)}</span></button>
           <figcaption><span class="nm" style="font-size:13px">${S.esc(p.title || card.type)}</span><code>${S.esc(card.type)}</code>${pending}${on ? '' : `<span class="chip mut">${S.esc(t.left_out)}</span>`}</figcaption></figure>`;
       })
       .join('');
     const kept = view.cards.filter((_c, i) => !this._drop.has(`${this._dview}:${i}`)).length;
-    return `${created}${top}<section class="box"><div class="bar" style="margin-bottom:16px"><div class="pills">${chips}</div><span class="grow"></span>
-        <span class="sub">${S.esc(S.format(t.kept_of, { view: view.title, kept, total: view.cards.length }))}</span>
-        ${kept === view.cards.length ? `<button class="lnk" data-drop-all>${S.esc(t.leave_out_all)}</button>` : `<button class="lnk" data-keep-all>${S.esc(t.keep_all)}</button>`}</div>
-        <div class="shots">${shots}</div>
-        <p class="sub" style="margin:16px 0 0">${S.esc(t.dash_shots_note)}</p></section>`;
+    return hung(
+      `<div class="views"><b>${S.esc(t.dash_title)}</b>${tabs}</div>
+        <div class="kept"><span class="sub">${S.esc(S.format(t.kept_of, { view: view.title, kept, total: view.cards.length }))}</span>${kept === view.cards.length ? `<button class="lnk" data-drop-all>${S.esc(t.leave_out_all)}</button>` : `<button class="lnk" data-keep-all>${S.esc(t.keep_all)}</button>`}</div>
+        <div class="masonry">${shots}</div>`,
+      `<p class="said">${S.esc(t.dash_shots_note)}</p>`,
+    );
   }
 
   async _createDashboard() {
@@ -1048,6 +999,7 @@ export class StarterPanel extends HTMLElement {
       .then((s) => {
         this._settings = s;
         this._dirty = false;
+        this._roomTypes = null;
         this._render();
       })
       .catch(() => {});
@@ -1070,11 +1022,18 @@ export class StarterPanel extends HTMLElement {
     const phones = (s.notify_services || [])
       .map((n) => `<label class="sw"><span>${S.esc(n.replace(/^notify\.mobile_app_/, '').replace(/_/g, ' '))}</span><input type="checkbox" name="notify" value="${S.esc(n)}" ${o.notify.includes(n) ? 'checked' : ''}></label>`)
       .join('');
-    const online = this._data?.online || {};
+    const night = Boolean(this._hass?.themes?.darkMode);
+    const style = o.house_style || STARTER_HOUSES[0];
+    const houses = STARTER_HOUSES.map((h) => `<label class="hs"><input type="radio" name="house_style" value="${h}" ${h === style ? 'checked' : ''}>${starterMiniHouse(h, night)}<span class="cap">${S.esc(t[`house_${h}`])}${S.svg('checkCircle')}</span></label>`).join('');
+    const sw = (name) => `<label class="sw"><span>${S.esc(t[`opt_${name === 'news_fit_only' ? 'fit_only' : name}`])}</span><input type="checkbox" name="${name}" ${o[name] ? 'checked' : ''}></label>`;
     return `<form class="cols settings" data-form="settings"><div class="col-main">
-        <section class="box"><h2 class="h2">${S.projectIcon('mdi:bell-outline', S.accent, 32)}${S.esc(t.set_news)}</h2>
-          <label class="sw"><span>${S.esc(t.opt_badge)}</span><input type="checkbox" name="badge" ${o.badge ? 'checked' : ''}></label>
-          <label class="sw"><span>${S.esc(t.opt_fit_only)}</span><input type="checkbox" name="news_fit_only" ${o.news_fit_only ? 'checked' : ''}></label></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:home-outline', S.accent, 32)}${S.esc(t.set_house)}</h2><p class="hint">${S.esc(t.set_house_hint)}</p>
+          <div class="houses" role="radiogroup" aria-label="${S.esc(t.set_house)}">${houses}</div></section>
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:floor-plan', S.accent, 32)}${S.esc(t.set_rooms)}</h2><p class="hint">${S.esc(t.set_rooms_hint)}</p>
+          <div class="rooms">${this._roomRows(t)}</div></section>
+        <div class="bar"><span class="grow"></span><button class="btn acc" type="button" data-act="save" ${this._dirty ? '' : 'disabled'}>${S.svg('check')}${S.esc(t.save)}</button></div>
+      </div><div class="col-side">
+        <section class="box"><h2 class="h2">${S.projectIcon('mdi:bell-outline', S.accent, 32)}${S.esc(t.set_news)}</h2>${sw('badge')}${sw('news_fit_only')}</section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:cellphone', S.accent, 32)}${S.esc(t.opt_notify)}</h2>
           ${phones || `<div class="empty">${S.esc(t.no_phones)}</div>`}</section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:page-layout-header', S.accent, 32)}${S.esc(t.set_display)}</h2>
@@ -1082,15 +1041,50 @@ export class StarterPanel extends HTMLElement {
             <option value="never" ${o.hide_header === 'never' ? 'selected' : ''}>${S.esc(t.hide_never)}</option>
             <option value="everyone" ${o.hide_header === 'everyone' ? 'selected' : ''}>${S.esc(t.hide_everyone)}</option></select></label>
           <label class="sw"><span>${S.esc(t.phone_header)}</span><select name="phone_header">${['normal', 'tall'].map((v) => `<option value="${v}" ${(o.phone_header || 'normal') === v ? 'selected' : ''}>${S.esc(t[`phone_${v}`])}</option>`).join('')}</select></label></section>
-        <div class="bar"><span class="grow"></span><button class="btn acc" type="button" data-act="save" ${this._dirty ? '' : 'disabled'}>${S.svg('check')}${S.esc(t.save)}</button></div>
-      </div><div class="col-side">
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:book-open-variant', S.accent, 32)}${S.esc(t.catalog_title)}</h2>
-          <p class="sub" style="margin:0 0 12px">${S.esc(online.ok ? S.format(t.catalog_read, { n: this._projects().length, when: S.ago(this._hass, online.at) }) : online.ok === false ? S.format(t.catalog_failed_short, { error: online.error || '?' }) : t.catalog_waiting)}</p>
+          <p class="sub" style="margin:0 0 12px">${S.esc(this._catalogLine(t))}</p>
           <button class="btn" type="button" data-act="refresh">${S.svg('refresh')}${S.esc(t.catalog_refresh)}</button></section>
         <section class="box"><h2 class="h2">${S.projectIcon('mdi:information-outline', S.accent, 32)}${S.esc(t.about)}</h2>
           <div class="kv"><span>${S.esc(t.version)}</span><span>${S.esc(S.version)}</span></div>
           <a class="btn wide" style="margin-top:12px" href="https://github.com/juju35/ha-starter" target="_blank" rel="noopener">GitHub${S.svg('openInNew')}</a></section>
       </div></form>`;
+  }
+
+  // Each area with its illustration, how it was found, and the 28 others when it is being changed
+  _roomRows(t) {
+    const S = window.Starter;
+    const night = Boolean(this._hass?.themes?.darkMode);
+    const chosen = this._roomTypes || this._settings?.options?.room_types || {};
+    const floors = Object.fromEntries((this._data?.floors || []).map((f) => [f.id, f.name]));
+    const how = { user: ['rec', t.room_chosen], none: ['warn', t.room_unknown] };
+    const areas = this._data?.areas || [];
+    if (!areas.length) return `<div class="empty">${S.esc(t.areas_none)}</div>`;
+    return areas
+      .map((a) => {
+        const { type, from } = starterRoomType(a, chosen);
+        const [cls, label] = how[from] || ['ok', t.room_guessed];
+        const open = this._picking === a.id;
+        const pick = (value, on, art, name) => `<button class="pk" type="button" role="radio" aria-checked="${on}" data-room="${S.esc(a.id)}" data-type="${value}">${art}${S.esc(name)}</button>`;
+        const picks = open
+          ? `<div class="picks" role="radiogroup" aria-label="${S.esc(a.name)}"><p>${S.esc(S.format(t.room_which, { name: a.name }))}</p><div>${pick('', from !== 'user', `<span class="auto">${S.svg('autoFix', 28)}</span>`, t.room_auto)}${STARTER_ROOM_TYPES.map((k) => pick(k, from === 'user' && k === type, starterMiniRoom(k, night), t[`room_${k}`])).join('')}</div></div>`
+          : '';
+        return `<div class="rrow"><span class="thumb-room">${starterMiniRoom(type, night)}</span><div class="grow"><b>${S.esc(a.name)}</b><p>${S.esc([floors[a.floor], t[`room_${type}`]].filter(Boolean).join(' · '))}</p></div><span class="chip ${cls}">${S.esc(label)}</span>
+          <button class="btn" type="button" data-pick="${S.esc(a.id)}" aria-expanded="${open}">${S.esc(open ? t.close : t.change)}</button></div>${picks}`;
+      })
+      .join('');
+  }
+
+  // The rooms alone: the rest of the form keeps what was typed
+  _drawRooms() {
+    const box = this._root?.querySelector('.rooms');
+    if (box) this._paint(box, this._roomRows(this._t()));
+  }
+
+  _setDirty() {
+    this._dirty = true;
+    const save = this._root.querySelector('[data-act="save"]');
+    if (save) save.disabled = false;
+    this._drawBanner();
   }
 
   _saveSettings() {
@@ -1102,12 +1096,15 @@ export class StarterPanel extends HTMLElement {
       notify: [...form.querySelectorAll('[name=notify]:checked')].map((i) => i.value),
       hide_header: form.querySelector('[name=hide_header]').value,
       phone_header: form.querySelector('[name=phone_header]').value,
+      house_style: form.querySelector('[name=house_style]:checked')?.value || STARTER_HOUSES[0],
+      room_types: this._roomTypes || this._settings?.options?.room_types || {},
     };
     this._hass
       .callWS({ type: 'starter/settings/update', options })
       .then((res) => {
         this._settings = { ...this._settings, options: res.options };
         this._dirty = false;
+        this._roomTypes = null;
         this._render();
       })
       .catch(async (err) => {
@@ -1146,6 +1143,38 @@ export class StarterPanel extends HTMLElement {
       const hidden = this._data.status?.[d.hide] !== 'hidden';
       if (hidden) this._sel?.delete(d.hide);
       return this._ws({ type: 'starter/hide', slug: d.hide, hidden });
+    }
+    if (d.drawer) {
+      const again = this._drawer === d.drawer;
+      this._drawer = again ? null : d.drawer;
+      if (!d.go) return this._render();
+      const id = d.drawer;
+      this._go('recommend');
+      this._view = 'category';
+      this._drawer = id;
+      return this._render();
+    }
+    if (d.rooms) {
+      this._allRooms = d.rooms === '1';
+      return this._render();
+    }
+    if (d.floors) {
+      this._allFloors = true;
+      return this._render();
+    }
+    if (d.more !== undefined) {
+      this._opened.add(d.more);
+      return this._render();
+    }
+    if (d.pick) {
+      this._picking = this._picking === d.pick ? null : d.pick;
+      return this._drawRooms();
+    }
+    if (d.room) {
+      const { [d.room]: _old, ...types } = this._roomTypes || this._settings?.options?.room_types || {};
+      this._roomTypes = d.type ? { ...types, [d.room]: d.type } : types;
+      this._setDirty();
+      return this._drawRooms();
     }
     if (d.filter) {
       this._filter = d.filter;
@@ -1217,12 +1246,7 @@ export class StarterPanel extends HTMLElement {
   }
 
   _change(ev) {
-    if (ev.target.closest?.('[data-form="settings"]')) {
-      this._dirty = true;
-      const save = this._root.querySelector('[data-act="save"]');
-      if (save) save.disabled = false;
-      this._drawBanner();
-    }
+    if (ev.target.closest?.('[data-form="settings"]')) this._setDirty();
   }
 
   _ws(msg) {

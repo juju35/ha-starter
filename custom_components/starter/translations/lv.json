@@ -19,7 +19,8 @@
           "news_fit_only": "Jaunumi: tikai manai mājai piemēroti projekti",
           "notify": "Tālruņi, kuriem paziņo par jaunumiem (ne biežāk kā reizi nedēļā)",
           "hide_header": "Paslēpt augšējo joslu",
-          "phone_header": "Galvene tālrunī"
+          "phone_header": "Galvene tālrunī",
+          "house_style": "Mājas stils"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Parasta",
         "tall": "Augsta"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "juju35 māja",
+        "country": "Lauku māja",
+        "modern": "Moderna māja",
+        "apartment": "Dzīvoklis",
+        "chalet": "Kalnu māja",
+        "coastal": "Māja pie jūras",
+        "cabin": "Mobilā māja"
       }
     }
   },

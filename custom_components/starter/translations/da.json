@@ -19,7 +19,8 @@
           "news_fit_only": "Nyheder: kun projekter, der passer til mit hjem",
           "notify": "Telefoner, der får besked om nyheder (højst ugentligt)",
           "hide_header": "Skjul den øverste bjælke",
-          "phone_header": "Sidehoved på telefon"
+          "phone_header": "Sidehoved på telefon",
+          "house_style": "Husets stil"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Høj"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "juju35-huset",
+        "country": "Landhus",
+        "modern": "Moderne hus",
+        "apartment": "Lejlighed",
+        "chalet": "Bjerghytte",
+        "coastal": "Hus ved havet",
+        "cabin": "Mobilhome"
       }
     }
   },
