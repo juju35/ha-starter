@@ -19,7 +19,8 @@
           "news_fit_only": "Novinky: len projekty vhodné pre môj domov",
           "notify": "Telefóny upozornené na novinky (najviac raz týždenne)",
           "hide_header": "Skryť horný panel",
-          "phone_header": "Hlavička v telefóne"
+          "phone_header": "Hlavička v telefóne",
+          "house_style": "Štýl domu"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normálna",
         "tall": "Vysoká"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Dom juju35",
+        "country": "Vidiecky dom",
+        "modern": "Moderný dom",
+        "apartment": "Byt",
+        "chalet": "Horská chata",
+        "coastal": "Dom pri mori",
+        "cabin": "Mobilný dom"
       }
     }
   },

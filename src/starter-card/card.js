@@ -1,12 +1,13 @@
 // ── starter-card: what Starter recommends, in a dashboard ──────────────────────────
-// The illustrated header (the rocket takes off from the house while an installation runs), three counts
-// (recommended, installed, news), the first recommended projects with why and an Install button (administrators,
-// with the Marketplace), and a button to Starter's panel. Everything comes from Starter's sensors.
+// A rocket on its launch pad, standing out of the illustrated header beside three counts (to install, installed, new),
+// the first recommended projects with their screenshot, why and an Install button (administrators, with the
+// Marketplace), and a button to Starter's panel. While projects install the rocket lifts off, with the percentage and
+// the steps. Everything comes from Starter's sensors.
 import { STARTER_ACCENT, STARTER_ICON } from "./header-icon.js";
 import { STARTER_DEFAULTS } from "./i18n-helpers.js";
 import {
   STARTER_BASE_CSS,
-  starterAgo,
+  starterDarkShot,
   starterErrorText,
   starterEsc,
   starterFormat,
@@ -14,11 +15,11 @@ import {
   starterLocale,
   starterPlural,
   starterProjectIcon,
-  starterScene,
   starterSensors,
   starterSvg,
   starterT,
 } from "./helpers.js";
+import { starterCardScene } from "./rocket.js";
 
 export var STARTER_CARD_CSS = `
   ${STARTER_BASE_CSS}
@@ -30,19 +31,66 @@ export var STARTER_CARD_CSS = `
   .plain { display:flex; align-items:center; gap:12px; padding:16px 16px 0; }
   .plain .titles { flex:1; min-width:0; }
   .body { padding:16px; display:flex; flex-direction:column; gap:12px; }
+  /* The rocket: over the header and down beside the counts, on its own proportions; smaller on a narrow card */
+  ha-card { position:relative; container:starter-card / inline-size; }
+  .illus { position:relative; height:90px; }
+  .rk-sky { position:absolute; inset:0 0 10px; overflow:hidden; }
+  .rk-sky .stars, .rk-sky .hill { position:absolute; inset:0; width:100%; height:100%; }
+  .rk-sky .cl { position:absolute; }
+  .rk-sky .c1 { left:44%; top:6px; scale:.8; } .rk-sky .c2 { right:4px; top:14px; scale:.65; }
+  .cott { position:absolute; right:168px; bottom:0; }
+  .mini-hd .cott { right:26px; }
+  .night .cott { filter:brightness(.75); } .night .cott .win { fill:#ffd86b; }
+  .rk-grass { position:absolute; inset:80px 0 0; background:repeating-linear-gradient(90deg, #6bb548 0 18px, #5aa53a 18px 36px); }
+  .night .rk-grass { filter:brightness(.6); }
+  .rk-fade { position:absolute; inset:0 0 10px; background:linear-gradient(90deg, color-mix(in srgb, var(--card-background-color, #fff) 92%, transparent) 32%, transparent 48%); }
+  .rk { position:absolute; z-index:2; right:10px; top:4px; width:180px; height:190px; overflow:visible; pointer-events:none; transform-origin:100% 100%; }
+  .rk.mini { right:110px; top:0; width:170px; height:80px; }
+  .illus-row .pill { background:var(--card-background-color, #fff); box-shadow:0 2px 6px rgba(10,20,50,.25); align-self:flex-start; margin-top:10px; font-size:13px; }
+  .illus.full .illus-row { padding-right:176px; }
+  .mini-hd .illus-row .rb { width:32px; height:32px; background:var(--card-background-color, #fff); align-self:flex-start; margin:7px -6px 0 -4px; }
+  .mini-hd .illus-row .rb svg { width:17px; height:17px; }
+  .mini-hd .titles { max-width:42%; }
+  .mini-hd .illus-row .pill { margin-inline-start:auto; }
+  .beside { padding-right:178px; min-height:74px; margin-bottom:10px; box-sizing:border-box; }
   .counts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-  .counts .tile { flex-direction:column; align-items:center; gap:0; padding:8px; text-align:center; }
-  .counts b { font-size:20px; font-weight:500; line-height:1.3; }
-  .counts span { font-size:13px; color:var(--secondary-text-color); }
-  .row { align-items:center; padding:10px; }
-  .row .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-  .row .nm { font-size:14px; }
-  .why { display:flex; flex-wrap:wrap; gap:4px; }
-  .why .chip.trunc { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .counts .tile { flex-direction:column; align-items:center; justify-content:center; gap:0; padding:8px 4px; min-height:74px; box-sizing:border-box; text-align:center; }
+  .counts b { font-size:24px; font-weight:700; line-height:1.2; }
+  .counts span { font-size:13px; line-height:1.2; color:var(--secondary-text-color); overflow-wrap:anywhere; }
+  .plain + .body .beside { padding-right:0; }
+  .row { align-items:center; gap:14px; padding:10px; }
+  .row .grow { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .row .nm { font-size:16px; font-weight:700; }
+  .row .why { font-size:13px; line-height:1.35; color:var(--secondary-text-color); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .shot { position:relative; flex:none; width:132px; height:74px; overflow:hidden; border-radius:8px; display:grid; place-items:center; background:color-mix(in srgb, var(--c) 14%, var(--card-background-color, #fff)); box-shadow:0 0 0 1px var(--divider-color, #e1e4e8); }
+  .shot img { position:absolute; left:0; top:0; width:200px; }
+  .row .rb { width:44px; height:44px; color:#2563eb; border-color:#2563eb; background:transparent; }
+  .night .row .rb { color:#8fbcff; border-color:#8fbcff; }
+  .row .rb[disabled] { opacity:.45; cursor:default; }
+  .pct { font-size:34px; font-weight:700; line-height:1.15; }
+  .bar { height:10px; margin-top:8px; border-radius:5px; overflow:hidden; background:var(--secondary-background-color, #f1f3f5); }
+  .bar > i { display:block; height:100%; background:${STARTER_ACCENT}; }
+  .steps { display:flex; flex-direction:column; gap:8px; }
+  .step { align-items:center; padding:9px 12px; font-weight:500; }
+  .step .nm { flex:1; }
+  .step .st { display:inline-flex; align-items:center; gap:5px; font-size:14px; color:var(--secondary-text-color); white-space:nowrap; }
+  .step .st.done { color:color-mix(in srgb, var(--success-color, #2f8a4c), var(--primary-text-color) 30%); } .step .st.now { color:color-mix(in srgb, ${STARTER_ACCENT}, var(--primary-text-color) 20%); }
+  .step .st svg { width:18px; height:18px; }
+  @container starter-card (max-width: 420px) {
+    .rk:not(.mini) { scale:.78; } .beside { padding-right:138px; } .illus.full .illus-row { padding-right:132px; } .cott { display:none; }
+    .rk.mini { right:84px; } .counts { gap:6px; } .counts b { font-size:20px; } .counts span { font-size:12px; } .shot { width:96px; }
+  }
+  @container starter-card (max-width: 340px) {
+    .illus-row .hd-ic { display:none; } .rk.mini { opacity:.35; }
+  }
   .open { justify-content:center; width:100%; }
   .empty { font-size:13px; color:var(--secondary-text-color); text-align:center; padding:4px 0; }
   .err { font-size:13px; color:var(--error-color, #c53030); }
 `;
+
+function starterPercent(job) {
+  return `${Math.round((100 * job.done) / Math.max(1, job.steps.length))} %`;
+}
 
 export class StarterCard extends HTMLElement {
   static getStubConfig() {
@@ -113,59 +161,98 @@ export class StarterCard extends HTMLElement {
     return Boolean(this._hass?.themes?.darkMode);
   }
 
-  // Header of the card: the scene (or the icon pastille), the title, a line, the status pill, and `extra` (the mini
-  // card's expand button).
+  // The installation under way as the sensor tells it, with the project this card just asked for
+  _job(s) {
+    var a = s.recommended?.attributes || {};
+    var job = a.job;
+    if (job?.steps?.length) return job;
+    var busy = this._busy(s);
+    if (!busy.length) return null;
+    var known = Object.fromEntries((a.projects || []).map((p) => [p.slug, p]));
+    return { done: 0, steps: busy.map((slug, i) => ({ slug, title: known[slug]?.title || slug, icon: known[slug]?.icon, accent: known[slug]?.accent, state: i ? 'waiting' : 'installing' })) };
+  }
+
+  // Header of the card: the sky and the rocket (or the icon pastille alone), the title, a line, the status pill, and
+  // `extra` (the mini card's expand button).
   _header(t, s, extra) {
     var c = this._config;
     var rec = Number(s.recommended?.state) || 0;
-    var a = s.recommended?.attributes || {};
-    var areas = a.summary?.areas;
+    var job = this._job(s);
+    var tall = this._tall();
     var locale = starterLocale(this._hass, c);
-    var line = this._subtitle(t, a, areas, locale);
-    var pill = rec
-      ? `<span class="pill" style="--s:#2563eb" role="status"><i></i>${starterEsc(starterPlural(t, 'pill_to_install', rec, locale))}</span>`
-      : `<span class="pill" style="--s:var(--success-color, #2f8a4c)" role="status"><i></i>${starterEsc(t.pill_all_set)}</span>`;
-    var title = starterEsc(c.title || t.title);
-    var row = `<span class="hd-ic">${STARTER_ICON}</span><div class="titles"><div class="t1">${title}</div><div class="sub">${starterEsc(line)}</div></div>${pill}${extra || ''}`;
-    if (c.illustration === false) return `<div class="plain">${row}</div>`;
-    var busy = this._busy(s).length > 0;
-    return `<div class="illus">${starterScene(this._night(), busy ? 'busy' : rec ? 'idle' : 'done')}<div class="illus-row">${row}</div></div>`;
+    var blue = this._night() ? '#8fbcff' : '#2563eb';
+    var pill = job
+      ? tall
+        ? [starterFormat(t.n_of, { done: job.done, total: job.steps.length }), blue]
+        : [starterPercent(job), blue]
+      : rec
+        ? [starterPlural(t, 'pill_to_install', rec, locale), blue]
+        : [t.pill_all_set, 'var(--success-color, #2f8a4c)'];
+    var row = `<span class="hd-ic">${STARTER_ICON}</span><div class="titles"><div class="t1">${starterEsc(c.title || t.title)}</div><div class="sub">${starterEsc(this._subtitle(t, s, job, locale))}</div></div><span class="pill" style="--s:${pill[1]}" role="status">${starterEsc(pill[0])}</span>${extra || ''}`;
+    var night = this._night() ? ' night' : '';
+    if (c.illustration === false) return `<div class="plain${night}">${row}</div>`;
+    return `<div class="illus${night} ${tall ? 'full' : 'mini-hd'}">${starterCardScene(this._night(), job ? 'busy' : rec ? 'idle' : 'done', tall)}<div class="illus-row">${row}</div></div>`;
   }
 
-  _subtitle(t, a, areas, locale) {
-    var parts = [];
-    var ago = starterAgo(this._hass, a.scanned_at, this._config);
-    if (ago) parts.push(starterFormat(t.scanned, { when: ago }));
-    if (Number.isFinite(areas)) parts.push(starterPlural(t, 'areas', areas, locale));
-    return parts.join(' · ');
+  // The rocket stands beside the counts: there is a body under the header
+  _tall() {
+    return true;
+  }
+
+  _subtitle(t, s, job, locale) {
+    if (job) return this._tall() ? t.installing : starterFormat(t.installing_n, { done: job.done, total: job.steps.length });
+    var a = s.recommended?.attributes || {};
+    return ['areas', 'devices'].filter((k) => Number.isFinite(a.summary?.[k])).map((k) => starterPlural(t, k, a.summary[k], locale)).join(' · ');
   }
 
   _body(t, s) {
     var c = this._config;
-    var _locale = starterLocale(this._hass, c);
-    var a = s.recommended?.attributes || {};
-    var rec = Number(s.recommended?.state) || 0;
-    var news = Number(s.news?.state) || 0;
+    if (!s.recommended) return `<div class="body"><div class="empty">${starterEsc(t.not_set_up)}</div></div>`;
+    var a = s.recommended.attributes || {};
+    var rec = Number(s.recommended.state) || 0;
     var admin = Boolean(this._hass?.user?.is_admin);
-    var counts = `<div class="counts">
-      <div class="tile"><b>${rec}</b><span>${starterEsc(t.count_recommended)}</span></div>
-      <div class="tile"><b>${Number(a.installed) || 0}</b><span>${starterEsc(t.count_installed)}</span></div>
-      <div class="tile"><b>${news}</b><span>${starterEsc(t.count_news)}</span></div></div>`;
-    var max = Math.max(1, Math.min(10, Number(c.max_items) || STARTER_DEFAULTS.max_items));
-    var job = this._busy(s);
-    var rows = (a.projects || []).slice(0, max).map((p) => {
-      var why = (p.reasons || []).map((r) => `<span class="chip flat trunc" title="${starterEsc(r)}">${starterEsc(r)}</span>`).join('');
-      var busy = job.includes(p.slug);
-      var btn = admin
-        ? `<button class="btn" data-install="${starterEsc(p.slug)}" ${job.length ? 'disabled' : ''}>${starterSvg(busy ? 'progressDownload' : 'download', 16)}${starterEsc(busy ? t.installing : t.install)}</button>`
-        : '';
-      return `<div class="tile row">${starterProjectIcon(p.icon, p.accent, 32)}<div class="grow"><span class="nm">${starterEsc(p.title)}</span><div class="why">${why}</div></div>${btn}</div>`;
-    });
-    var list = rows.length ? rows.join('') : `<div class="empty">${starterEsc(rec ? '' : t.card_all_set)}</div>`;
     var err = this._error ? `<div class="err" role="alert">${starterEsc(this._error)}</div>` : '';
     var open = admin ? `<button class="btn open" data-open>${starterEsc(t.open_starter)}${starterSvg('arrowRight', 18)}</button>` : '';
-    if (!s.recommended) return `<div class="body"><div class="empty">${starterEsc(t.not_set_up)}</div></div>`;
-    return `<div class="body">${counts}${list}${err}${open}</div>`;
+    var job = this._job(s);
+    var night = this._night() ? ' night' : '';
+    if (job) return `<div class="body${night}"><div class="beside"><div class="pct">${starterPercent(job)}</div><div class="bar"><i style="width:${starterPercent(job).replace(' ', '')}"></i></div></div>${this._steps(t, job)}${err}${open}</div>`;
+    var counts = [[rec, t.count_to_install], [Number(a.installed) || 0, t.count_installed], [Number(s.news?.state) || 0, t.count_news]]
+      .map(([n, label]) => `<div class="tile"><b>${n}</b><span>${starterEsc(label)}</span></div>`)
+      .join('');
+    var max = Math.max(1, Math.min(10, Number(c.max_items) || STARTER_DEFAULTS.max_items));
+    var rows = (a.projects || []).slice(0, max).map((p) => this._row(t, p, admin));
+    var list = rows.length ? rows.join('') : `<div class="empty">${starterEsc(rec ? '' : t.card_all_set)}</div>`;
+    return `<div class="body${night}"><div class="beside counts">${counts}</div>${list}${err}${open}</div>`;
+  }
+
+  // A recommended project: the top of its screenshot (its icon until it loads), its name, why, and Install
+  _row(t, p, admin) {
+    var why = (p.reasons || []).join(', ');
+    var src = this._shot(p);
+    var img = src ? `<img src="${starterEsc(src)}" data-shot="${starterEsc(p.image)}" alt="" loading="lazy" decoding="async">` : '';
+    var c = /^#[0-9a-f]{6}$/i.test(p.accent || '') ? p.accent : STARTER_ACCENT;
+    var btn = admin ? `<button class="rb" data-install="${starterEsc(p.slug)}" aria-label="${starterEsc(`${t.install} · ${p.title}`)}" title="${starterEsc(t.install)}">${starterSvg('download', 22)}</button>` : '';
+    return `<div class="tile row"><span class="shot" style="--c:${c}">${starterProjectIcon(p.icon, p.accent, 36)}${img}</span><div class="grow"><span class="nm">${starterEsc(p.title)}</span><span class="why" title="${starterEsc(why)}">${starterEsc(why)}</span></div>${btn}</div>`;
+  }
+
+  // The screenshot to show: its dark twin at night, unless it is missing
+  _shot(p) {
+    var dark = this._night() ? starterDarkShot(p.image) : '';
+    if (dark && !this._broken?.has(dark)) return dark;
+    return p.image && !this._broken?.has(p.image) ? p.image : '';
+  }
+
+  _steps(t, job) {
+    var states = { done: ['done', t.done], failed: ['', t.failed], installing: ['now', t.installing], waiting: ['', t.waiting] };
+    // A long installation: the last ones done, the current one and the next
+    var from = job.steps.length > 6 ? Math.max(0, Math.min(job.done - 2, job.steps.length - 6)) : 0;
+    return `<div class="steps">${job.steps
+      .slice(from, from + 6)
+      .map((p) => {
+        var [cls, label] = states[p.state] || states.waiting;
+        return `<div class="tile step">${starterProjectIcon(p.icon, p.accent, 34)}<span class="nm">${starterEsc(p.title)}</span><span class="st ${cls}">${p.state === 'done' ? starterSvg('checkCircle', 18) : ''}${starterEsc(label)}</span></div>`;
+      })
+      .join('')}</div>`;
   }
 
   _content(t, s) {
@@ -177,6 +264,15 @@ export class StarterCard extends HTMLElement {
     if (!this._root) {
       this._root = this.attachShadow({ mode: 'open' });
       this._root.addEventListener('click', (ev) => this._click(ev));
+      // No dark twin of a screenshot: the light one; no screenshot at all: the project's icon, under it
+      this._root.addEventListener?.('error', (ev) => {
+        var img = ev.target;
+        if (!img?.dataset?.shot) return;
+        var src = img.getAttribute('src');
+        this._broken = (this._broken || new Set()).add(src);
+        if (src === img.dataset.shot) img.remove();
+        else img.src = img.dataset.shot;
+      }, true);
     }
     var t = starterT(this._hass, this._config);
     if (!starterLangReady(this._hass, this._config)) setTimeout(() => this._render(), 300);

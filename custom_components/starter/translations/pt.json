@@ -19,7 +19,8 @@
           "news_fit_only": "Novidades: só projetos adequados à minha casa",
           "notify": "Telemóveis avisados das novidades (no máximo semanalmente)",
           "hide_header": "Ocultar a barra superior",
-          "phone_header": "Cabeçalho no telemóvel"
+          "phone_header": "Cabeçalho no telemóvel",
+          "house_style": "Estilo da casa"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normal",
         "tall": "Alto"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Casa juju35",
+        "country": "Casa de campo",
+        "modern": "Casa moderna",
+        "apartment": "Apartamento",
+        "chalet": "Chalé",
+        "coastal": "Casa à beira-mar",
+        "cabin": "Casa móvel"
       }
     }
   },

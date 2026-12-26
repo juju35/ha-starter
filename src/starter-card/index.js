@@ -5,6 +5,7 @@ import "./header-icon.js";
 import "./icons.js";
 import "./i18n/strings.js";
 import "./i18n-helpers.js";
+import "./rocket.js";
 import "./helpers.js";
 import "./card.js";
 import "./mini-card.js";

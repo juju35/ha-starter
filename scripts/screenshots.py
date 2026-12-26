@@ -4,7 +4,7 @@ Usage: python scripts/screenshots.py  (needs `pip install playwright pillow` and
 CHROMIUM_PATH=/path/to/chrome to use another browser)
 A screenshot is rewritten only when its decoded pixels change, so a re-render never commits identical images.
 The clock is frozen on Sunday 20 December 2026 in Paris. The home, its devices and the catalogue are made up; the
-dashboard preview shows drawn cards in place of the projects' screenshots (no network during a render).
+projects show their real captures, kept small in scripts/cards/ (no network during a render).
 """
 
 import json
@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "custom_components/starter/frontend"
+CARDS = ROOT / "scripts/cards"
 # The card and panel files are assembled from their ES modules in src/ (build output, not committed).
 subprocess.run(["node", "scripts/build-frontend.mjs"], cwd=ROOT, check=True)
 CARD_JS = (FRONTEND / "starter-card.js").read_text()
@@ -166,23 +167,11 @@ customElements.define("ha-menu-button", class extends HTMLElement {
 """ % json.dumps(ICONS)  # noqa: UP031 - percent-format keeps the embedded JS braces un-escaped
 
 
-def mock_card(accent, rows):
-    """A drawn card for the dashboard preview: a header in the project's accent and a few rows."""
-    lines = "".join(
-        f"<rect x='24' y='{120 + i * 46}' width='{300 - i * 40}' height='18' rx='9' fill='%23e8eaed'/>"
-        for i in range(rows)
-    )
-    a = accent.replace("#", "%23")
-    return (
-        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='"
-        + str(140 + rows * 46)
-        + "'><rect width='100%25' height='100%25' rx='24' fill='white' stroke='%23e1e4e8'/>"
-        + f"<rect width='480' height='90' rx='24' fill='{a}' fill-opacity='.14'/><rect y='84' width='480' height='6' fill='{a}' fill-opacity='.6'/>"
-        + f"<circle cx='52' cy='45' r='20' fill='white'/><circle cx='52' cy='45' r='10' fill='{a}'/>"
-        + "<rect x='86' y='34' width='140' height='14' rx='7' fill='%233c4043'/>"
-        + lines
-        + "</svg>"
-    )
+def mock_card(slug):
+    """The capture of a project's card kept in scripts/cards/, at an address mount() answers; none for a project without
+    a card."""
+    name = slug.removeprefix("ha-").removesuffix("-card")
+    return f"http://ha.test/cards/{name}.png" if (CARDS / f"{name}.webp").exists() else None
 
 
 def project(slug, title, kind, category, icon, accent, tagline, **extra):
@@ -198,7 +187,7 @@ def project(slug, title, kind, category, icon, accent, tagline, **extra):
         "tagline": tagline,
         "keywords": extra.pop("keywords", ""),
         "card_types": extra.pop("card_types", []),
-        "image": mock_card(accent, extra.pop("rows", 3)),
+        "image": mock_card(slug),
         **extra,
     }
 
@@ -213,7 +202,6 @@ PROJECTS = [
         "#5b6cf0",
         "Compact cards room by room.",
         card_types=["room-card"],
-        rows=4,
     ),
     project(
         "ha-light-card",
@@ -235,7 +223,6 @@ PROJECTS = [
         "#ef6c00",
         "Thermostats and radiators, zone by zone.",
         card_types=["heating-card"],
-        rows=4,
     ),
     project(
         "ha-zlinky-card",
@@ -268,7 +255,6 @@ PROJECTS = [
         panel=True,
         with_card=True,
         card_types=["home-camera-card"],
-        rows=4,
     ),
     project(
         "ha-tapo", "Tapo Cameras", "integration", "security", "webcam", "#ed5f68", "TP-Link Tapo cameras, fully local."
@@ -282,7 +268,6 @@ PROJECTS = [
         "#ea0029",
         "Robot vacuum cards for every brand.",
         card_types=["vacuum-card"],
-        rows=4,
     ),
     project(
         "ha-mower-card",
@@ -366,11 +351,27 @@ CATEGORIES = [
     {"id": "network", "label": "Network", "icon": "mdi:zigbee"},
     {"id": "servers", "label": "Servers", "icon": "mdi:nas"},
 ]
+FLOORS = [
+    {"id": "first", "name": "First floor", "level": 1},
+    {"id": "ground", "name": "Ground floor", "level": 0},
+]
+
+
+def area(area_id, name, floor, found=()):
+    return {"id": area_id, "name": name, "icon": None, "floor": floor, "found": list(found)}
+
+
 AREAS = [
-    {"id": "living_room", "name": "Living room", "icon": "mdi:sofa-outline"},
-    {"id": "kitchen", "name": "Kitchen", "icon": "mdi:stove"},
-    {"id": "bedroom", "name": "Bedroom", "icon": None},
-    {"id": "garage", "name": "Garage", "icon": "mdi:garage-variant"},
+    area("living_room", "Living room", "ground", ["Hue White ×5", "TP-Link C200", "Roborock S8"]),
+    area("kitchen", "Kitchen", "ground", ["IKEA Tradfri ×5"]),
+    area("bedroom", "Bedroom", "first", ["tado° ×1", "Hue White ×2"]),
+    area("kids_room", "Kids' room", "first", ["tado° ×1", "Hue White ×2"]),
+    area("office", "Office", "first", ["Hue White"]),
+    area("bathroom", "Bathroom", "first", ["tado° ×1"]),
+    area("garage", "Garage", "ground", ["Garage door", "TP-Link C200"]),
+    area("back_room", "Back room", "ground"),
+    area("terrace", "Terrace", None, ["Reolink E1"]),
+    area("garden", "Garden", None, ["Husqvarna Automower 430X"]),
 ]
 
 
@@ -388,18 +389,21 @@ STATE = {
     "catalog": {"categories": CATEGORIES, "projects": PROJECTS},
     "online": {"ok": True, "at": SCANNED, "error": None},
     "scanned_at": SCANNED,
-    "summary": {"areas": 4, "devices": 38, "entities": 214, "integrations": 17},
+    "summary": {"areas": 10, "devices": 64, "entities": 371, "integrations": 21},
     "areas": AREAS,
+    "floors": FLOORS,
     "fits": {
-        "ha-room-card": fit(["Living room", "Kitchen", "+2"], ["living_room", "kitchen", "bedroom", "garage"]),
-        "ha-light-card": fit(["Signify Hue White ×9", "IKEA Tradfri ×5"], ["living_room", "kitchen", "bedroom"]),
-        "ha-heating-card": fit(["tado° Smart Thermostat ×4"], ["living_room", "bedroom"]),
+        "ha-room-card": fit(["Living room", "Kitchen", "+2"], ["living_room", "kitchen", "bedroom", "office"]),
+        "ha-light-card": fit(
+            ["Signify Hue White ×9", "IKEA Tradfri ×5"], ["living_room", "kitchen", "bedroom", "kids_room", "office"]
+        ),
+        "ha-heating-card": fit(["tado° Smart Thermostat ×4"], ["living_room", "bedroom", "kids_room", "bathroom"]),
         "ha-zlinky-card": fit(["LiXee ZLinky_TIC"]),
         "ha-tempo-card": fit(["EDF Tempo"]),
-        "ha-camera": fit(["TP-Link C200 ×2", "Reolink E1"], ["living_room", "garage"]),
+        "ha-camera": fit(["TP-Link C200 ×2", "Reolink E1"], ["living_room", "garage", "terrace"]),
         "ha-tapo": fit(["TP-Link C200 ×2"]),
         "ha-vacuum-card": fit(["Roborock S8"], ["living_room"]),
-        "ha-mower-card": fit(["Husqvarna Automower 430X"]),
+        "ha-mower-card": fit(["Husqvarna Automower 430X"], ["garden"]),
         "ha-zigbee-card": fit(["Zigbee Home Automation"]),
         "ha-nas-card": fit(["Synology DS920+"]),
         "ha-weather-card": fit(["Météo-France"]),
@@ -437,7 +441,14 @@ STATE = {
     },
     "marketplace": True,
     "job": None,
-    "options": {"badge": True, "news_fit_only": True, "notify": [], "hide_header": "never"},
+    "options": {
+        "badge": True,
+        "news_fit_only": True,
+        "notify": [],
+        "hide_header": "never",
+        "house_style": "juju35",
+        "room_types": {"back_room": "game_room"},
+    },
 }
 JOB = {
     "slugs": ["ha-light-card", "ha-heating-card", "ha-zlinky-card", "ha-tempo-card", "ha-camera"],
@@ -508,6 +519,17 @@ PLAN = {
         },
     ]
 }
+# What the recommendations sensor says of an installation, for the cards
+CARD_JOB = {
+    "done": len(JOB["done"]),
+    "steps": [
+        {
+            **{k: next(p for p in PROJECTS if p["slug"] == slug)[k] for k in ("slug", "title", "icon", "accent")},
+            "state": "done" if slug in JOB["done"] else "installing" if slug == JOB["current"] else "waiting",
+        }
+        for slug in JOB["slugs"]
+    ],
+}
 SETTINGS = {"options": STATE["options"], "notify_services": ["notify.mobile_app_pixel_8", "notify.mobile_app_tablet"]}
 
 
@@ -526,6 +548,7 @@ SENSORS = {
                 "kind": p["kind"],
                 "icon": p["icon"],
                 "accent": p["accent"],
+                "image": p["image"],
                 "reasons": STATE["fits"][p["slug"]]["reasons"][:2],
             }
             for p in PROJECTS
@@ -559,6 +582,25 @@ for theme, suffix in (("light", ""), ("dark", "-dark")):
         {"file": f"panel-news{suffix}", "theme": theme, "panel": "news", "width": 1280},
         {"file": f"panel-dashboard{suffix}", "theme": theme, "panel": "dashboard", "width": 1280},
         {"file": f"panel-analysis{suffix}", "theme": theme, "panel": "analysis", "width": 1280},
+        # The other houses of the settings, the juju35 house being the one above
+        *(
+            {
+                "file": f"{house}{suffix}",
+                "theme": theme,
+                "panel": "analysis",
+                "width": 1280,
+                "house": house.removeprefix("house-"),
+                "crop": ".house",
+            }
+            for house in (
+                "house-country",
+                "house-modern",
+                "house-apartment",
+                "house-chalet",
+                "house-coastal",
+                "house-cabin",
+            )
+        ),
         {"file": f"panel-settings{suffix}", "theme": theme, "panel": "settings", "width": 1280},
         {"file": f"panel-phone{suffix}", "theme": theme, "panel": "recommend", "width": 390, "narrow": True},
         # On a phone, with the tall header (Settings > Header on phones)
@@ -638,7 +680,17 @@ def mount(context, shot):
         page.set_viewport_size({"width": shot["width"], "height": 2400 if not shot.get("narrow") else 844})
     # Served from a made-up origin, so the panel reads its tab from the address like in Home Assistant.
     html = page_html(shot["theme"], shot.get("width", WIDTH), bool(shot.get("panel")))
-    page.route("http://ha.test/**", lambda route: route.fulfill(body=html, content_type="text/html"))
+
+    def answer(route):
+        path = Path(route.request.url.split("?")[0].removeprefix("http://ha.test/"))
+        if path.parts[:1] == ("cards",):
+            route.fulfill(path=CARDS / f"{path.stem}.webp", content_type="image/webp")
+        elif path.parts[:2] == ("starter_frontend", "art"):
+            route.fulfill(path=FRONTEND / "art" / path.name, content_type="image/svg+xml")
+        else:
+            route.fulfill(body=html, content_type="text/html")
+
+    page.route("http://ha.test/**", answer)
     page.goto(f"http://ha.test/starter?tab={shot.get('panel') or 'recommend'}")
     page.add_script_tag(content=HA_ELEMENTS)
     page.add_script_tag(content=CARD_JS)
@@ -647,6 +699,8 @@ def mount(context, shot):
     state = json.loads(json.dumps(STATE))
     if shot.get("job"):
         state["job"] = JOB
+    if shot.get("house"):
+        state["options"]["house_style"] = shot["house"]
     if shot.get("tall"):
         state["options"]["phone_header"] = "tall"
     page.evaluate(
@@ -683,6 +737,9 @@ def mount(context, shot):
         },
     )
     page.wait_for_timeout(400)
+    if shot.get("house"):
+        # The house alone, without the rocket flying over it
+        page.evaluate("() => document.querySelector('starter-panel').shadowRoot.querySelector('.see')?.remove()")
     if shot.get("narrow"):
         page.evaluate("() => { const el = document.querySelector('starter-panel'); el._render(); }")
     elif shot.get("panel"):
@@ -692,6 +749,10 @@ def mount(context, shot):
             " return Math.ceil(Math.max(...[...r.querySelectorAll('main, .float')].map((e) => e.getBoundingClientRect().bottom))); }"
         )
         page.set_viewport_size({"width": shot["width"], "height": bottom + 24})
+        # The drawings load as they come into view: all of them are, now that the window is as high as the page
+        page.wait_for_function(
+            "() => [...document.querySelector('starter-panel').shadowRoot.querySelectorAll('img')].every((i) => i.complete)"
+        )
         page.wait_for_timeout(200)
     return page
 
@@ -723,7 +784,11 @@ def capture(page, shot, out, animations="disabled"):
 
 
 # What sets off the animation of a header: the card installs a project; the panel's tabs, by the state each one follows.
-CARD_INSTALLING = '(el) => { el._installing = "ha-light-card"; el._render(); }'
+CARD_INSTALLING = f"""(el) => {{
+  const id = "sensor.starter_projects_to_install", states = {{...el._hass.states}};
+  states[id] = {{...states[id], last_updated: "job", attributes: {{...states[id].attributes, job: {json.dumps(CARD_JOB)}}}}};
+  el.hass = {{...el._hass, states}};
+}}"""
 PANEL_HEADERS = {
     "header-analysis": "(el) => { el._scanning = true; el._drawBanner(); }",
     "header-recommend": "(el) => {}",
@@ -791,10 +856,8 @@ def main():
             page.close()
         # The rocket climbing while a project installs, on the card's illustrated header, day and night.
         for theme, suffix in (("light", ""), ("dark", "-dark")):
-            animate(
-                context,
-                {"file": f"card-installing{suffix}", "theme": theme, "element": "starter-card", "crop": ".illus"},
-            )
+            for element, name in (("starter-card", "card-installing"), ("starter-mini-card", "mini-card-installing")):
+                animate(context, {"file": f"{name}{suffix}", "theme": theme, "element": element})
             # The scene of each tab of the panel
             for name, start in PANEL_HEADERS.items():
                 tab = name.removeprefix("header-")

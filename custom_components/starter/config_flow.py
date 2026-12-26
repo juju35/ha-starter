@@ -12,15 +12,19 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_BADGE,
     CONF_HIDE_HEADER,
+    CONF_HOUSE_STYLE,
     CONF_NEWS_FIT_ONLY,
     CONF_NOTIFY,
     CONF_PHONE_HEADER,
+    CONF_ROOM_TYPES,
     DEFAULT_BADGE,
     DEFAULT_NEWS_FIT_ONLY,
     DOMAIN,
     HIDE_HEADER_CHOICES,
+    HOUSE_STYLES,
     NAME,
     PHONE_HEADERS,
+    ROOM_TYPES,
 )
 
 
@@ -42,6 +46,12 @@ def clean_options(options: dict[str, Any]) -> dict[str, Any]:
     out[CONF_HIDE_HEADER] = hide if hide in HIDE_HEADER_CHOICES else "never"
     phone = options.get(CONF_PHONE_HEADER, "normal")
     out[CONF_PHONE_HEADER] = phone if phone in PHONE_HEADERS else "normal"
+    style = options.get(CONF_HOUSE_STYLE)
+    out[CONF_HOUSE_STYLE] = style if style in HOUSE_STYLES else HOUSE_STYLES[0]
+    rooms = options.get(CONF_ROOM_TYPES)
+    out[CONF_ROOM_TYPES] = {
+        str(area): kind for area, kind in (rooms.items() if isinstance(rooms, dict) else ()) if kind in ROOM_TYPES
+    }
     return out
 
 
@@ -84,6 +94,9 @@ class StarterOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(CONF_PHONE_HEADER, default=options[CONF_PHONE_HEADER]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=list(PHONE_HEADERS), translation_key=CONF_PHONE_HEADER)
+                ),
+                vol.Optional(CONF_HOUSE_STYLE, default=options[CONF_HOUSE_STYLE]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=list(HOUSE_STYLES), translation_key=CONF_HOUSE_STYLE)
                 ),
             }
         )

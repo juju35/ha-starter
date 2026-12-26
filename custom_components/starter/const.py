@@ -43,6 +43,40 @@ HIDE_HEADER_CHOICES: Final = ("never", "everyone")
 # The header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title).
 CONF_PHONE_HEADER: Final = "phone_header"
 PHONE_HEADERS: Final = ("normal", "tall")
+# The house of the Analysis tab, and what each area looks like in it when the panel guesses wrong (area id → drawing).
+CONF_HOUSE_STYLE: Final = "house_style"
+HOUSE_STYLES: Final = ("juju35", "country", "modern", "apartment", "chalet", "coastal", "cabin")
+CONF_ROOM_TYPES: Final = "room_types"
+ROOM_TYPES: Final = (
+    "living_room",
+    "living_dining_room",
+    "kitchen",
+    "dining_room",
+    "office",
+    "bedroom",
+    "nursery",
+    "kids_room",
+    "teen_room",
+    "guest_room",
+    "bathroom",
+    "toilet",
+    "laundry",
+    "entryway",
+    "hallway",
+    "game_room",
+    "home_cinema",
+    "gym",
+    "garage",
+    "workshop",
+    "cellar",
+    "attic",
+    "terrace",
+    "facade",
+    "garden",
+    "pool",
+    "loggia",
+    "veranda",
+)
 
 # Events and dispatcher signal.
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update"

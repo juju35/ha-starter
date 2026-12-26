@@ -19,7 +19,8 @@
           "news_fit_only": "Nowości: tylko projekty pasujące do mojego domu",
           "notify": "Telefony powiadamiane o nowościach (najwyżej raz w tygodniu)",
           "hide_header": "Ukryj górny pasek",
-          "phone_header": "Nagłówek na telefonie"
+          "phone_header": "Nagłówek na telefonie",
+          "house_style": "Styl domu"
         }
       }
     }
@@ -35,6 +36,17 @@
       "options": {
         "normal": "Normalny",
         "tall": "Wysoki"
+      }
+    },
+    "house_style": {
+      "options": {
+        "juju35": "Dom juju35",
+        "country": "Dom wiejski",
+        "modern": "Dom nowoczesny",
+        "apartment": "Mieszkanie",
+        "chalet": "Dom górski",
+        "coastal": "Dom nad morzem",
+        "cabin": "Domek mobilny"
       }
     }
   },

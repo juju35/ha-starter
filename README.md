@@ -27,13 +27,16 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 ### Analysis
 
+- **Your home cut open**: your areas on their floors, each one drawn for what it is (28 kinds of room, from the nursery to the workshop), with the devices found in it and the projects that fit hung on its wall — tick them there; terrace, garden and pool are outside, on the grass, servers and network in the basement
+- **Seven houses to choose from**: the red-roofed juju35 house, country, modern, apartment, chalet, seaside or mobile home, by day and by night with the theme
+- **The illustration of a room is yours to correct**: guessed from its name and its icon, changed in the settings
 - Areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
-- What fits by theme, how many projects fit each area, and when the catalogue was last read
+- What fits by theme, in the drawers of a filing cabinet, and when the catalogue was last read
 
 ### Recommendations
 
 - **The reasons of each project**: what made it fit (devices and their count, integrations, rooms), whether it is installed, optional or not for this home; hide one with *Not for me*, it comes back from the *Hidden* filter
-- **By category or by room**, filters (to install, installed, optional, hidden) and a **search across every project** of the catalogue, recommended or not, French words included
+- **By category**, a drawer and its cards for each, **or by room**, filters (to install, installed, optional, hidden) and a **search across every project** of the catalogue, recommended or not, French words included
 - **One-click installation** of the selection through the Marketplace, with its progress; installing an integration asks for **one restart at the end**, cards and themes work right away
 - **Updates with new features**: an installed project whose new version brings features shows *Update*
 
@@ -51,7 +54,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 - `custom:starter-card`: the counts and the first projects to install, with an *Install* button each (administrators)
 - `custom:starter-mini-card`: a compact header that opens the full card
-- An illustrated header: a village under the projects' constellation, the rocket lifting off while a project installs
+- An illustrated header: the rocket on its launch pad, lifting off while projects install, with their progress step by step
 - In the panel, an illustrated header of its own for each tab
 
 ### Integration
@@ -115,6 +118,8 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Phones told about the news | none | Notify actions that get the news, once a week at most |
 | Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
 | Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
+| House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home* |
+| Your rooms | Automatic | The illustration of each area, among 28 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
 
 The same options are in the panel's **Settings** tab.
 
@@ -122,10 +127,10 @@ The same options are in the panel's **Settings** tab.
 
 | Tab | Content |
 |---|---|
-| Analysis | What Starter found (areas, devices, entities, integrations), what fits by theme, how many projects fit each area, and when the catalogue was read |
-| Recommendations | The projects by category or by room, their reasons, the filters and the search; the selection column with its counts, the restart note and *Install*, then the installation's progress |
+| Analysis | Your home cut open: what Starter found (areas, devices, entities, integrations), each area on its floor with its devices and its projects, the outdoors, the servers and the network, then what fits by theme and when the catalogue was read |
+| Recommendations | The projects by category or by room, their reasons, the filters and the search; the box your selection goes in, with its counts, the restart note and *Install*, then the installation's progress |
 | What's new | New projects and new features of the projects you have, since your last visit, 7 or 30 days |
-| Dashboard | The views of the Starter dashboard (per room, per theme or both) with each card drawn from its project's screenshots; untick a card, then *Create the Starter dashboard* |
+| Dashboard | The views of the Starter dashboard (per room, per theme or both) on a wall tablet, with each card drawn from its project's screenshots; untick a card, then *Create the Starter dashboard* |
 | Settings | The options above, for administrators |
 
 On a phone, the selection becomes a bar at the bottom of the screen, with its count and the *Install* button.
@@ -140,7 +145,7 @@ type: custom:starter-card
 |---|---|---|
 | `title` | Starter | Card title |
 | `max_items` | `3` | Projects shown (1 to 10) |
-| `illustration` | `true` | Illustrated header: hills, a village and the rocket on its launch pad under the projects' constellation; the rocket lifts off while a project installs and has flown to the projects once everything is installed |
+| `illustration` | `true` | Illustrated header: hills, a cottage and the rocket on its launch pad; the rocket lifts off while projects install and is in flight once everything is installed |
 | `illustration_theme` | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
 | `language` | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -158,7 +163,7 @@ The header alone, with the number of projects to install; the button at the top 
 
 | Entity | Description |
 |---|---|
-| `sensor.starter_projects_to_install` | Number of recommended projects not installed; the first ones (`projects`, with their reasons), `installed`, `hidden`, the `summary` of the analysis, `scanned_at` and the projects being installed (`installing`) as attributes |
+| `sensor.starter_projects_to_install` | Number of recommended projects not installed; the first ones (`projects`, with their reasons), `installed`, `hidden`, the `summary` of the analysis, `scanned_at` the projects being installed (`installing`) and the steps of the installation (`job`) as attributes |
 | `sensor.starter_news` | Number of news not seen yet; new `projects`, projects with new `features`, `since` (the last visit) and `badge` (the sidebar count is on) as attributes |
 | `sensor.starter_updates_with_new_features` | Number of installed projects whose newer version brings features; their `projects` as attribute |
 
@@ -229,6 +234,17 @@ Analysis and Settings:
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-analysis.png" alt="analysis" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-analysis-dark.png" alt="analysis, dark" width="480"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-settings.png" alt="settings" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/panel-settings-dark.png" alt="settings, dark" width="480"> |
 
+The other houses of the Analysis tab:
+
+| House | Light | Dark |
+|---|---|---|
+| Country house | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-country.png" alt="country house" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-country-dark.png" alt="country house, dark" width="320"> |
+| Modern house | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-modern.png" alt="modern house" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-modern-dark.png" alt="modern house, dark" width="320"> |
+| Apartment | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-apartment.png" alt="apartment" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-apartment-dark.png" alt="apartment, dark" width="320"> |
+| Chalet | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-chalet.png" alt="chalet" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-chalet-dark.png" alt="chalet, dark" width="320"> |
+| Seaside house | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-coastal.png" alt="seaside house" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-coastal-dark.png" alt="seaside house, dark" width="320"> |
+| Mobile home | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-cabin.png" alt="mobile home" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/house-cabin-dark.png" alt="mobile home, dark" width="320"> |
+
 On a phone:
 
 | Light | Dark |
@@ -251,11 +267,12 @@ The sidebar entry with the count of news:
 
 ### Animations
 
-The header of the cards is a small village under the projects' constellation. While a project installs, the rocket lifts off its launch pad by the house; once everything is installed, it has flown to the projects. The animation stops when the system asks for reduced motion.
+The rocket of the cards stands on its launch pad. While projects install, it lifts off and each one is ticked; once everything is installed, it is in flight. The animation stops when the system asks for reduced motion.
 
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing.gif" alt="installing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/card-installing-dark.gif" alt="installing, dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card-installing.gif" alt="mini card, installing" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-starter/main/screenshots/mini-card-installing-dark.gif" alt="mini card, installing, dark" width="400"> |
 
 Each tab of the panel has its own scene, by day and by night with the theme, that follows what happens there:
 

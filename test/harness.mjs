@@ -37,8 +37,8 @@ export function load() {
   vm.createContext(context);
   const card = bundle('src/starter-card/index.js');
   const panel = bundle('src/starter-panel/index.js');
-  vm.runInContext(`${card}\nthis.c = { StarterCard, StarterMiniCard, StarterCardEditor, StarterI18n, starterPlural, starterSensors, starterLang, starterLocale, starterT, starterScene, starterKind, starterMarketplaceUrl };`, context);
-  vm.runInContext(`${panel.replace(/\bwindow\.Starter\b/g, 'window.Starter')}\nthis.p = { StarterPanel };`, context);
+  vm.runInContext(`${card}\nthis.c = { StarterCard, StarterMiniCard, StarterCardEditor, StarterI18n, starterPlural, starterSensors, starterLang, starterLocale, starterT, starterKind, starterMarketplaceUrl };`, context);
+  vm.runInContext(`${panel.replace(/\bwindow\.Starter\b/g, 'window.Starter')}\nthis.p = { StarterPanel, starterRoomType, STARTER_ROOMS, STARTER_ROOM_TYPES };`, context);
   context.window.Starter = context.window.Starter || context.Starter;
   return context;
 }

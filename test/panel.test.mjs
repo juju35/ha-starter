@@ -134,7 +134,7 @@ test('a state without the catalogue keeps the one received first', () => {
 // A click on a button that carries these data attributes, as the shadow root would deliver it
 function click(p, dataset) {
   const el = { dataset };
-  p._root = { contains: () => true };
+  p._root = { contains: () => true, querySelector: () => null };
   p._render = () => {};
   p._click({ target: { closest: () => el } });
 }
@@ -321,7 +321,7 @@ test('headers: the scenes follow the state of their tab', () => {
   assert.equal(head(p, 'settings').pill[0], 'Not saved');
 });
 
-test('light / dark: the header alone is drawn again', () => {
+test('light / dark: the header and the page are drawn again', () => {
   const p = panel();
   const drawn = [];
   p._unsub = () => {};
@@ -332,5 +332,112 @@ test('light / dark: the header alone is drawn again', () => {
   p.hass = hass(false);
   assert.deepEqual(drawn, []);
   p.hass = hass(true);
-  assert.deepEqual(drawn, ['header']);
+  assert.deepEqual(drawn, ['header', 'page']);
+});
+
+test('analysis: the areas in the house, floor by floor, the outdoors on the grass', () => {
+  const p = panel();
+  p._data.floors = [{ id: 'up', name: 'Upstairs', level: 1 }, { id: 'ground', name: 'Ground floor', level: 0 }, { id: 'under', name: 'Under', level: -1 }];
+  p._data.areas = [
+    { id: 'kitchen', name: 'Kitchen', floor: 'ground', found: ['Oven <x>'] },
+    { id: 'living_room', name: 'Living room', floor: 'up', found: [] },
+    { id: 'cave', name: 'Cave', floor: 'under', found: [] },
+    { id: 'garden', name: 'Garden', floor: 'ground', found: [] },
+  ];
+  const html = p._analysis(p._t());
+  const house = html.split('class="grass"')[0];
+  assert.ok(house.indexOf('Living room') < house.indexOf('>Kitchen'), 'the top floor first');
+  assert.match(house, /class="plate">Upstairs</);
+  assert.doesNotMatch(house, />Garden<|>Cave</);
+  assert.match(html.split('class="yard"')[1], />Garden</);
+  assert.match(html.split('class="base"')[1], />Cave</);
+  assert.match(html, /Oven &lt;x&gt;/);
+  assert.match(html, /data-sel="ha-light-card" role="checkbox" aria-checked="true"/, 'a project ticked from its room');
+});
+
+test('analysis: every house, at every width, by day and by night', () => {
+  const p = panel();
+  const seen = new Set();
+  for (const house_style of ['juju35', 'country', 'modern', 'apartment', 'chalet', 'coastal', 'cabin', 'castle']) {
+    p._data.options = { house_style };
+    for (const width of [320, 760, 1000, 2400]) {
+      for (const dark of [false, true]) {
+        p._width = width;
+        p._hass.themes.darkMode = dark;
+        const html = p._analysis(p._t());
+        assert.doesNotMatch(html, /undefined|NaN/, `${house_style} ${width}`);
+        seen.add(html.match(/data:image[^"]+/)[0]);
+      }
+    }
+  }
+  assert.equal(seen.size, 56, 'seven houses; an unknown one is the juju35 house');
+});
+
+test('analysis: more than six rooms, the others behind a strip', () => {
+  const p = panel();
+  p._data.areas = Array.from({ length: 9 }, (_, i) => ({ id: `r${i}`, name: `Bedroom ${i}`, floor: null, found: [] }));
+  assert.match(p._analysis(p._t()), /data-rooms="1"[^>]*>.*\+ 3 areas/);
+  click(p, { rooms: '1' });
+  const html = p._analysis(p._t());
+  assert.match(html, /data-rooms="0"/);
+  assert.equal((html.match(/>Bedroom \d</g) || []).length, 9);
+});
+
+test('recommendations: a drawer pulled out puts its cards first, again puts it back', () => {
+  const p = panel();
+  const first = () => p._recommend(p._t()).match(/class="gh"><h2>([^<]+)/)[1];
+  assert.equal(first(), 'Home control');
+  click(p, { drawer: 'security' });
+  assert.equal(first(), 'Security');
+  assert.match(p._recommend(p._t()), /data-drawer="security" aria-expanded="true"/);
+  click(p, { drawer: 'security' });
+  assert.equal(first(), 'Home control');
+});
+
+test('settings: the house and the illustration of each room', () => {
+  const p = panel();
+  p._data.areas.push({ id: 'x', name: 'Zzz', icon: null });
+  const t = p._t();
+  let html = p._settingsTab(t);
+  assert.equal((html.match(/name="house_style"/g) || []).length, 7);
+  assert.match(html, /value="juju35" checked/);
+  assert.ok(html.indexOf('value="juju35"') < html.indexOf('value="country"'), 'the first choice');
+  assert.match(html, /Not recognised/);
+  click(p, { pick: 'x' });
+  html = p._roomRows(t);
+  assert.equal((html.match(/data-type="/g) || []).length, 29, 'automatic and the 28 kinds of room');
+  p._drawBanner = () => {};
+  click(p, { room: 'x', type: 'gym' });
+  assert.deepEqual({ ...p._roomTypes }, { x: 'gym' });
+  assert.ok(p._dirty);
+  assert.match(p._roomRows(t), /Chosen by you/);
+  click(p, { room: 'x', type: '' });
+  assert.deepEqual({ ...p._roomTypes }, {}, 'automatic again');
+});
+
+test('screenshots: many that fail together draw the page once', () => {
+  const p = panel();
+  const listeners = {};
+  let timers = 0;
+  let draws = 0;
+  const later = ctx.setTimeout;
+  ctx.setTimeout = () => { timers += 1; return timers; };
+  p.attachShadow = () => ({ addEventListener: (type, fn) => { listeners[type] = fn; }, querySelector: () => null, adoptedStyleSheets: [] });
+  p._ensureShell();
+  p._render = () => { draws += 1; };
+  for (let i = 0; i < 30; i += 1) listeners.error({ target: { classList: { contains: () => true }, getAttribute: () => `x${i}` } });
+  ctx.setTimeout = later;
+  assert.equal(p._broken.size, 30);
+  assert.equal(timers, 1);
+  assert.equal(draws, 0, 'not one by one');
+});
+
+test('by room: a search shows every room it finds something in', () => {
+  const p = panel();
+  p._view = 'room';
+  p._data.areas = Array.from({ length: 7 }, (_, i) => ({ id: `r${i}`, name: `Room ${i}` }));
+  p._data.fits['ha-light-card'].areas = p._data.areas.map((a) => a.id);
+  assert.match(p._recommend(p._t()), /data-floors/);
+  p._q = 'light';
+  assert.doesNotMatch(p._recommend(p._t()), /data-floors/);
 });

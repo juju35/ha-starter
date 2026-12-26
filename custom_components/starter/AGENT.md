@@ -22,7 +22,7 @@ custom_components/starter/
 ├── marketplace.py   # the Marketplace manager: installed versions, register + download, restart needed
 ├── dashboard.py     # plan(): one view per room and/or per theme, cards from the rules' templates
 ├── sensor.py        # recommended / news / updates sensors (attributes read by the cards and the badge)
-├── config_flow.py   # one entry, one click; options: badge, news fit only, phones to notify
+├── config_flow.py   # one entry, one click; options: badge, news fit only, phones to notify, house style, kinds of room
 └── diagnostics.py   # counts and project ids only, no names
 ```
 
