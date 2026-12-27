@@ -7,6 +7,7 @@
 
 ### Fixes
 - **Your rooms**: the car of the garage is drawn anew, with real proportions, wheel arches and its cable plugged in the nose.
+- **Your rooms**: a room dragged quickly over several others stops where it is put down, not one place further on; it follows the pointer when the page scrolls, and Escape puts it back.
 
 ## 1.8.0 - 2026-12-26
 
