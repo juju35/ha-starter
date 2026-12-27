@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Your rooms**: the car of the garage is a new, more detailed green one.
+
 ## 1.9.0 - 2026-12-27
 
 ### Features
