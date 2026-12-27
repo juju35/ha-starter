@@ -12,7 +12,15 @@ const starterUnder = (floor) => (floor?.level ?? 0) < 0;
 // The zone of each place that is saved (ROOM_LEVELS of const.py)
 export const STARTER_ZONES = { house: 'inside', basement: 'under', outside: 'outside' };
 
-/** The areas in the order they are shown, each with its kind of room, its floor and its zone (inside, outside, under, hidden). */
+// Where a room can really be, by its kind: these are never in the house, those can be under the ground, or out of the house
+const STARTER_NEVER_IN = ['facade', 'garden', 'terrace'];
+const STARTER_CAN_UNDER = ['bedroom', 'kids_room', 'teen_room', 'guest_room', 'game_room', 'home_cinema', 'gym', 'office', 'bathroom', 'toilet', 'laundry', 'hallway', 'garage', 'workshop', 'server_room', 'cellar', 'pool'];
+const STARTER_CAN_OUT = ['facade', 'garden', 'terrace', 'pool', 'kitchen', 'office', 'guest_room', 'gym', 'toilet', 'garage', 'workshop'];
+/** The places of a room that can be chosen (ROOM_LEVELS), all of them when nothing tells its kind; `now`: the zone it goes to by itself, always one of them. */
+export const starterChoices = ({ type, from }, now) =>
+  Object.keys(STARTER_ZONES).filter((to) => from === 'none' || STARTER_ZONES[to] === now || (to === 'house' ? !STARTER_NEVER_IN.includes(type) : (to === 'basement' ? STARTER_CAN_UNDER : STARTER_CAN_OUT).includes(type)));
+
+/** The areas in the order they are shown, each with its kind of room, its floor, its zone (inside, outside, under, hidden) and the places it can have. */
 export function starterRoomsOf(data, types, { levels, order, hidden }, t) {
   const floors = (data.floors || []).map((f, i) => ({ ...f, i }));
   const home = { id: null, name: '', i: floors.length };
@@ -25,11 +33,12 @@ export function starterRoomsOf(data, types, { levels, order, hidden }, t) {
     .map((area, i) => {
       const kind = starterRoomType(area, types || {});
       const own = floors.find((f) => f.id === area.floor) || home;
-      // Until it is chosen: outside for a garden, a terrace…, else where its floor is
-      const told = STARTER_OUTDOOR.includes(kind.type) ? 'outside' : starterUnder(own) ? 'under' : 'inside';
-      const zone = hidden.includes(area.id) ? 'hidden' : STARTER_ZONES[levels[area.id]] || told;
+      // Until it is chosen, or when it can't be there: outside for a garden, a terrace…, the basement for a cellar on no floor, else where its floor is
+      const told = STARTER_OUTDOOR.includes(kind.type) ? 'outside' : starterUnder(own) || (kind.type === 'cellar' && own === home) ? 'under' : 'inside';
+      const places = starterChoices(kind, told);
+      const zone = hidden.includes(area.id) ? 'hidden' : places.includes(levels[area.id]) ? STARTER_ZONES[levels[area.id]] : told;
       const floor = zone === 'under' && !starterUnder(own) ? basement : zone === 'inside' && starterUnder(own) ? ground : own;
-      return { ...area, ...kind, zone, floor, at: rank.get(area.id) ?? order.length + i };
+      return { ...area, ...kind, zone, places, floor, at: rank.get(area.id) ?? order.length + i };
     })
     .sort((a, b) => zones.indexOf(a.zone) - zones.indexOf(b.zone) || (['inside', 'under'].includes(a.zone) ? a.floor.i - b.floor.i : 0) || a.at - b.at);
 }
@@ -46,7 +55,7 @@ function starterRoomGroups(rooms, t) {
   return groups;
 }
 
-/** The list of the settings: a row per room, to drag, to move with its arrows, to put in the house, in the basement or outside, or to leave out. */
+/** The list of the settings: a row per room, to drag, to move with its arrows, to put in the house, in the basement or outside where it can be, or to leave out. */
 export function starterRoomRows(panel, t, rooms) {
   const S = window.Starter;
   const night = Boolean(panel._hass?.themes?.darkMode);
@@ -66,8 +75,9 @@ export function starterRoomRows(panel, t, rooms) {
       return `aria-label="${label}" title="${label}"`;
     };
     const off = r.zone === 'hidden';
-    const place = (value, label) => `<button type="button" data-level="${value}" data-of="${id}" aria-pressed="${STARTER_ZONES[value] === r.zone}">${S.esc(label)}</button>`;
-    const where = `<div class="seg" role="group" ${named('room_where')}>${place('house', t.place_house)}${place('basement', t.basement)}${place('outside', t.outdoors)}</div>`;
+    const labels = { house: t.place_house, basement: t.basement, outside: t.outdoors };
+    const place = (value) => `<button type="button" data-level="${value}" data-of="${id}" aria-pressed="${STARTER_ZONES[value] === r.zone}">${S.esc(labels[value])}</button>`;
+    const where = r.places.length > 1 ? `<div class="seg" role="group" ${named('room_where')}>${r.places.map(place).join('')}</div>` : '';
     const tools = off
       ? `<button class="btn" type="button" data-show-room="${id}">${S.svg('eye')}${S.esc(t.show_room)}</button>`
       : `${where}<span class="ud"><button class="rb" type="button" data-up="${id}" ${named('move_up')} ${i ? '' : 'disabled'}>${S.svg('chevronUp')}</button><button class="rb" type="button" data-down="${id}" ${named('move_down')} ${i < list.length - 1 ? '' : 'disabled'}>${S.svg('chevronDown')}</button></span><button class="rb" type="button" data-hide-room="${id}" ${named('ignore_room')}>${S.svg('eyeOffOutline')}</button>`;

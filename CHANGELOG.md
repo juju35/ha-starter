@@ -3,7 +3,7 @@
 ## 1.9.0 - 2026-12-27
 
 ### Features
-- **Your rooms**: a room can now be **Outdoors** too, beside **House** and **Basement**. A garden, a pool, a terrace or a house front is there by itself, and can be brought into the house or the basement.
+- **Your rooms**: a room can now be **Outdoors** too, beside **House** and **Basement**. A garden, a pool, a terrace or a house front is there by itself. Only the places such a room can have are offered: a living room stays in the house, a garden outside, a garage goes anywhere; a choice made before that is not one of them is ignored. A cellar on no floor is in the basement.
 
 ### Fixes
 - **Your rooms**: the car of the garage is drawn anew, with real proportions, wheel arches and its cable plugged in the nose.

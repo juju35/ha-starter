@@ -565,36 +565,45 @@ test('rooms moved between the house and the basement join the floor that is ther
   const p = panel();
   const t = p._t();
   p._data.floors = [{ id: 'g', name: 'Ground', level: 0 }, { id: 'c', name: 'Souterrain', level: -1 }];
-  p._data.areas = [{ id: 'a', name: 'Kitchen', floor: 'g' }, { id: 'b', name: 'Gym', floor: 'c' }];
+  p._data.areas = [{ id: 'a', name: 'Office', floor: 'g' }, { id: 'b', name: 'Gym', floor: 'c' }];
   p._settings.options.room_levels = { a: 'basement', b: 'house' };
   assert.deepEqual(p._roomsDraft(t).map((r) => `${r.id} ${r.zone} ${r.floor.name}`), ['b inside Ground', 'a under Souterrain']);
 });
 
-test('a room goes outside, a garden comes into the house or the basement', () => {
+test('a room goes outside, a pool comes into the house or the basement, a garden never', () => {
   const p = panel();
   const t = p._t();
   p._data.floors = [{ id: 'up', name: 'Upstairs', level: 1 }, { id: 'g', name: 'Ground', level: 0 }];
-  p._data.areas = [{ id: 'gym', name: 'Gym', floor: 'up' }, { id: 'kitchen', name: 'Kitchen', floor: 'g' }, { id: 'garden', name: 'Garden', floor: 'g' }];
+  p._data.areas = [{ id: 'gym', name: 'Gym', floor: 'up' }, { id: 'kitchen', name: 'Kitchen', floor: 'g' }, { id: 'pool', name: 'Pool', floor: 'g' }];
   const zones = () => p._roomsDraft(t).map((r) => `${r.id} ${r.zone}`);
-  assert.deepEqual(zones(), ['gym inside', 'kitchen inside', 'garden outside']);
-  assert.match(p._roomRows(t), /data-level="outside" data-of="garden" aria-pressed="true"/);
+  assert.deepEqual(zones(), ['gym inside', 'kitchen inside', 'pool outside']);
+  assert.match(p._roomRows(t), /data-level="outside" data-of="pool" aria-pressed="true"/);
   click(p, { level: 'outside', of: 'gym' });
-  click(p, { level: 'house', of: 'garden' });
-  assert.deepEqual(zones(), ['kitchen inside', 'garden inside', 'gym outside']);
+  click(p, { level: 'house', of: 'pool' });
+  assert.deepEqual(zones(), ['kitchen inside', 'pool inside', 'gym outside']);
   assert.match(p._roomRows(t), />Outdoors<\/h3>[\s\S]*data-level="outside" data-of="gym" aria-pressed="true"/);
-  click(p, { level: 'basement', of: 'garden' });
-  assert.deepEqual(zones(), ['kitchen inside', 'gym outside', 'garden under']);
+  click(p, { level: 'basement', of: 'pool' });
+  assert.deepEqual(zones(), ['kitchen inside', 'gym outside', 'pool under']);
   // The place it has changes nothing, not even the order; nothing is kept of where it goes by itself
   const { order } = p._arranged;
   click(p, { level: 'house', of: 'kitchen' });
   assert.equal(p._arranged.order, order);
-  click(p, { level: 'outside', of: 'garden' });
+  click(p, { level: 'outside', of: 'pool' });
   assert.deepEqual({ ...p._arranged.levels }, { gym: 'outside' });
-  p._data.options = { ...p._data.options, room_levels: { gym: 'outside', garden: 'house' } };
+  p._data.options = { ...p._data.options, room_levels: { gym: 'outside', pool: 'house' } };
   p._arranged = null;
   const html = p._analysis(t);
   assert.match(html.split('class="yard"')[1], />Gym</);
-  assert.match(html.split('class="grass"')[0], />Garden</);
+  assert.match(html.split('class="grass"')[0], />Pool</);
+  // Only the places such a room can have, no buttons with a single one; a choice it can't have is ignored
+  p._data.areas = ['Kitchen', 'Living room', 'Bedroom', 'Garden', 'Garage', 'Zzz'].map((name) => ({ id: name, name, floor: 'g' })).concat({ id: 'Cellar', name: 'Cellar', floor: null });
+  p._arranged = { levels: { Kitchen: 'basement', 'Living room': 'outside', Garden: 'house' }, order: [], hidden: [] };
+  const rooms = p._roomsDraft(t);
+  assert.deepEqual(Object.fromEntries(rooms.map((r) => [r.id, `${r.zone}: ${r.places}`])), {
+    Kitchen: 'inside: house,outside', 'Living room': 'inside: house', Bedroom: 'inside: house,basement', Garage: 'inside: house,basement,outside',
+    Zzz: 'inside: house,basement,outside', Garden: 'outside: outside', Cellar: 'under: house,basement',
+  });
+  assert.doesNotMatch(p._roomRows(t), /data-of="(Living room|Garden)"/);
 });
 
 test('a tab opened again starts from its top, as it was at first', () => {
