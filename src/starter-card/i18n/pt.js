@@ -203,7 +203,7 @@ export default {
   set_house: 'A sua casa',
   set_house_hint: 'A que está desenhada no separador Análise.',
   set_rooms: 'As suas divisões',
-  set_rooms_hint: 'Organize as divisões como em sua casa: arraste-as para a ordem desejada, passe-as para a cave ou ignore as que não lhe servem.',
+  set_rooms_hint: 'Organize as divisões como em sua casa: arraste-as para a ordem desejada, passe-as para a cave ou para o exterior, ou ignore as que não lhe servem.',
   place_house: 'Casa',
   basement: 'Cave',
   room_where: 'Onde fica «{name}»?',

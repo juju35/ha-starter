@@ -203,7 +203,7 @@ export default {
   set_house: 'A házad',
   set_house_hint: 'Az Elemzés lapon rajzolt ház.',
   set_rooms: 'A szobáid',
-  set_rooms_hint: 'Rendezze el a helyiségeket úgy, ahogy otthon vannak: húzza őket a kívánt sorrendbe, tegye őket a pincébe, vagy hagyja ki a feleslegeseket.',
+  set_rooms_hint: 'Rendezze el a helyiségeket úgy, ahogy otthon vannak: húzza őket a kívánt sorrendbe, tegye őket a pincébe vagy a szabadba, vagy hagyja ki a feleslegeseket.',
   place_house: 'Ház',
   basement: 'Pince',
   room_where: 'Hol van: „{name}”?',

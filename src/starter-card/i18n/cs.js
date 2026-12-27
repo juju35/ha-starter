@@ -233,7 +233,7 @@ export default {
   set_house: 'Váš dům',
   set_house_hint: 'Ten, který je nakreslený na kartě Analýza.',
   set_rooms: 'Vaše místnosti',
-  set_rooms_hint: 'Uspořádejte místnosti jako doma: přetáhněte je do požadovaného pořadí, přesuňte je do suterénu nebo vynechte ty, které nepotřebujete.',
+  set_rooms_hint: 'Uspořádejte místnosti jako doma: přetáhněte je do požadovaného pořadí, přesuňte je do suterénu či ven nebo vynechte ty, které nepotřebujete.',
   place_house: 'Dům',
   basement: 'Suterén',
   room_where: 'Kde je „{name}“?',

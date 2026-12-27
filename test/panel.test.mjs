@@ -2,6 +2,7 @@
 // filters; the selection and the install progress; the dashboard preview from the screenshots.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { hassOf, load, state } from './harness.mjs';
 
 const ctx = load();
@@ -565,9 +566,45 @@ test('rooms moved between the house and the basement join the floor that is ther
   const p = panel();
   const t = p._t();
   p._data.floors = [{ id: 'g', name: 'Ground', level: 0 }, { id: 'c', name: 'Souterrain', level: -1 }];
-  p._data.areas = [{ id: 'a', name: 'Kitchen', floor: 'g' }, { id: 'b', name: 'Gym', floor: 'c' }];
+  p._data.areas = [{ id: 'a', name: 'Office', floor: 'g' }, { id: 'b', name: 'Gym', floor: 'c' }];
   p._settings.options.room_levels = { a: 'basement', b: 'house' };
   assert.deepEqual(p._roomsDraft(t).map((r) => `${r.id} ${r.zone} ${r.floor.name}`), ['b inside Ground', 'a under Souterrain']);
+});
+
+test('a room goes outside, a pool comes into the house or the basement, a garden never', () => {
+  const p = panel();
+  const t = p._t();
+  p._data.floors = [{ id: 'up', name: 'Upstairs', level: 1 }, { id: 'g', name: 'Ground', level: 0 }];
+  p._data.areas = [{ id: 'gym', name: 'Gym', floor: 'up' }, { id: 'kitchen', name: 'Kitchen', floor: 'g' }, { id: 'pool', name: 'Pool', floor: 'g' }];
+  const zones = () => p._roomsDraft(t).map((r) => `${r.id} ${r.zone}`);
+  assert.deepEqual(zones(), ['gym inside', 'kitchen inside', 'pool outside']);
+  assert.match(p._roomRows(t), /data-level="outside" data-of="pool" aria-pressed="true"/);
+  click(p, { level: 'outside', of: 'gym' });
+  click(p, { level: 'house', of: 'pool' });
+  assert.deepEqual(zones(), ['kitchen inside', 'pool inside', 'gym outside']);
+  assert.match(p._roomRows(t), />Outdoors<\/h3>[\s\S]*data-level="outside" data-of="gym" aria-pressed="true"/);
+  click(p, { level: 'basement', of: 'pool' });
+  assert.deepEqual(zones(), ['kitchen inside', 'gym outside', 'pool under']);
+  // The place it has changes nothing, not even the order; nothing is kept of where it goes by itself
+  const { order } = p._arranged;
+  click(p, { level: 'house', of: 'kitchen' });
+  assert.equal(p._arranged.order, order);
+  click(p, { level: 'outside', of: 'pool' });
+  assert.deepEqual({ ...p._arranged.levels }, { gym: 'outside' });
+  p._data.options = { ...p._data.options, room_levels: { gym: 'outside', pool: 'house' } };
+  p._arranged = null;
+  const html = p._analysis(t);
+  assert.match(html.split('class="yard"')[1], />Gym</);
+  assert.match(html.split('class="grass"')[0], />Pool</);
+  // Only the places such a room can have, no buttons with a single one; a choice it can't have is ignored
+  p._data.areas = ['Kitchen', 'Living room', 'Bedroom', 'Garden', 'Garage', 'Zzz'].map((name) => ({ id: name, name, floor: 'g' })).concat({ id: 'Cellar', name: 'Cellar', floor: null });
+  p._arranged = { levels: { Kitchen: 'basement', 'Living room': 'outside', Garden: 'house' }, order: [], hidden: [] };
+  const rooms = p._roomsDraft(t);
+  assert.deepEqual(Object.fromEntries(rooms.map((r) => [r.id, `${r.zone}: ${r.places}`])), {
+    Kitchen: 'inside: house,outside', 'Living room': 'inside: house', Bedroom: 'inside: house,basement', Garage: 'inside: house,basement,outside',
+    Zzz: 'inside: house,basement,outside', Garden: 'outside: outside', Cellar: 'under: house,basement',
+  });
+  assert.doesNotMatch(p._roomRows(t), /data-of="(Living room|Garden)"/);
 });
 
 test('a tab opened again starts from its top, as it was at first', () => {
@@ -593,4 +630,101 @@ test('a tab opened again starts from its top, as it was at first', () => {
   p._tab = 'analysis';
   p._goRoom('kitchen');
   assert.deepEqual([p._view, [...p._opened]], ['room', ['kitchen']]);
+});
+
+test('a room goes only where such a room can be, whatever its floor and the settings', () => {
+  const table = {
+    'living_room living_dining_room dining_room nursery entryway attic loggia veranda': ['house'],
+    'bedroom kids_room teen_room game_room home_cinema bathroom laundry hallway cellar server_room': ['house', 'basement'],
+    kitchen: ['house', 'outside'],
+    'office guest_room gym toilet garage workshop pool': ['house', 'basement', 'outside'],
+    'facade garden terrace': ['outside'],
+    // A room nothing tells
+    '': ['house', 'basement', 'outside'],
+  };
+  const zones = { house: 'inside', basement: 'under', outside: 'outside' };
+  assert.deepEqual(Object.keys(table).join(' ').trim().split(' ').sort(), [...ctx.p.STARTER_ROOM_TYPES].sort());
+  const p = panel();
+  const t = p._t();
+  p._drawBanner = () => {};
+  p._render = () => {};
+  const where = () => p._roomsDraft(t).find((r) => r.id === 'x').zone;
+  for (const levels of [[], [0], [1, 0], [0, -1], [-1]])
+    for (const on of [...levels.keys(), null])
+      for (const [kinds, can] of Object.entries(table))
+        for (const kind of kinds.split(' '))
+          for (const said of [undefined, 'house', 'basement', 'outside']) {
+            const at = `floors ${levels}, on ${on}, ${kind || 'unknown'}, said ${said}`;
+            p._data.floors = levels.map((level, i) => ({ id: `f${i}`, name: `F${i}`, level }));
+            p._data.areas = [{ id: 'x', name: 'Zorg', floor: on === null ? null : `f${on}` }, { id: 'o', name: 'Living room', floor: levels.length ? 'f0' : null }];
+            p._roomTypes = kind ? { x: kind } : {};
+            p._arranged = { levels: {}, order: [], hidden: [] };
+            const auto = where();
+            p._arranged = { levels: said ? { x: said } : {}, order: [], hidden: [] };
+            assert.equal(where(), can.includes(said) ? zones[said] : auto, at);
+            const all = Object.keys(zones).filter((to) => can.includes(to) || zones[to] === auto);
+            const offered = all.length > 1 ? all : [];
+            assert.deepEqual([...p._roomRows(t).matchAll(/data-level="(\w+)" data-of="x"/g)].map((m) => m[1]), offered, at);
+            for (const to of offered) {
+              click(p, { level: to, of: 'x' });
+              assert.equal(where(), zones[to], at);
+            }
+          }
+});
+
+/** Rows laid out by hand (100 px and a gap of 6), to drag without a browser. */
+const dragged = (names, start, ROW) => {
+  let scroll = 0;
+  const list = { children: [], insertBefore(el, ref) {
+    this.children = this.children.filter((x) => x !== el);
+    this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, el);
+  } };
+  const target = () => Object.assign(new EventTarget(), { setPointerCapture() {} });
+  for (const name of names) {
+    const at = () => list.children.indexOf(el);
+    const el = { dataset: { id: name }, style: {}, parentElement: list, classList: { add() {}, remove() {} }, scrollIntoView() {},
+      get previousElementSibling() { return list.children[at() - 1] || null; },
+      get nextElementSibling() { return list.children[at() + 1] || null; },
+      getBoundingClientRect() {
+        const top = at() * 106 - scroll + Number(/-?[\d.]+/.exec(el.style.transform || '')?.[0] || 0);
+        return { top, bottom: top + 100, height: 100 };
+      } };
+    list.children.push(el);
+  }
+  const item = list.children[0];
+  const grip = Object.assign(target(), { closest: (sel) => (sel === ROW ? item : grip) });
+  const page = target();
+  ctx.window = page;
+  const got = [];
+  const took = start({ target: grip, button: 0, clientY: 20, pointerId: 1, preventDefault() {} }, (rows) => got.push(rows.map((r) => r.dataset?.id ?? r).join()));
+  const fire = (on, type, more) => on.dispatchEvent(Object.assign(new Event(type), more));
+  return { got, took, item, move: (clientY) => fire(grip, 'pointermove', { clientY }), drop: () => fire(grip, 'lostpointercapture'), cancel: () => fire(grip, 'pointercancel'), key: (key) => fire(page, 'keydown', { key }), scroll: (by) => { scroll += by; fire(page, 'scroll'); } };
+};
+test('a room dragged: past every row it crosses, under the pointer when the page scrolls, Escape to give up', () => {
+  const { window } = ctx;
+  Object.assign(ctx, { AbortController });
+  const start = () => dragged(['a', 'b', 'c', 'd'], (ev, done) => vm.runInContext('starterDragRoom', ctx)(ev, done), '.rit');
+  let d = start();
+  assert.equal(d.took, true);
+  d.move(330);
+  d.drop();
+  assert.deepEqual(d.got, ['b,c,d,a'], 'in one move, past every row');
+  d.move(20);
+  assert.equal(d.got.length, 1, 'put down: it follows no more');
+  d = start();
+  d.move(130);
+  d.scroll(200);
+  assert.equal(d.item.getBoundingClientRect().top, 110, 'under the pointer though the page scrolled');
+  d.drop();
+  assert.deepEqual(d.got, ['b,c,d,a']);
+  for (const end of ['key', 'cancel']) {
+    d = start();
+    d.move(330);
+    d.key('a');
+    assert.equal(d.got.length, 0);
+    d[end]('Escape');
+    assert.deepEqual(d.got, ['a,b,c,d'], 'back where it was');
+    assert.equal(d.item.style.transform, '');
+  }
+  ctx.window = window;
 });

@@ -218,7 +218,7 @@ export default {
   set_house: 'Jūsu māja',
   set_house_hint: 'Tā, kas uzzīmēta cilnē Analīze.',
   set_rooms: 'Jūsu telpas',
-  set_rooms_hint: 'Izkārtojiet telpas kā mājās: velciet tās vēlamajā secībā, pārvietojiet uz pagrabu vai izlaidiet nevajadzīgās.',
+  set_rooms_hint: 'Izkārtojiet telpas kā mājās: velciet tās vēlamajā secībā, pārvietojiet uz pagrabu vai ārā, vai izlaidiet nevajadzīgās.',
   place_house: 'Māja',
   basement: 'Pagrabs',
   room_where: 'Kur atrodas “{name}”?',

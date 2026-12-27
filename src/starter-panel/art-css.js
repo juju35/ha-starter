@@ -165,7 +165,7 @@ export const STARTER_ART_CSS = `
     .upd { flex-wrap:wrap; } .upd .grow { flex-basis:100%; } .houses { grid-template-columns:repeat(2, minmax(0, 1fr)); } .cell { padding:16px; } .plate { top:14px; right:12px; }
   }
   @media (max-width: 600px) {
-    .rrow { flex-wrap:wrap; gap:8px 10px; } .rrow .grow { flex:1 0 calc(100% - 140px); } .rrow .thumb-room { width:80px; height:46px; } .rrow .seg button { padding:7px 11px; } .rrow .rb { width:36px; height:36px; } .rrow .ud { margin-inline-start:auto; }
+    .rrow { flex-wrap:wrap; gap:8px 10px; } .rrow .grow { flex:1 0 calc(100% - 140px); } .rrow .thumb-room { width:80px; height:46px; } .rrow .seg { flex:1 0 100%; box-sizing:border-box; } .rrow .seg button { flex:1 1 0; min-width:0; padding:8px 6px; text-align:center; overflow-wrap:anywhere; } .rrow .rb { width:36px; height:36px; } .rrow .ud { margin-inline-start:auto; }
     .quiet { aspect-ratio:auto; height:350px; } .quiet > img { height:210px; right:-90px; } .qt { left:20px; right:20px; top:18px; max-width:none; } .qt h2 { font-size:26px; } .last li { flex-wrap:wrap; } .last .grow { flex-basis:45%; } .last .btn { margin-inline-start:50px; }
     .desk { padding:14px 12px 0; } .tray { padding:0 10px 18px; border-width:0 8px 10px; } .soil { padding:0 12px 120px; } .base { border-width:0 8px 8px; } .floors { border-width:0 6px; } .floor { padding:18px 16px 130px; }
     .home .hi h2 { font-size:25px; } .zones .cell { padding:52px 16px 20px; min-height:420px; } .more { padding:0 12px; font-size:14px; } .hang { padding:20px 8px 28px; } .pad { padding:8px; border-radius:18px; } .dbar { padding:14px 12px; } .masonry { padding:12px 10px 2px; } .tabls { gap:12px; }

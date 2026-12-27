@@ -203,7 +203,7 @@ export default {
   set_house: 'Tu casa',
   set_house_hint: 'La que se dibuja en la pestaña Análisis.',
   set_rooms: 'Tus habitaciones',
-  set_rooms_hint: 'Ordene las habitaciones como en su casa: arrástrelas al orden deseado, páselas al sótano u omita las que no necesite.',
+  set_rooms_hint: 'Ordene las habitaciones como en su casa: arrástrelas al orden deseado, páselas al sótano o al exterior, u omita las que no necesite.',
   place_house: 'Casa',
   basement: 'Sótano',
   room_where: '¿Dónde está «{name}»?',
