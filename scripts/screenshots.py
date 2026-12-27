@@ -155,10 +155,11 @@ customElements.define("ha-card", class extends HTMLElement {
   }
 });
 customElements.define("ha-icon", class extends HTMLElement {
+  static get observedAttributes() { return ["icon"]; }
+  attributeChangedCallback() { if (this.isConnected) this.connectedCallback(); }
   connectedCallback() {
     const path = ICONS[(this.getAttribute("icon") || "").replace("mdi:", "")] || ICONS.puzzle;
-    this.style.display = "inline-flex";
-    this.innerHTML = '<svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);fill:currentColor"><path d="' + path + '"/></svg>';
+    this.innerHTML = '<style>ha-icon{display:inline-flex}</style><svg viewBox="0 0 24 24" style="width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px);fill:currentColor"><path d="' + path + '"/></svg>';
   }
 });
 customElements.define("ha-menu-button", class extends HTMLElement {
