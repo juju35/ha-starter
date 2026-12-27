@@ -20,6 +20,7 @@ import {
   starterT,
 } from "./helpers.js";
 import { starterCardScene } from "./rocket.js";
+import { rcMorph } from "./in-place-redraw.js";
 
 export var STARTER_CARD_CSS = `
   ${STARTER_BASE_CSS}
@@ -280,7 +281,7 @@ export class StarterCard extends HTMLElement {
     // The same <ha-card> from one draw to the next: a new one stays empty until its own first render, a moment later,
     // and another card measuring the page meanwhile would move its scroll position.
     var card = this._root.querySelector?.('ha-card');
-    if (card) card.innerHTML = this._content(t, s);
+    if (card) rcMorph(card, this._content(t, s));
     else this._root.innerHTML = `<style>${STARTER_CARD_CSS}${this._css ? this._css() : ''}</style><ha-card>${this._content(t, s)}</ha-card>`;
   }
 
