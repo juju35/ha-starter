@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.9.1 - 2026-12-27
 
 ### Fixes
 - **Your rooms**: the car of the garage is a new, more detailed green one.
 - **Analysis**: so is the one beside the house of the header.
+- When a value changes, the card is updated in place instead of being written again: hover, focus, scroll and animations are kept.
 
 ## 1.9.0 - 2026-12-27
 
