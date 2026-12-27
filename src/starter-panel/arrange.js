@@ -10,7 +10,7 @@ export const starterArranged = (options) => ({ levels: options?.room_levels || {
 const starterUnder = (floor) => (floor?.level ?? 0) < 0;
 
 // The zone of each place that is saved (ROOM_LEVELS of const.py)
-const STARTER_ZONES = { house: 'inside', basement: 'under', outside: 'outside' };
+export const STARTER_ZONES = { house: 'inside', basement: 'under', outside: 'outside' };
 
 /** The areas in the order they are shown, each with its kind of room, its floor and its zone (inside, outside, under, hidden). */
 export function starterRoomsOf(data, types, { levels, order, hidden }, t) {

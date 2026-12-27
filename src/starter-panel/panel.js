@@ -7,7 +7,7 @@ import { STARTER_HOUSES, starterAnalysis, starterMiniHouse } from "./house.js";
 import { STARTER_ROOMS, starterFold, starterRoomArt, starterRoomType } from "./rooms.js";
 import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
 import { STARTER_ART_CSS } from "./art-css.js";
-import { starterArranged, starterBeside, starterDragRoom, starterRoomRows, starterRoomsOf } from "./arrange.js";
+import { STARTER_ZONES, starterArranged, starterBeside, starterDragRoom, starterRoomRows, starterRoomsOf } from "./arrange.js";
 import { starterPanelFold } from "./fold.js";
 import { STARTER_PHONE_CSS, starterPanelPhoneWatch } from "./phone.js";
 import { starterQuiet, starterQuietNews } from "./quiet.js";
@@ -1307,9 +1307,12 @@ export class StarterPanel extends HTMLElement {
       return this._drawRooms();
     }
     if (d.level) {
-      const { levels } = this._arranged || starterArranged(this._settings?.options);
-      // It arrives after the rooms already there
-      return this._arrange({ levels: { ...levels, [d.of]: d.level }, order: [...this._roomOrder().filter((id) => id !== d.of), d.of] });
+      const now = this._arranged || starterArranged(this._settings?.options);
+      const { [d.of]: _, ...others } = now.levels;
+      const zone = (levels) => this._roomsDraft(this._t(), { ...now, levels }).find((r) => r.id === d.of)?.zone;
+      if (zone(now.levels) === STARTER_ZONES[d.level]) return undefined;
+      // Nothing is kept of where it goes by itself; it arrives after the rooms already there
+      return this._arrange({ levels: zone(others) === STARTER_ZONES[d.level] ? others : { ...others, [d.of]: d.level }, order: [...this._roomOrder().filter((id) => id !== d.of), d.of] });
     }
     if (d.up || d.down) {
       const id = d.up || d.down;

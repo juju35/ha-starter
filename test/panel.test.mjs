@@ -584,6 +584,12 @@ test('a room goes outside, a garden comes into the house or the basement', () =>
   assert.match(p._roomRows(t), />Outdoors<\/h3>[\s\S]*data-level="outside" data-of="gym" aria-pressed="true"/);
   click(p, { level: 'basement', of: 'garden' });
   assert.deepEqual(zones(), ['kitchen inside', 'gym outside', 'garden under']);
+  // The place it has changes nothing, not even the order; nothing is kept of where it goes by itself
+  const { order } = p._arranged;
+  click(p, { level: 'house', of: 'kitchen' });
+  assert.equal(p._arranged.order, order);
+  click(p, { level: 'outside', of: 'garden' });
+  assert.deepEqual({ ...p._arranged.levels }, { gym: 'outside' });
   p._data.options = { ...p._data.options, room_levels: { gym: 'outside', garden: 'house' } };
   p._arranged = null;
   const html = p._analysis(t);
