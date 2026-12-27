@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.1 - 2026-12-27
+
+### Fixes
+- When a value changes, the card is updated in place instead of being written again: hover, focus, scroll and animations are kept.
+
 ## 1.9.0 - 2026-12-27
 
 ### Features
