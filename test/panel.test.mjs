@@ -630,3 +630,43 @@ test('a tab opened again starts from its top, as it was at first', () => {
   p._goRoom('kitchen');
   assert.deepEqual([p._view, [...p._opened]], ['room', ['kitchen']]);
 });
+
+test('a room goes only where such a room can be, whatever its floor and the settings', () => {
+  const table = {
+    'living_room living_dining_room dining_room nursery entryway attic loggia veranda': ['house'],
+    'bedroom kids_room teen_room game_room home_cinema bathroom laundry hallway cellar server_room': ['house', 'basement'],
+    kitchen: ['house', 'outside'],
+    'office guest_room gym toilet garage workshop pool': ['house', 'basement', 'outside'],
+    'facade garden terrace': ['outside'],
+    // A room nothing tells
+    '': ['house', 'basement', 'outside'],
+  };
+  const zones = { house: 'inside', basement: 'under', outside: 'outside' };
+  assert.deepEqual(Object.keys(table).join(' ').trim().split(' ').sort(), [...ctx.p.STARTER_ROOM_TYPES].sort());
+  const p = panel();
+  const t = p._t();
+  p._drawBanner = () => {};
+  p._render = () => {};
+  const where = () => p._roomsDraft(t).find((r) => r.id === 'x').zone;
+  for (const levels of [[], [0], [1, 0], [0, -1], [-1]])
+    for (const on of [...levels.keys(), null])
+      for (const [kinds, can] of Object.entries(table))
+        for (const kind of kinds.split(' '))
+          for (const said of [undefined, 'house', 'basement', 'outside']) {
+            const at = `floors ${levels}, on ${on}, ${kind || 'unknown'}, said ${said}`;
+            p._data.floors = levels.map((level, i) => ({ id: `f${i}`, name: `F${i}`, level }));
+            p._data.areas = [{ id: 'x', name: 'Zorg', floor: on === null ? null : `f${on}` }, { id: 'o', name: 'Living room', floor: levels.length ? 'f0' : null }];
+            p._roomTypes = kind ? { x: kind } : {};
+            p._arranged = { levels: {}, order: [], hidden: [] };
+            const auto = where();
+            p._arranged = { levels: said ? { x: said } : {}, order: [], hidden: [] };
+            assert.equal(where(), can.includes(said) ? zones[said] : auto, at);
+            const all = Object.keys(zones).filter((to) => can.includes(to) || zones[to] === auto);
+            const offered = all.length > 1 ? all : [];
+            assert.deepEqual([...p._roomRows(t).matchAll(/data-level="(\w+)" data-of="x"/g)].map((m) => m[1]), offered, at);
+            for (const to of offered) {
+              click(p, { level: to, of: 'x' });
+              assert.equal(where(), zones[to], at);
+            }
+          }
+});
