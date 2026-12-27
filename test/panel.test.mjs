@@ -570,6 +570,27 @@ test('rooms moved between the house and the basement join the floor that is ther
   assert.deepEqual(p._roomsDraft(t).map((r) => `${r.id} ${r.zone} ${r.floor.name}`), ['b inside Ground', 'a under Souterrain']);
 });
 
+test('a room goes outside, a garden comes into the house or the basement', () => {
+  const p = panel();
+  const t = p._t();
+  p._data.floors = [{ id: 'up', name: 'Upstairs', level: 1 }, { id: 'g', name: 'Ground', level: 0 }];
+  p._data.areas = [{ id: 'gym', name: 'Gym', floor: 'up' }, { id: 'kitchen', name: 'Kitchen', floor: 'g' }, { id: 'garden', name: 'Garden', floor: 'g' }];
+  const zones = () => p._roomsDraft(t).map((r) => `${r.id} ${r.zone}`);
+  assert.deepEqual(zones(), ['gym inside', 'kitchen inside', 'garden outside']);
+  assert.match(p._roomRows(t), /data-level="outside" data-of="garden" aria-pressed="true"/);
+  click(p, { level: 'outside', of: 'gym' });
+  click(p, { level: 'house', of: 'garden' });
+  assert.deepEqual(zones(), ['kitchen inside', 'garden inside', 'gym outside']);
+  assert.match(p._roomRows(t), />Outdoors<\/h3>[\s\S]*data-level="outside" data-of="gym" aria-pressed="true"/);
+  click(p, { level: 'basement', of: 'garden' });
+  assert.deepEqual(zones(), ['kitchen inside', 'gym outside', 'garden under']);
+  p._data.options = { ...p._data.options, room_levels: { gym: 'outside', garden: 'house' } };
+  p._arranged = null;
+  const html = p._analysis(t);
+  assert.match(html.split('class="yard"')[1], />Gym</);
+  assert.match(html.split('class="grass"')[0], />Garden</);
+});
+
 test('a tab opened again starts from its top, as it was at first', () => {
   const p = panel();
   p._loadNews = () => {};

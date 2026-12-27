@@ -381,10 +381,14 @@ def test_house_and_rooms_options() -> None:
     assert clean_options({"house_style": "cabin", "room_types": None})["house_style"] == "cabin"
     assert (options["room_levels"], options["room_order"], options["room_hidden"]) == ({}, [], [])
     options = clean_options(
-        {"room_levels": {"a": "basement", "b": "moon"}, "room_order": ["b", "a", "b", 3], "room_hidden": "a"}
+        {
+            "room_levels": {"a": "basement", "b": "moon", "c": "outside"},
+            "room_order": ["b", "a", "b", 3],
+            "room_hidden": "a",
+        }
     )
     assert (options["room_levels"], options["room_order"], options["room_hidden"]) == (
-        {"a": "basement"},
+        {"a": "basement", "c": "outside"},
         ["b", "a"],
         [],
     )

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 - 2026-12-27
+
+### Features
+- **Your rooms**: a room can now be **Outdoors** too, beside **House** and **Basement**. A garden, a pool, a terrace or a house front is there by itself, and can be brought into the house or the basement.
+
 ## 1.8.0 - 2026-12-26
 
 ### Features

@@ -233,7 +233,7 @@ export default {
   set_house: 'Vaša hiša',
   set_house_hint: 'Tista, ki je narisana na zavihku Analiza.',
   set_rooms: 'Vaši prostori',
-  set_rooms_hint: 'Razporedite prostore kot doma: povlecite jih v želeni vrstni red, premaknite jih v klet ali izpustite tiste, ki jih ne potrebujete.',
+  set_rooms_hint: 'Razporedite prostore kot doma: povlecite jih v želeni vrstni red, premaknite jih v klet ali ven oziroma izpustite tiste, ki jih ne potrebujete.',
   place_house: 'Hiša',
   basement: 'Klet',
   room_where: 'Kje je »{name}«?',

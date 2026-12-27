@@ -218,7 +218,7 @@ export default {
   set_house: 'Casa ta',
   set_house_hint: 'Cea desenată în fila Analiză.',
   set_rooms: 'Camerele tale',
-  set_rooms_hint: 'Aranjați camerele ca acasă: trageți-le în ordinea dorită, mutați-le la subsol sau ignorați-le pe cele de care nu aveți nevoie.',
+  set_rooms_hint: 'Aranjați camerele ca acasă: trageți-le în ordinea dorită, mutați-le la subsol sau afară, sau ignorați-le pe cele de care nu aveți nevoie.',
   place_house: 'Casă',
   basement: 'Subsol',
   room_where: 'Unde este „{name}”?',

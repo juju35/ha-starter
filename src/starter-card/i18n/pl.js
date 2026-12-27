@@ -233,7 +233,7 @@ export default {
   set_house: 'Twój dom',
   set_house_hint: 'Ten narysowany na karcie Analiza.',
   set_rooms: 'Twoje pokoje',
-  set_rooms_hint: 'Ułóż pomieszczenia tak jak w domu: przeciągnij je w wybranej kolejności, przenieś do piwnicy lub pomiń te, których nie potrzebujesz.',
+  set_rooms_hint: 'Ułóż pomieszczenia tak jak w domu: przeciągnij je w wybranej kolejności, przenieś do piwnicy lub na zewnątrz albo pomiń te, których nie potrzebujesz.',
   place_house: 'Dom',
   basement: 'Piwnica',
   room_where: 'Gdzie jest „{name}”?',

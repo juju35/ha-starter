@@ -203,7 +203,7 @@ export default {
   set_house: 'La tua casa',
   set_house_hint: 'Quella disegnata nella scheda Analisi.',
   set_rooms: 'Le tue stanze',
-  set_rooms_hint: 'Disponi le stanze come a casa tua: trascinale nell’ordine che vuoi, spostale nel seminterrato o ignora quelle che non ti servono.',
+  set_rooms_hint: 'Disponi le stanze come a casa tua: trascinale nell’ordine che vuoi, spostale nel seminterrato o all’aperto, o ignora quelle che non ti servono.',
   place_house: 'Casa',
   basement: 'Seminterrato',
   room_where: 'Dove si trova «{name}»?',

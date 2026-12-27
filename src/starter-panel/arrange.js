@@ -1,5 +1,5 @@
 // ── Your rooms: where each one is ──
-// The areas of Home Assistant as the user arranged them (settings): in the house or in the basement, in which order on
+// The areas of Home Assistant as the user arranged them (settings): in the house, in the basement or outside, in which order on
 // their floor, or left out. The Analysis, « By room » and the dashboard follow it; the floors stay those of Home Assistant.
 import { STARTER_OUTDOOR, STARTER_ROOM_TYPES, starterRoomType } from "./rooms.js";
 import { starterMiniRoom } from "./house.js";
@@ -8,6 +8,9 @@ import { starterMiniRoom } from "./house.js";
 export const starterArranged = (options) => ({ levels: options?.room_levels || {}, order: options?.room_order || [], hidden: options?.room_hidden || [] });
 
 const starterUnder = (floor) => (floor?.level ?? 0) < 0;
+
+// The zone of each place that is saved (ROOM_LEVELS of const.py)
+const STARTER_ZONES = { house: 'inside', basement: 'under', outside: 'outside' };
 
 /** The areas in the order they are shown, each with its kind of room, its floor and its zone (inside, outside, under, hidden). */
 export function starterRoomsOf(data, types, { levels, order, hidden }, t) {
@@ -22,8 +25,9 @@ export function starterRoomsOf(data, types, { levels, order, hidden }, t) {
     .map((area, i) => {
       const kind = starterRoomType(area, types || {});
       const own = floors.find((f) => f.id === area.floor) || home;
-      const under = levels[area.id] ? levels[area.id] === 'basement' : starterUnder(own);
-      const zone = hidden.includes(area.id) ? 'hidden' : STARTER_OUTDOOR.includes(kind.type) ? 'outside' : under ? 'under' : 'inside';
+      // Until it is chosen: outside for a garden, a terrace…, else where its floor is
+      const told = STARTER_OUTDOOR.includes(kind.type) ? 'outside' : starterUnder(own) ? 'under' : 'inside';
+      const zone = hidden.includes(area.id) ? 'hidden' : STARTER_ZONES[levels[area.id]] || told;
       const floor = zone === 'under' && !starterUnder(own) ? basement : zone === 'inside' && starterUnder(own) ? ground : own;
       return { ...area, ...kind, zone, floor, at: rank.get(area.id) ?? order.length + i };
     })
@@ -42,7 +46,7 @@ function starterRoomGroups(rooms, t) {
   return groups;
 }
 
-/** The list of the settings: a row per room, to drag, to move with its arrows, to put in the basement or to leave out. */
+/** The list of the settings: a row per room, to drag, to move with its arrows, to put in the house, in the basement or outside, or to leave out. */
 export function starterRoomRows(panel, t, rooms) {
   const S = window.Starter;
   const night = Boolean(panel._hass?.themes?.darkMode);
@@ -62,9 +66,8 @@ export function starterRoomRows(panel, t, rooms) {
       return `aria-label="${label}" title="${label}"`;
     };
     const off = r.zone === 'hidden';
-    const place = (value, on, label) => `<button type="button" data-level="${value}" data-of="${id}" aria-pressed="${on}">${S.esc(label)}</button>`;
-    const under = r.zone === 'under';
-    const where = r.zone === 'outside' ? '' : `<div class="seg" role="group" ${named('room_where')}>${place('house', !under, t.place_house)}${place('basement', under, t.basement)}</div>`;
+    const place = (value, label) => `<button type="button" data-level="${value}" data-of="${id}" aria-pressed="${STARTER_ZONES[value] === r.zone}">${S.esc(label)}</button>`;
+    const where = `<div class="seg" role="group" ${named('room_where')}>${place('house', t.place_house)}${place('basement', t.basement)}${place('outside', t.outdoors)}</div>`;
     const tools = off
       ? `<button class="btn" type="button" data-show-room="${id}">${S.svg('eye')}${S.esc(t.show_room)}</button>`
       : `${where}<span class="ud"><button class="rb" type="button" data-up="${id}" ${named('move_up')} ${i ? '' : 'disabled'}>${S.svg('chevronUp')}</button><button class="rb" type="button" data-down="${id}" ${named('move_down')} ${i < list.length - 1 ? '' : 'disabled'}>${S.svg('chevronDown')}</button></span><button class="rb" type="button" data-hide-room="${id}" ${named('ignore_room')}>${S.svg('eyeOffOutline')}</button>`;

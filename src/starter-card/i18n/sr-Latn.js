@@ -218,7 +218,7 @@ export default {
   set_house: 'Vaša kuća',
   set_house_hint: 'Ona koja je nacrtana na kartici Analiza.',
   set_rooms: 'Vaše prostorije',
-  set_rooms_hint: 'Rasporedite prostorije kao kod kuće: prevucite ih u željeni redosled, prebacite ih u podrum ili izostavite one koje vam ne trebaju.',
+  set_rooms_hint: 'Rasporedite prostorije kao kod kuće: prevucite ih u željeni redosled, prebacite ih u podrum ili napolje, ili izostavite one koje vam ne trebaju.',
   place_house: 'Kuća',
   basement: 'Podrum',
   room_where: 'Gde je „{name}“?',

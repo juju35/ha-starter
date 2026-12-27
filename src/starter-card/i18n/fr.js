@@ -203,7 +203,7 @@ export default {
   set_house: 'Votre maison',
   set_house_hint: 'Celle qui est dessinée dans l’onglet Analyse.',
   set_rooms: 'Vos pièces',
-  set_rooms_hint: 'Rangez les pièces comme chez vous : glissez-les dans l’ordre voulu, passez-les au sous-sol, ou ignorez celles qui ne vous servent pas.',
+  set_rooms_hint: 'Rangez les pièces comme chez vous : glissez-les dans l’ordre voulu, passez-les au sous-sol ou dehors, ou ignorez celles qui ne vous servent pas.',
   place_house: 'Maison',
   basement: 'Sous-sol',
   room_where: 'Où est « {name} » ?',

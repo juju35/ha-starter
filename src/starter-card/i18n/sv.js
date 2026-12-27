@@ -203,7 +203,7 @@ export default {
   set_house: 'Ditt hus',
   set_house_hint: 'Det som är ritat på fliken Analys.',
   set_rooms: 'Dina rum',
-  set_rooms_hint: 'Ordna rummen som hemma hos dig: dra dem i önskad ordning, flytta dem till källaren eller utelämna dem du inte behöver.',
+  set_rooms_hint: 'Ordna rummen som hemma hos dig: dra dem i önskad ordning, flytta dem till källaren eller utomhus, eller utelämna dem du inte behöver.',
   place_house: 'Hus',
   basement: 'Källare',
   room_where: 'Var är ”{name}”?',

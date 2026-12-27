@@ -47,9 +47,9 @@ PHONE_HEADERS: Final = ("normal", "tall")
 CONF_HOUSE_STYLE: Final = "house_style"
 HOUSE_STYLES: Final = ("juju35", "country", "modern", "apartment", "chalet", "coastal", "cabin")
 CONF_ROOM_TYPES: Final = "room_types"
-# How the areas are arranged: in the house or the basement (area id → level), their order, and the ones left out.
+# How the areas are arranged: in the house, the basement or outside (area id → level), their order, those left out.
 CONF_ROOM_LEVELS: Final = "room_levels"
-ROOM_LEVELS: Final = ("house", "basement")
+ROOM_LEVELS: Final = ("house", "basement", "outside")
 CONF_ROOM_ORDER: Final = "room_order"
 CONF_ROOM_HIDDEN: Final = "room_hidden"
 ROOM_TYPES: Final = (

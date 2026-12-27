@@ -203,7 +203,7 @@ export default {
   set_house: 'Je huis',
   set_house_hint: 'Het huis dat op het tabblad Analyse is getekend.',
   set_rooms: 'Je kamers',
-  set_rooms_hint: 'Schik de kamers zoals bij jou thuis: sleep ze in de gewenste volgorde, zet ze in de kelder of laat weg wat je niet nodig hebt.',
+  set_rooms_hint: 'Schik de kamers zoals bij jou thuis: sleep ze in de gewenste volgorde, zet ze in de kelder of buiten, of laat weg wat je niet nodig hebt.',
   place_house: 'Huis',
   basement: 'Kelder',
   room_where: 'Waar is ‘{name}’?',

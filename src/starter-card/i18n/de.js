@@ -203,7 +203,7 @@ export default {
   set_house: 'Dein Haus',
   set_house_hint: 'Das im Tab Analyse gezeichnete Haus.',
   set_rooms: 'Deine Räume',
-  set_rooms_hint: 'Ordne die Räume wie bei dir zu Hause: Zieh sie in die gewünschte Reihenfolge, leg sie in den Keller oder blende nicht benötigte aus.',
+  set_rooms_hint: 'Ordne die Räume wie bei dir zu Hause: Zieh sie in die gewünschte Reihenfolge, leg sie in den Keller oder nach draußen oder blende nicht benötigte aus.',
   place_house: 'Haus',
   basement: 'Untergeschoss',
   room_where: 'Wo ist „{name}“?',

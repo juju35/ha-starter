@@ -203,7 +203,7 @@ export default {
   set_house: 'Dit hus',
   set_house_hint: 'Det, der er tegnet på fanen Analyse.',
   set_rooms: 'Dine rum',
-  set_rooms_hint: 'Arrangér rummene som hjemme hos dig: træk dem i den ønskede rækkefølge, flyt dem til kælderen, eller udelad dem, du ikke har brug for.',
+  set_rooms_hint: 'Arrangér rummene som hjemme hos dig: træk dem i den ønskede rækkefølge, flyt dem til kælderen eller udenfor, eller udelad dem, du ikke har brug for.',
   place_house: 'Hus',
   basement: 'Kælder',
   room_where: 'Hvor er “{name}”?',

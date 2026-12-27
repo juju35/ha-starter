@@ -203,7 +203,7 @@ export default {
   set_house: 'Your house',
   set_house_hint: 'The one drawn in the Analysis tab.',
   set_rooms: 'Your rooms',
-  set_rooms_hint: 'Arrange the rooms as they are at home: drag them into the order you want, put them in the basement, or leave out the ones you do not need.',
+  set_rooms_hint: 'Arrange the rooms as they are at home: drag them into the order you want, put them in the basement or outdoors, or leave out the ones you do not need.',
   place_house: 'House',
   basement: 'Basement',
   room_where: 'Where is “{name}”?',
