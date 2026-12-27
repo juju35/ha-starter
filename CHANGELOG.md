@@ -5,6 +5,9 @@
 ### Features
 - **Your rooms**: a room can now be **Outdoors** too, beside **House** and **Basement**. A garden, a pool, a terrace or a house front is there by itself, and can be brought into the house or the basement.
 
+### Fixes
+- **Your rooms**: the car of the garage is drawn anew, with real proportions, wheel arches and its cable plugged in the nose.
+
 ## 1.8.0 - 2026-12-26
 
 ### Features
