@@ -118,7 +118,7 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Phones told about the news | none | Notify actions that get the news, once a week at most |
 | Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
 | Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
-| House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home* |
+| House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home*. The apartment building loses the floors of the neighbours on a window too low for them |
 | Your rooms | Automatic | The illustration of each area, among 29 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
 | Where each room is | Home Assistant's floors | *House*, *Basement* or *Outdoors* for each area: a room in the basement is drawn under the lawn, one outdoors on the grass. Only the places such a room can have are offered: a living room stays in the house, a garden outdoors, a garage goes anywhere. A pool is outdoors and a cellar on no floor in the basement until you choose (panel only) |
 | Order of the rooms | Home Assistant's | Drag the rooms, or use their arrows, within their floor: the Analysis, *By room* and the Starter dashboard follow it (panel only) |

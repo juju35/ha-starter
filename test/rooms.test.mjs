@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { load } from './harness.mjs';
+import { hassOf, load, state } from './harness.mjs';
 
 const ctx = load();
 const { starterRoomType, STARTER_ROOMS, STARTER_ROOM_TYPES } = ctx.p;
@@ -46,4 +46,19 @@ test('every kind of room has its drawing, by day and by night', () => {
       assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
     }
   }
+});
+
+test('a building loses the floors of its neighbours in a window too low for them, never on a phone', () => {
+  const p = new ctx.p.StarterPanel();
+  p._hass = hassOf('en');
+  p._data = state();
+  const ratio = (style, width, height) => {
+    Object.assign(ctx, { innerWidth: width, innerHeight: height });
+    p._data.options = { ...p._data.options, house_style: style };
+    return Number(p._analysis(p._t()).match(/class="house" style="aspect-ratio:([\d.]+)/)[1]);
+  };
+  const full = ratio('apartment', 1440, 4000);
+  assert.ok(ratio('apartment', 1440, 700) > full * 1.1);
+  assert.equal(ratio('apartment', 390, 700), full);
+  assert.equal(ratio('chalet', 1440, 700), ratio('chalet', 1440, 4000));
 });

@@ -17,10 +17,13 @@ const STARTER_HOUSE_SCALE = 1.55;
 const STARTER_TWO_ROOMS = 820;
 const STARTER_BASEMENT = ['network', 'servers'];
 
+// On a computer, a building is drawn without the floors of its neighbours when they would push the rooms out of the screen
+const starterShort = (style, rows) => style === 'apartment' && globalThis.innerWidth >= 820 && globalThis.innerHeight < 750 + rows * 392;
+
 const starterHouseCache = new Map();
 
 /** The house in a picture of its own (kept from one drawing of the panel to the next) and where its rooms are. */
-export function starterHouse({ style, night, rows, width }) {
+export function starterHouse({ style, night, rows, width, short = false }) {
   const w = Math.max(560, Math.round(width / STARTER_HOUSE_SCALE / 20) * 20);
   const scale = width / w;
   const side = w < 700 ? 52 : 93;
@@ -29,11 +32,11 @@ export function starterHouse({ style, night, rows, width }) {
   const bw = Math.min(703 + wall * 2, w - side * 2);
   const x0 = Math.round((w - bw) / 2);
   const rh = Math.round((width < STARTER_TWO_ROOMS ? 330 : 392) / Math.min(scale, STARTER_HOUSE_SCALE));
-  const key = [style, night, rows.join(''), w, rh].join('|');
+  const key = [style, night, rows.join(''), w, rh, short].join('|');
   let house = starterHouseCache.get(key);
   if (!house) {
     const floors = rows.map((n) => ({ rooms: Array.from({ length: n }, () => ({ on: night })) }));
-    const box = { floors, night, w, x0, x1: x0 + bw, rh };
+    const box = { floors, night, w, x0, x1: x0 + bw, rh, short };
     const { svg, ...rest } = site ? starterSiteHouse(box) : { sky: night ? '#0c1430' : HA_STYLE[style].air[0], ...hmHouseSvg({ ...box, lived: night, style, u: '' }) };
     const file = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
     house = { ...rest, src: `data:image/svg+xml,${encodeURIComponent(file)}`, left: (x0 / w) * 100, wide: (bw / w) * 100 };
@@ -137,7 +140,7 @@ export function starterAnalysis(panel, t) {
     const found = [...new Set(home.whole.flatMap((p) => d.fits[p.slug].reasons || []))].slice(0, 4);
     rows.unshift({ rooms: [{ id: '', name: t.whole_home, type: 'attic', found, list: home.whole }], plate: '' });
   }
-  const house = starterHouse({ style, night, rows: rows.map((r) => r.rooms.length), width });
+  const house = starterHouse({ style, night, rows: rows.map((r) => r.rooms.length), width, short: starterShort(style, rows.length) });
   let n = 0;
   const cells = rows
     .flatMap(({ rooms, plate }) => rooms.map((room, i) => {
