@@ -16,16 +16,20 @@ const haFinish = (svg, ST, prefix) =>
     .replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
 const haStyleOf = (look) => ({ ...HA_STYLE.chalet, ...(HA_STYLE[look] || HA_STYLE.country) });
 
+// A short building: the roof on the flat, the flat on the shops, without the floors of the neighbours
+const HA_SHORT = { top: 62, foot: 104 };
+
 /**
  * The drawing and where its rooms are. `floors`: from top to bottom, `{ under, rooms: [...] }`; `lived`: lights
  * outside, smoke, dusk; `night`: the sky of the dark theme; `w`, `x0` and `x1`: its width and the outside of the walls;
- * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page.
+ * `rh`: the height of a level; `u`: the prefix of its ids, one per drawing of the page; `short`: a building without its other floors.
  */
-export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style: look = "country", u: prefix, label = "", w = 1040, x0 = 106, x1: X1 = 858, rh = 142 }) => {
+export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style: look = "country", u: prefix, label = "", w = 1040, x0 = 106, x1: X1 = 858, rh = 142, short = false }) => {
   const style = HA_STYLE[look] ? look : "country";
   // Nothing is dug under a pool, a shop window or wheels: the basement is their lowest level
   const floors = ["modern", "apartment", "cabin"].includes(style) ? levels.map((l) => ({ ...l, under: false })) : levels;
-  const ST = haStyleOf(style);
+  const cut = short && style === "apartment";
+  const ST = { ...haStyleOf(style), ...(cut && HA_SHORT) };
   const on = lived;
   haStart();
   const u = haId();
@@ -80,7 +84,7 @@ ${Array.from({ length: 13 }, (_, n) => { const t = (n + 0.5) / 13; return [t, -t
   const q = haRng(5), flakes = Array.from({ length: 70 }, () => `<circle cx="${haR(q() * w)}" cy="${haR(q() * (G - 30))}" r="${haR(0.9 + q() * 1.500)}" fill="#fff" opacity="${haR(0.65 + q() * 0.35)}"/>`);
   const S = night ? ["#0c1430", "#35466f"] : dusk ? ["#2a3d6b", "#e8b48a"] : ST.air;
   const veil = night ? 0.62 : 0.32;
-  const sh = style === "chalet" ? null : HA_SHELL[style]({ w, x0, X1, c, top, G, H, on, u, ground });
+  const sh = style === "chalet" ? null : HA_SHELL[style]({ w, x0, X1, c, top, G, H, on, u, ground, short: cut });
   const svg = `<svg viewBox="0 ${-ST.sky} ${w} ${H + ST.sky}" role="img" aria-label="${label}"><defs>${haLg(`${u}s`, ...S)}${haLg(`${u}b`, "#a06b3e", "#7a4c29", 1)}${haLg(`${u}r`, "#8d5a32", "#5b3a22")}${haLg(`${u}e`, "#8d755d", "#6f5a46")}${haDefs(u, ST)}</defs>
 <rect y="${-ST.sky}" width="${w}" height="${H + ST.sky}" fill="url(#${u}s)"/>${sh ? `${sh.back}${dusk ? `<rect y="${-ST.sky}" width="${w}" height="${(style === "apartment" ? H : G) + ST.sky}" fill="#101a3a" opacity="${veil}"/>` : ""}${soil}${sh.behind || ""}${g}${sh.front}` : `${haMountains(G, w)}${dusk ? `<rect y="-40" width="${w}" height="${G + 40}" fill="#101a3a" opacity="${veil}"/>` : ""}<path d="M0 ${G - 30}Q${w * 0.25} ${G - 48} ${w * 0.5} ${G - 34}T${w} ${G - 36}V${G + 8}H0Z" fill="#eef4fa"/>${haFir(22, G - 18, 1.35)}${haFir(w - 22, G - 20, 1.5)}${haFir(66, G - 26, 0.9)}${haFir(w - 68, G - 26, 0.85)}${haFir(4, G - 4, 1)}
 ${soil}${chim}${attic}${g}${roof}${drift}${snow}${out}${lamp}${flakes.filter((f) => { const x = +f.match(/cx="([\d.]+)/)[1], yy = +f.match(/cy="([\d.]+)/)[1]; return x < x0 - 6 || x > X1 + 6 || yy < 40 + Math.abs(x - c) * 0.5 - 26; }).join("")}`}</svg>`;
