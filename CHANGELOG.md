@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1 - 2026-12-29
+
+### Fixes
+- The **Starter** device shows the installed version: it had stayed at 1.0.1.
+
 ## 1.10.0 - 2026-12-29
 
 ### Features
