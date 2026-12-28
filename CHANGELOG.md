@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.2 - 2026-12-28
+
+### Fixes
+- **Your rooms**: a room moved up by its handle no longer stops at the first room it passes, and **Escape** puts it back where it was.
+
 ## 1.9.1 - 2026-12-27
 
 ### Fixes
