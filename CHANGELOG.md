@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 - 2026-12-30
+
+### Performance
+- The panel opens faster the first time after an update, away from home above all: Home Assistant now sends the files of the integration compressed, 120 KB instead of 370 KB
+
 ## 1.11.0 - 2026-12-29
 
 ### Features
