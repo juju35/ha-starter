@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Mobilheim',
   room_living_room: 'Wohnzimmer',
   room_living_dining_room: 'Wohn- und Esszimmer',
+  room_open_plan: 'Wohnküche mit Essbereich',
   room_kitchen: 'Küche',
   room_dining_room: 'Esszimmer',
   room_office: 'Büro',

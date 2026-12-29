@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "starter"
-VERSION: Final = "1.10.2"
+VERSION: Final = "1.11.0"
 NAME: Final = "Starter"
 OWNER: Final = "juju35"
 
@@ -55,6 +55,7 @@ CONF_ROOM_HIDDEN: Final = "room_hidden"
 ROOM_TYPES: Final = (
     "living_room",
     "living_dining_room",
+    "open_plan",
     "kitchen",
     "dining_room",
     "office",

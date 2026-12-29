@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Mobil-home',
   room_living_room: 'Salon',
   room_living_dining_room: 'Séjour',
+  room_open_plan: 'Cuisine, salle à manger et salon',
   room_kitchen: 'Cuisine',
   room_dining_room: 'Salle à manger',
   room_office: 'Bureau',

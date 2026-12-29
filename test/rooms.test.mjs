@@ -23,6 +23,7 @@ test('every name of a kind of room, in every language, is recognised as this kin
 
 test('names of real homes', () => {
   const homes = {
+    'Pièce de vie': 'open_plan', 'Salon / cuisine': 'open_plan', 'Kitchen & living': 'open_plan', Wohnküche: 'open_plan', Séjour: 'living_dining_room', 'Cuisine / salle à manger': 'dining_room',
     Salon: 'living_room', 'Chambre Léa': 'bedroom', 'Chambre d’amis': 'guest_room', SdB: 'bathroom', WC: 'toilet', 'Cuisine 2': 'kitchen', Extérieur: 'garden', 'Salle de jeux': 'game_room',
     'Kids bathroom': 'bathroom', 'Guest toilet': 'toilet', 'Swimming pool': 'pool', 'Pool house': 'pool', 'Wine cellar': 'cellar', 'Local technique': 'server_room', Serverraum: 'server_room', 'Cave à vin': 'cellar', 'Front door': 'entryway', Gästebad: 'bathroom', Waschküche: 'laundry',
     Гостиная: 'living_room', 'Гостевая комната': 'guest_room', Кухня: 'kitchen', Vardagsrum: 'living_room', Mosókonyha: 'laundry', Łazienka: 'bathroom', Κουζίνα: 'kitchen', Balcon: 'loggia', Allée: 'facade', 'Chambre Gaston': 'bedroom', 'Chambre Bernard': 'bedroom', 'Gäste-WC': 'toilet', Gästezimmer: 'guest_room', Børneværelse: 'kids_room', Hálószoba: 'bedroom',

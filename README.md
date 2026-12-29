@@ -27,7 +27,7 @@ Home Assistant integration that **looks at your home and tells you which ha-\* c
 
 ### Analysis
 
-- **Your home cut open**: your areas on their floors, each one drawn for what it is (29 kinds of room, from the nursery to the workshop), with the devices found in it and the projects that fit hung on its wall — tick them there; terrace, garden and pool are outside, on the grass, servers and network in the basement
+- **Your home cut open**: your areas on their floors, each one drawn for what it is (30 kinds of room, from the nursery to the workshop), with the devices found in it and the projects that fit hung on its wall — tick them there; terrace, garden and pool are outside, on the grass, servers and network in the basement
 - **Seven houses to choose from**: the red-roofed juju35 house, country, modern, apartment, chalet, seaside or mobile home, by day and by night with the theme
 - **The illustration of a room is yours to correct**: guessed from its name and its icon, changed in the settings
 - Areas, devices, integrations and entities, read from the Home Assistant registries and scanned again a few seconds after they change (new device, new room)
@@ -119,7 +119,7 @@ Copy `custom_components/starter/` to `/config/custom_components/starter/`, then 
 | Hide the panel's top bar | Never | *Never* or *For everyone*: the tabs alone at the top |
 | Header on phones | Normal | *Normal* or *Tall*: 118 px, with the scene under the title and the button |
 | House style | juju35 house | The house of the Analysis tab: *juju35 house*, *Country house*, *Modern house*, *Apartment*, *Chalet*, *Seaside house* or *Mobile home*. On a computer, the apartment building is drawn without the floors of its neighbours when the whole of it does not fit in the height of the window |
-| Your rooms | Automatic | The illustration of each area, among 29 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
+| Your rooms | Automatic | The illustration of each area, among 30 kinds of room; *Automatic* guesses it from the name and the icon of the area (panel only) |
 | Where each room is | Home Assistant's floors | *House*, *Basement* or *Outdoors* for each area: a room in the basement is drawn under the lawn, one outdoors on the grass. Only the places such a room can have are offered: a living room stays in the house, a garden outdoors, a garage goes anywhere. A pool is outdoors and a cellar on no floor in the basement until you choose (panel only) |
 | Order of the rooms | Home Assistant's | Drag the rooms, or use their arrows, within their floor: the Analysis, *By room* and the Starter dashboard follow it (panel only) |
 | Rooms left out | none | Areas that are not in the house, in *By room* or on the Starter dashboard; the projects found only there stay recommended, for the whole home (panel only) |

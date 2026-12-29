@@ -242,6 +242,7 @@ export default {
   house_cabin: 'Mobilā māja',
   room_living_room: 'Dzīvojamā istaba',
   room_living_dining_room: 'Dzīvojamā istaba ar ēdamzonu',
+  room_open_plan: 'Virtuve, ēdamistaba un viesistaba',
   room_kitchen: 'Virtuve',
   room_dining_room: 'Ēdamistaba',
   room_office: 'Birojs',

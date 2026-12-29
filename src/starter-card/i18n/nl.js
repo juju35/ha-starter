@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Stacaravan',
   room_living_room: 'Woonkamer',
   room_living_dining_room: 'Woon- en eetkamer',
+  room_open_plan: 'Keuken, eet- en woonkamer',
   room_kitchen: 'Keuken',
   room_dining_room: 'Eetkamer',
   room_office: 'Kantoor',

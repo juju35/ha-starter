@@ -257,6 +257,7 @@ export default {
   house_cabin: 'Mobilna hišica',
   room_living_room: 'Dnevna soba',
   room_living_dining_room: 'Dnevna soba z jedilnico',
+  room_open_plan: 'Kuhinja, jedilnica in dnevna soba',
   room_kitchen: 'Kuhinja',
   room_dining_room: 'Jedilnica',
   room_office: 'Pisarna',

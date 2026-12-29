@@ -242,6 +242,7 @@ export default {
   house_cabin: 'Мобилна кућица',
   room_living_room: 'Дневна соба',
   room_living_dining_room: 'Дневна соба с трпезаријом',
+  room_open_plan: 'Кухиња, трпезарија и дневна соба',
   room_kitchen: 'Кухиња',
   room_dining_room: 'Трпезарија',
   room_office: 'Радна соба',

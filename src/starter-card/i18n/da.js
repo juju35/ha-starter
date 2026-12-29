@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Mobilhome',
   room_living_room: 'Stue',
   room_living_dining_room: 'Stue og spisestue',
+  room_open_plan: 'Køkken, spisestue og stue',
   room_kitchen: 'Køkken',
   room_dining_room: 'Spisestue',
   room_office: 'Kontor',

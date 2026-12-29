@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Мобилен дом',
   room_living_room: 'Хол',
   room_living_dining_room: 'Хол с трапезария',
+  room_open_plan: 'Кухня, трапезария и хол',
   room_kitchen: 'Кухня',
   room_dining_room: 'Трапезария',
   room_office: 'Кабинет',

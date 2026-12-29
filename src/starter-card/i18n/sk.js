@@ -257,6 +257,7 @@ export default {
   house_cabin: 'Mobilný dom',
   room_living_room: 'Obývačka',
   room_living_dining_room: 'Obývačka s jedálňou',
+  room_open_plan: 'Kuchyňa, jedáleň a obývačka',
   room_kitchen: 'Kuchyňa',
   room_dining_room: 'Jedáleň',
   room_office: 'Pracovňa',

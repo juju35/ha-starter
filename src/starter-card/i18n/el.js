@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Κινητή κατοικία',
   room_living_room: 'Σαλόνι',
   room_living_dining_room: 'Σαλόνι με τραπεζαρία',
+  room_open_plan: 'Κουζίνα, τραπεζαρία και σαλόνι',
   room_kitchen: 'Κουζίνα',
   room_dining_room: 'Τραπεζαρία',
   room_office: 'Γραφείο',

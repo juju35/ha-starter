@@ -257,6 +257,7 @@ export default {
   house_cabin: 'Domek mobilny',
   room_living_room: 'Salon',
   room_living_dining_room: 'Salon z jadalnią',
+  room_open_plan: 'Kuchnia, jadalnia i salon',
   room_kitchen: 'Kuchnia',
   room_dining_room: 'Jadalnia',
   room_office: 'Gabinet',

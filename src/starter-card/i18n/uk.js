@@ -257,6 +257,7 @@ export default {
   house_cabin: 'Мобільний будинок',
   room_living_room: 'Вітальня',
   room_living_dining_room: 'Вітальня з їдальнею',
+  room_open_plan: 'Кухня, їдальня і вітальня',
   room_kitchen: 'Кухня',
   room_dining_room: 'Їдальня',
   room_office: 'Кабінет',

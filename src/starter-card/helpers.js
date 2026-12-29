@@ -136,7 +136,7 @@ export function starterSensors(hass) {
 
 // Fingerprint of the files of frontend/art/ (test/art.test.mjs gives it when one changes). Home Assistant lets the browser
 // keep them for a month: their address changes with the drawings, not with each version of Starter.
-var STARTER_ART_HASH = 'e7d298990f';
+var STARTER_ART_HASH = '60a53cd774';
 
 // The drawings served beside this file (rooms, outdoor areas, drawers), one by day and one by night.
 export function starterArt(name, night) {
