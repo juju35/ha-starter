@@ -17,8 +17,8 @@ const STARTER_HOUSE_SCALE = 1.55;
 const STARTER_TWO_ROOMS = 820;
 const STARTER_BASEMENT = ['network', 'servers'];
 
-// On a computer, a building is drawn without the floors of its neighbours when they would push the rooms out of the screen
-const starterShort = (style, rows) => style === 'apartment' && globalThis.innerWidth >= 820 && globalThis.innerHeight < 750 + rows * 392;
+// On a computer, a building is drawn without the floors of its neighbours: they would push the rooms out of the screen
+const starterShort = (style) => style === 'apartment' && globalThis.innerWidth >= 820;
 
 const starterHouseCache = new Map();
 
@@ -140,7 +140,7 @@ export function starterAnalysis(panel, t) {
     const found = [...new Set(home.whole.flatMap((p) => d.fits[p.slug].reasons || []))].slice(0, 4);
     rows.unshift({ rooms: [{ id: '', name: t.whole_home, type: 'attic', found, list: home.whole }], plate: '' });
   }
-  const house = starterHouse({ style, night, rows: rows.map((r) => r.rooms.length), width, short: starterShort(style, rows.length) });
+  const house = starterHouse({ style, night, rows: rows.map((r) => r.rooms.length), width, short: starterShort(style) });
   let n = 0;
   const cells = rows
     .flatMap(({ rooms, plate }) => rooms.map((room, i) => {

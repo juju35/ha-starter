@@ -48,7 +48,7 @@ test('every kind of room has its drawing, by day and by night', () => {
   }
 });
 
-test('a building loses the floors of its neighbours in a window too low for them, never on a phone', () => {
+test('a building is drawn without the floors of its neighbours on a computer, whatever its height, with them on a phone', () => {
   const p = new ctx.p.StarterPanel();
   p._hass = hassOf('en');
   p._data = state();
@@ -57,8 +57,7 @@ test('a building loses the floors of its neighbours in a window too low for them
     p._data.options = { ...p._data.options, house_style: style };
     return Number(p._analysis(p._t()).match(/class="house" style="aspect-ratio:([\d.]+)/)[1]);
   };
-  const full = ratio('apartment', 1440, 4000);
-  assert.ok(ratio('apartment', 1440, 700) > full * 1.1);
-  assert.equal(ratio('apartment', 390, 700), full);
+  const full = ratio('apartment', 390, 700);
+  for (const height of [700, 1050, 4000]) assert.ok(ratio('apartment', 1440, height) > full * 1.1, String(height));
   assert.equal(ratio('chalet', 1440, 700), ratio('chalet', 1440, 4000));
 });
