@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Mobilház',
   room_living_room: 'Nappali',
   room_living_dining_room: 'Nappali étkezővel',
+  room_open_plan: 'Konyha, étkező és nappali',
   room_kitchen: 'Konyha',
   room_dining_room: 'Étkező',
   room_office: 'Dolgozószoba',

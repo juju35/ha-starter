@@ -406,7 +406,7 @@ test('settings: the house and the illustration of each room', () => {
   assert.match(html, /Not recognised/);
   click(p, { pick: 'x' });
   html = p._roomRows(t);
-  assert.equal((html.match(/data-type="/g) || []).length, 30, 'automatic and the 29 kinds of room');
+  assert.equal((html.match(/data-type="/g) || []).length, 31, 'automatic and the 30 kinds of room');
   p._drawBanner = () => {};
   click(p, { room: 'x', type: 'gym' });
   assert.deepEqual({ ...p._roomTypes }, { x: 'gym' });
@@ -634,7 +634,7 @@ test('a tab opened again starts from its top, as it was at first', () => {
 
 test('a room goes only where such a room can be, whatever its floor and the settings', () => {
   const table = {
-    'living_room living_dining_room dining_room nursery entryway attic loggia veranda': ['house'],
+    'living_room living_dining_room open_plan dining_room nursery entryway attic loggia veranda': ['house'],
     'bedroom kids_room teen_room game_room home_cinema bathroom laundry hallway cellar server_room': ['house', 'basement'],
     kitchen: ['house', 'outside'],
     'office guest_room gym toilet garage workshop pool': ['house', 'basement', 'outside'],

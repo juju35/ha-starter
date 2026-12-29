@@ -35,7 +35,9 @@ const STARTER_ROOM_WORDS = [
   ['teen_room', /teen| ado |adolescen|jugendzimmer|tiener|nastolat|tonar|tizeneves|kamasz|подрост|пидлит|тинеидж|εφηβ/],
   ['guest_room', /guest|logeer|chambre d ami| amis | invite| gast |gaste|gastr|ospiti|huesped|invitad|hospede|visitas|goscin|gaest|oaspet|vendeg|hosti|gostinsk|gostinj| goste |viesu istab|гостев|гостинск| гости | госте|για επισκεπτ|ξενων/],
   ['kids_room', / kids|child|enfant|kinder|bambin|cameretta| ninos? |crianca|infantil|dziec|bornevaer|bornerum|barnrum|copii|copil|gyerek|detsk|deti |decij|decj|otrosk|berni|bernu|детск|дитяч|дечи|παιδ/],
-  ['living_dining_room', /sejour|living dining|living and dining|open space|wohn ?ess|salon salle|salon comedor|piece de vie|piece a vivre|great room|salon z jadaln|sala de estar e jantar/],
+  // A kitchen, a table and a sofa in one
+  ['open_plan', /open ?plan|open ?space|great room|piece de vie|piece a vivre|wohnkuche|offene kuche|woonkeuken|open keuken|cuisine (?:ouverte|americaine)|cocina abierta|cozinha aberta|(?:kitchen|cuisine|kuche|cucina|cocina|cozinha|keuken|kuchni| kok |kokken|bucatar|konyh|kuchyn|kuhinj|virtuv|кухн|кухињ|κουζιν).*(?:living|salon|sejour|wohnzimmer|soggiorno|woonkamer| sala (?!de jantar|da pranzo)| estar |dnevn| stue|vardagsrum| хол |дневн|гостин|витал|nappali|obyva|viesistab|σαλον)|(?:living|salon|sejour|wohnzimmer|soggiorno|woonkamer| sala (?!de jantar|da pranzo)| estar |dnevn| stue|vardagsrum| хол |дневн|гостин|витал|nappali|obyva|viesistab|σαλον).*(?:kitchen|cuisine|kuche|cucina|cocina|cozinha|keuken|kuchni| kok |kokken|bucatar|konyh|kuchyn|kuhinj|virtuv|кухн|кухињ|κουζιν)/],
+  ['living_dining_room', /sejour|living dining|living and dining|wohn ?ess|salon salle|salon comedor|salon z jadaln|sala de estar e jantar/],
   ['dining_room', /dining|salle a manger|esszimmer|essbereich|sala da pranzo|comedor|sala de jantar|eetkamer|jadaln|spisestue|matsal|matrum|etkez|ebedlo|jedalen|jidelna|trpezarij|jedilnic|edamistab|трпезар|столов|идальн|трапезар|τραπεζαρ/],
   ['kitchen', /kitchen|cuisine|kuche |kueche|cucina|cocina|cozinha|keuken|kuchni|kokken| kok |koket|bucatar|konyh|kuchyn|kuhinj|virtuv|кухн|кухин|кухињ|κουζιν/],
   ['office', /office|bureau| buro | buero |arbeitszimmer|homeoffice|ufficio| studio |despacho|oficina|escritorio|kantoor|werkkamer|studeerkamer|biuro|gabinet|kontor|arbejdsv|arbetsrum|birou|dolgozo|iroda|pracovn|kancelar|radna soba|pisarn|delovna soba|birojs|kabinet| study |workspace|кабинет|офис|радна соба|канцелар|γραφει/],
@@ -95,6 +97,7 @@ const STARTER_CARPET = 'rgb(255 255 255/.55)';
 export const STARTER_ROOMS = {
   living_room: { art: 'living', wall: 'living', x: 0, w: 798, k: 0.675, full: true },
   living_dining_room: { wall: 'living' },
+  open_plan: { wall: 'living', w: 808, k: 0.667 },
   kitchen: { art: 'kitchen', wall: 'kitchen', x: 0, w: 602, k: 0.88, left: 4, floor: 'rgb(205 216 212/.8)' },
   dining_room: { wall: 'peach' },
   office: { art: 'desk', wall: 'attic', x: 345, w: 455, k: 0.86, left: 60, top: 82, floor: 'rgb(51 80 126/.55)' },

@@ -242,6 +242,7 @@ export default {
   house_cabin: 'Casă mobilă',
   room_living_room: 'Living',
   room_living_dining_room: 'Living cu loc de masă',
+  room_open_plan: 'Bucătărie, sufragerie și living',
   room_kitchen: 'Bucătărie',
   room_dining_room: 'Sufragerie',
   room_office: 'Birou',

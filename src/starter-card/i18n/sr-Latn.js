@@ -242,6 +242,7 @@ export default {
   house_cabin: 'Mobilna kućica',
   room_living_room: 'Dnevna soba',
   room_living_dining_room: 'Dnevna soba s trpezarijom',
+  room_open_plan: 'Kuhinja, trpezarija i dnevna soba',
   room_kitchen: 'Kuhinja',
   room_dining_room: 'Trpezarija',
   room_office: 'Radna soba',

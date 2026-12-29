@@ -227,6 +227,7 @@ export default {
   house_cabin: 'Villavagn',
   room_living_room: 'Vardagsrum',
   room_living_dining_room: 'Vardagsrum och matplats',
+  room_open_plan: 'Kök, matplats och vardagsrum',
   room_kitchen: 'Kök',
   room_dining_room: 'Matsal',
   room_office: 'Kontor',
