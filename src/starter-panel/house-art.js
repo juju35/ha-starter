@@ -29,7 +29,8 @@ export const hmHouseSvg = ({ floors: levels, lived = false, night = false, style
   // Nothing is dug under a pool, a shop window or wheels: the basement is their lowest level
   const floors = ["modern", "apartment", "cabin"].includes(style) ? levels.map((l) => ({ ...l, under: false })) : levels;
   const cut = short && style === "apartment";
-  const ST = { ...haStyleOf(style), ...(cut && HA_SHORT) };
+  const whole = haStyleOf(style);
+  const ST = { ...whole, ...(cut && HA_SHORT) };
   const on = lived;
   haStart();
   const u = haId();
@@ -92,6 +93,8 @@ ${soil}${chim}${attic}${g}${roof}${drift}${snow}${out}${lamp}${flakes.filter((f)
   return {
     svg: haFinish(svg, ST, prefix),
     ratio: w / height,
+    // What a building saves without its other floors, as a part of its width
+    spare: style === "apartment" ? (whole.top + whole.foot - HA_SHORT.top - HA_SHORT.foot) / w : 0,
     // The ground, in percents of the height: the garden stands on it
     ground: ((G + ST.sky) / height) * 100,
     places: places.map((p) => ({ room: p.room, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),

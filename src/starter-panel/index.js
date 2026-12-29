@@ -12,6 +12,7 @@ import "./house-juju35.js";
 import "./rooms.js";
 import "./tablet.js";
 import "./cabinet.js";
+import "./house-fit.js";
 import "./house.js";
 import "./quiet.js";
 import "./arrange.js";

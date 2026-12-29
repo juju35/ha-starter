@@ -48,16 +48,35 @@ test('every kind of room has its drawing, by day and by night', () => {
   }
 });
 
-test('a building is drawn without the floors of its neighbours on a computer, whatever its height, with them on a phone', () => {
+test("the building goes without its neighbours' floors when the whole of it does not fit on the screen", () => {
   const p = new ctx.p.StarterPanel();
   p._hass = hassOf('en');
   p._data = state();
-  const ratio = (style, width, height) => {
-    Object.assign(ctx, { innerWidth: width, innerHeight: height });
+  p._tab = 'analysis';
+  const draw = (style) => {
     p._data.options = { ...p._data.options, house_style: style };
     return Number(p._analysis(p._t()).match(/class="house" style="aspect-ratio:([\d.]+)/)[1]);
   };
-  const full = ratio('apartment', 390, 700);
-  for (const height of [700, 1050, 4000]) assert.ok(ratio('apartment', 1440, height) > full * 1.1, String(height));
-  assert.equal(ratio('chalet', 1440, 700), ratio('chalet', 1440, 4000));
+  let ratio, style = 'apartment', drawn = 0;
+  p._render = () => { ratio = draw(style); drawn += 1; };
+  // As wide as the window, 200 px under its top
+  const bottom = () => 200 + 1440 / ratio;
+  p._parts = { main: { querySelector: () => ({ getBoundingClientRect: () => ({ width: 1440, bottom: bottom() }) }) } };
+  const at = (width, height) => {
+    Object.assign(ctx, { innerWidth: width, innerHeight: height });
+    p._fitHouse();
+    return Boolean(p._short);
+  };
+  p._render();
+  const whole = bottom();
+  assert.equal(at(1440, whole + 1), false, 'it fits');
+  assert.equal(at(1440, whole - 1), true, 'its bottom would be out');
+  assert.ok(bottom() < whole - 100, 'drawn short');
+  assert.equal(at(1440, whole + 10), true, 'not back for a scrollbar');
+  assert.equal(at(1440, whole + 25), false);
+  assert.equal(drawn, 3, 'drawn again when it changes, only then');
+  assert.equal(at(390, 500), false, 'a phone keeps it whole');
+  style = 'chalet';
+  p._render();
+  assert.equal(at(1440, 300), false, 'the other houses have nothing to lose');
 });
