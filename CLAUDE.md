@@ -43,6 +43,7 @@ carries the new version, updated together in one commit:
 1. `CHANGELOG.md` → add a "## X.Y.Z - YYYY-MM-DD" section at the top (`### Features` | `Fixes` | `Performance` | `Maintenance`).
 2. `custom_components/starter/manifest.json` → `"version": "X.Y.Z"`.
 3. `src/starter-card/card-picker.js` → `STARTER_CARD_VERSION = 'X.Y.Z'`.
+4. `custom_components/starter/const.py` → `VERSION: Final = "X.Y.Z"`.
 - Bump rule: `fix` → patch, `feat` → minor, breaking change → major.
 - **Bump only when what users install changes** (shipped code, translations, assets of the
   release). CI, workflows, tests, screenshots, README, lint config, CLAUDE.md: no bump, no

@@ -55,6 +55,7 @@ jobs:
         run: |
           VERSION="$(jq -r .version custom_components/starter/manifest.json)"
           grep -q "STARTER_CARD_VERSION = '$VERSION'" src/starter-card/card-picker.js
+          grep -q "^VERSION: Final = \"$VERSION\"" custom_components/starter/const.py
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           PREVIOUS="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
           echo "previous=${PREVIOUS#v}" >> "$GITHUB_OUTPUT"

@@ -35,6 +35,7 @@ jobs:
         run: |
           VERSION="$(jq -r .version custom_components/starter/manifest.json)"
           grep -q "STARTER_CARD_VERSION = '$VERSION'" src/starter-card/card-picker.js || { echo "::error file=src/starter-card/card-picker.js::version $VERSION not found in src/starter-card/card-picker.js"; exit 1; }
+          grep -q "^VERSION: Final = \"$VERSION\"" custom_components/starter/const.py || { echo "::error file=custom_components/starter/const.py::version $VERSION not found in custom_components/starter/const.py"; exit 1; }
           grep -q "^## $VERSION " CHANGELOG.md || { echo "::error file=CHANGELOG.md::no '## $VERSION' entry in CHANGELOG.md"; exit 1; }
           echo "Version $VERSION everywhere"
 
