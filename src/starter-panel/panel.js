@@ -3,6 +3,7 @@
 // starter/subscribe websocket command (scan, catalogue, fits, installs, news) and is drawn again at each change; a
 // form being filled in and a focused field are never redrawn under the user.
 import { starterBoxArt, starterCabinet, starterFloors } from "./cabinet.js";
+import { starterTooTall } from "./house-fit.js";
 import { STARTER_HOUSES, starterAnalysis, starterMiniHouse } from "./house.js";
 import { STARTER_ROOMS, starterFold, starterRoomArt, starterRoomType } from "./rooms.js";
 import { STARTER_PANEL_TABS, STARTER_TAB_ICONS, STARTER_TAB_KEYS } from "./tabs.js";
@@ -204,6 +205,8 @@ export class StarterPanel extends HTMLElement {
       requestAnimationFrame(() => this._top());
     });
     window.addEventListener('popstate', this._onPop);
+    this._onHeight = this._onHeight || (() => this._fitHouse());
+    window.addEventListener('resize', this._onHeight);
     // The house is drawn for its width: again when it changes for good, not at every pixel
     if (typeof ResizeObserver !== 'undefined' && !this._sizes) {
       this._sizes = new ResizeObserver(() => {
@@ -224,6 +227,7 @@ export class StarterPanel extends HTMLElement {
     this._sizes?.disconnect();
     this._sizes = null;
     window.removeEventListener('popstate', this._onPop);
+    window.removeEventListener('resize', this._onHeight);
     clearTimeout(this._brokenTimer);
     this._brokenTimer = null;
     this._fold?.detach();
@@ -450,6 +454,17 @@ export class StarterPanel extends HTMLElement {
       this._fold = null;
     } else if (this._fold) this._fold.sync();
     else this._attachFold();
+    this._fitHouse();
+  }
+
+  // The building without its neighbours' floors when the whole of it does not fit on the screen: drawn again then
+  _fitHouse() {
+    const house = this._tab === 'analysis' && this._parts?.main.querySelector?.('.home > .house');
+    if (!house) return;
+    const short = starterTooTall(house, null, { short: Boolean(this._short), spare: this._house?.spare });
+    if (short === Boolean(this._short)) return;
+    this._short = short;
+    this._render();
   }
 
   // The button that has the focus, found again after the drawing that its own click causes: by its first data attribute
