@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "starter"
-VERSION: Final = "1.11.1"
+VERSION: Final = "1.11.2"
 NAME: Final = "Starter"
 OWNER: Final = "juju35"
 
