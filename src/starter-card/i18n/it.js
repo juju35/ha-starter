@@ -35,6 +35,7 @@ export default {
   unfold: 'Mostra la scheda completa',
   editor_title: 'Titolo',
   editor_max_items: 'Progetti mostrati',
+  editor_animations: 'Animazioni',
   editor_illustration: 'Intestazione illustrata',
   editor_illustration_theme: 'Illuminazione dell\'intestazione',
   editor_language: 'Lingua',

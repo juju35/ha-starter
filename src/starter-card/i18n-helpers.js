@@ -11,5 +11,6 @@ export var STARTER_LANGUAGES = [
 export var STARTER_DEFAULTS = {
   max_items: 3,
   illustration: true,
+  animations: true,
   illustration_theme: 'auto',
 };

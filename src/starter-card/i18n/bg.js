@@ -35,6 +35,7 @@ export default {
   unfold: 'Покажи цялата карта',
   editor_title: 'Заглавие',
   editor_max_items: 'Показани проекти',
+  editor_animations: 'Анимации',
   editor_illustration: 'Илюстрирана заглавна част',
   editor_illustration_theme: 'Осветление на заглавната част',
   editor_language: 'Език',

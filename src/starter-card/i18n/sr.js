@@ -35,6 +35,7 @@ export default {
   unfold: 'Прикажи целу картицу',
   editor_title: 'Наслов',
   editor_max_items: 'Приказани пројекти',
+  editor_animations: 'Анимације',
   editor_illustration: 'Илустровано заглавље',
   editor_illustration_theme: 'Осветљење заглавља',
   editor_language: 'Језик',

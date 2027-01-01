@@ -35,6 +35,7 @@ export default {
   unfold: 'Visa hela kortet',
   editor_title: 'Titel',
   editor_max_items: 'Visade projekt',
+  editor_animations: 'Animationer',
   editor_illustration: 'Illustrerad rubrik',
   editor_illustration_theme: 'Rubrikens belysning',
   editor_language: 'Språk',

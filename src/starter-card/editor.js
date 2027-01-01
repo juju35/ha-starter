@@ -9,6 +9,7 @@ export var STARTER_EDITOR_KEYS = {
   title: 'editor_title',
   max_items: 'editor_max_items',
   illustration: 'editor_illustration',
+  animations: 'editor_animations',
   illustration_theme: 'editor_illustration_theme',
   language: 'editor_language',
 };
@@ -22,6 +23,7 @@ export function starterEditorSchema(t) {
       name: '',
       schema: [
         { name: 'illustration', selector: { boolean: {} } },
+        { name: 'animations', selector: { boolean: {} } },
         { name: 'illustration_theme', selector: { select: { mode: 'dropdown', options: ['auto', 'day', 'night'].map((v) => ({ value: v, label: t[`theme_${v}`] })) } } },
       ],
     },

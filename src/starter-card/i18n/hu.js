@@ -35,6 +35,7 @@ export default {
   unfold: 'Teljes kártya megjelenítése',
   editor_title: 'Cím',
   editor_max_items: 'Megjelenített projektek',
+  editor_animations: 'Animációk',
   editor_illustration: 'Illusztrált fejléc',
   editor_illustration_theme: 'A fejléc megvilágítása',
   editor_language: 'Nyelv',

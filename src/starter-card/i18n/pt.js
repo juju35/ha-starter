@@ -35,6 +35,7 @@ export default {
   unfold: 'Mostrar o cartão completo',
   editor_title: 'Título',
   editor_max_items: 'Projetos mostrados',
+  editor_animations: 'Animações',
   editor_illustration: 'Cabeçalho ilustrado',
   editor_illustration_theme: 'Iluminação do cabeçalho',
   editor_language: 'Idioma',

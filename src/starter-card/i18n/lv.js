@@ -35,6 +35,7 @@ export default {
   unfold: 'Rādīt visu kartīti',
   editor_title: 'Virsraksts',
   editor_max_items: 'Rādītie projekti',
+  editor_animations: 'Animācijas',
   editor_illustration: 'Ilustrēta galvene',
   editor_illustration_theme: 'Galvenes apgaismojums',
   editor_language: 'Valoda',

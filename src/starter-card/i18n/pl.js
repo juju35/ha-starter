@@ -35,6 +35,7 @@ export default {
   unfold: 'Pokaż pełną kartę',
   editor_title: 'Tytuł',
   editor_max_items: 'Pokazane projekty',
+  editor_animations: 'Animacje',
   editor_illustration: 'Ilustrowany nagłówek',
   editor_illustration_theme: 'Oświetlenie nagłówka',
   editor_language: 'Język',

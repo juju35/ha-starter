@@ -152,6 +152,7 @@ type: custom:starter-card
 | `title` | Starter | Card title |
 | `max_items` | `3` | Projects shown (1 to 10) |
 | `illustration` | `true` | Illustrated header: hills, a cottage and the rocket on its launch pad; the rocket lifts off while projects install and is in flight once everything is installed |
+| `animations` | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | `auto` | `auto` (follows the Home Assistant theme), `day` or `night` |
 | `language` | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 

@@ -35,6 +35,7 @@ export default {
   unfold: 'Show the full card',
   editor_title: 'Title',
   editor_max_items: 'Projects shown',
+  editor_animations: 'Animations',
   editor_illustration: 'Illustrated header',
   editor_illustration_theme: 'Header lighting',
   editor_language: 'Language',

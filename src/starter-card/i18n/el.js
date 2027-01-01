@@ -35,6 +35,7 @@ export default {
   unfold: 'Εμφάνιση ολόκληρης της κάρτας',
   editor_title: 'Τίτλος',
   editor_max_items: 'Εμφανιζόμενα έργα',
+  editor_animations: 'Κινούμενα σχέδια',
   editor_illustration: 'Εικονογραφημένη κεφαλίδα',
   editor_illustration_theme: 'Φωτισμός της κεφαλίδας',
   editor_language: 'Γλώσσα',

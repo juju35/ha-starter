@@ -35,6 +35,7 @@ export default {
   unfold: 'Volledige kaart tonen',
   editor_title: 'Titel',
   editor_max_items: 'Getoonde projecten',
+  editor_animations: 'Animaties',
   editor_illustration: 'Geïllustreerde koptekst',
   editor_illustration_theme: 'Verlichting van de koptekst',
   editor_language: 'Taal',

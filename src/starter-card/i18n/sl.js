@@ -35,6 +35,7 @@ export default {
   unfold: 'Pokaži celo kartico',
   editor_title: 'Naslov',
   editor_max_items: 'Prikazani projekti',
+  editor_animations: 'Animacije',
   editor_illustration: 'Ilustrirana glava',
   editor_illustration_theme: 'Osvetlitev glave',
   editor_language: 'Jezik',
