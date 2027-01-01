@@ -35,6 +35,7 @@ export default {
   unfold: 'Vollständige Karte zeigen',
   editor_title: 'Titel',
   editor_max_items: 'Angezeigte Projekte',
+  editor_animations: 'Animationen',
   editor_illustration: 'Illustrierte Kopfzeile',
   editor_illustration_theme: 'Beleuchtung der Kopfzeile',
   editor_language: 'Sprache',

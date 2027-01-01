@@ -35,6 +35,7 @@ export default {
   unfold: 'Arată cardul complet',
   editor_title: 'Titlu',
   editor_max_items: 'Proiecte afișate',
+  editor_animations: 'Animații',
   editor_illustration: 'Antet ilustrat',
   editor_illustration_theme: 'Iluminarea antetului',
   editor_language: 'Limbă',

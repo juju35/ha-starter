@@ -35,6 +35,7 @@ export default {
   unfold: 'Zobrazit celou kartu',
   editor_title: 'Název',
   editor_max_items: 'Zobrazené projekty',
+  editor_animations: 'Animace',
   editor_illustration: 'Ilustrované záhlaví',
   editor_illustration_theme: 'Osvětlení záhlaví',
   editor_language: 'Jazyk',

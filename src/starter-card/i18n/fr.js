@@ -35,6 +35,7 @@ export default {
   unfold: 'Afficher la carte complète',
   editor_title: 'Titre',
   editor_max_items: 'Projets affichés',
+  editor_animations: 'Animations',
   editor_illustration: 'En-tête illustré',
   editor_illustration_theme: 'Éclairage de l\'en-tête',
   editor_language: 'Langue',

@@ -35,6 +35,7 @@ export default {
   unfold: 'Показать всю карточку',
   editor_title: 'Заголовок',
   editor_max_items: 'Показанные проекты',
+  editor_animations: 'Анимации',
   editor_illustration: 'Иллюстрированный заголовок',
   editor_illustration_theme: 'Освещение заголовка',
   editor_language: 'Язык',
